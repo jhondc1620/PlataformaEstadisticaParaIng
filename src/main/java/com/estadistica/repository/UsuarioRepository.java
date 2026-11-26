@@ -13,4 +13,5 @@ public interface UsuarioRepository extends MongoRepository<Usuario, String> {
     List<Usuario> findByRolIgnoreCase(String rol);
     
     Optional<Usuario> findByCorreo(String correo);
+    boolean existsByCorreoIgnoreCase(String correo);
 }

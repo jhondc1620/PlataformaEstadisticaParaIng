@@ -699,10 +699,14 @@
 
                 <div class="campo-perfil-docente completo">
                     <label for="docenteCorreo">Correo electrónico</label>
-                    <input id="docenteCorreo"
-                           type="email"
-                           th:value="${correoUsuario}"
-                           disabled>
+					<input id="docenteCorreo"
+					       name="correo"
+					       type="email"
+					       th:value="${correoUsuario}"
+					       maxlength="150"
+					       autocomplete="email"
+					       disabled
+					       required>
                 </div>
 
                 <div class="campo-perfil-docente completo">
@@ -907,10 +911,12 @@ function activarEdicionDocente() {
 
     [
         'docenteNombre',
+        'docenteCorreo',
         'docenteTelefono',
         'docentePasswordActual',
         'docentePasswordNueva',
         'docentePasswordConfirmar'
+
     ].forEach(id => {
 
         document.getElementById(id).disabled = false;
@@ -922,6 +928,7 @@ function activarEdicionDocente() {
     document.getElementById('btnGuardarDocente').style.display = 'inline-block';
 
     document.getElementById('docenteNombre').focus();
+
 }
 
 

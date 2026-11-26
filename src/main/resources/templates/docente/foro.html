@@ -252,41 +252,26 @@
 
             </div>
 
+<form th:action="@{/logout}" method="post">
 
+    <input type="hidden"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}">
 
-            <form th:action="@{/logout}" method="post">
+    <div class="mp-top-right" style="margin-bottom: 8px;">
+        <a class="mp-home"
+           th:href="@{/docente/dashboard}"
+           style="display:flex; align-items:center; justify-content:center; gap:9px; padding:14px 16px; background:#f0f7fc; border:1px solid #cfe5f5; border-radius:12px; color:#2878ad; text-decoration:none; font-size:14px; font-weight:600; transition:all 0.25s ease;">
+            ⌂ <b>Volver al inicio</b>
+        </a>
+    </div>
 
+    <button type="submit" class="logout-button">
+        <i class="bi bi-box-arrow-left"></i>
+        Cerrar sesión
+    </button>
 
-
-				<input type="hidden"
-
-
-
-		           th:name="${_csrf.parameterName}"
-
-
-
-		           th:value="${_csrf.token}">
-
-
-
-                <button type="submit" class="logout-button">
-
-
-
-                    <i class="bi bi-box-arrow-left"></i>
-
-
-
-                    Cerrar sesión
-
-
-
-                </button>
-
-
-
-            </form>
+</form>
 
 
 

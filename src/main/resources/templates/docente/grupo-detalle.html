@@ -55,18 +55,26 @@
 <body class="pagina-grupo-docente">
 
 
-
 <header class="encabezado-docente">
 
   <a class="logo" th:href="@{/docente/dashboard}" aria-label="Estadística para Ingenieros - Panel docente">
 
-    <span class="logo-icono" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 25V17h5v8H5Zm8 0V11h5v14h-5Zm8 0V5h5v20h-5Z" fill="currentColor"/><path d="M4 27h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+    <span class="logo-icono" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M5 25V17h5v8H5Zm8 0V11h5v14h-5Zm8 0V5h5v20h-5Z" fill="currentColor"/>
+        <path d="M4 27h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </span>
 
     <span>Estadística <span class="logo-secundario">para Ingenieros</span></span>
 
   </a>
 
-  <span class="etiqueta-panel">Panel docente</span>
+  <a class="etiqueta-panel"
+     th:href="@{/docente/dashboard}"
+     aria-label="Ir al Panel docente">
+    Panel docente
+  </a>
 
 </header>
 

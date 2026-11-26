@@ -4,6 +4,9 @@ package com.estadistica.controller;
 import com.estadistica.model.Usuario;
 import com.estadistica.repository.UsuarioRepository;
 
+import java.util.Locale;
+import java.util.Optional;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -216,12 +219,21 @@ public class PerfilController {
 		
 		@PostMapping("/docente/actualizar-dashboard")
 		public String actualizarPerfilDocente(
+
 		        Authentication authentication,
+
 		        @RequestParam String nombre,
+
 		        @RequestParam(required = false) String telefono,
+
 		        @RequestParam(required = false) String passwordActual,
+
 		        @RequestParam(required = false) String passwordNueva,
+
 		        @RequestParam(required = false) String passwordConfirmar,
+
+		        @RequestParam String correo,
+
 		        RedirectAttributes redirect) {
 
 		    Usuario docente = usuarioRepository
@@ -233,6 +245,7 @@ public class PerfilController {
 		        throw new RuntimeException("Acceso no autorizado");
 		    }
 
+		    // Validar nombre
 		    if (nombre == null || nombre.trim().isEmpty()) {
 		        return errorPerfilDocente(redirect, "El nombre es obligatorio.");
 		    }
@@ -242,11 +255,42 @@ public class PerfilController {
 		                "El nombre no puede superar los 100 caracteres.");
 		    }
 
+		    // Validar teléfono
 		    if (telefono != null && telefono.trim().length() > 20) {
 		        return errorPerfilDocente(redirect,
 		                "El teléfono no puede superar los 20 caracteres.");
 		    }
 
+		    // Validar correo
+		    if (correo == null || correo.trim().isEmpty()) {
+		        return errorPerfilDocente(redirect,
+		                "El correo electrónico es obligatorio.");
+		    }
+
+		    String nuevoCorreo = correo.trim().toLowerCase(Locale.ROOT);
+
+		    if (!nuevoCorreo.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+		        return errorPerfilDocente(redirect,
+		                "Ingresa un correo electrónico válido.");
+		    }
+
+		    if (nuevoCorreo.length() > 150) {
+		        return errorPerfilDocente(redirect,
+		                "El correo no puede superar los 150 caracteres.");
+		    }
+
+		    // Verificar que el correo no pertenezca a otro usuario
+		    Optional<Usuario> usuarioConCorreo =
+		            usuarioRepository.findByCorreoIgnoreCase(nuevoCorreo);
+
+		    if (usuarioConCorreo.isPresent()
+		            && !usuarioConCorreo.get().getId().equals(docente.getId())) {
+
+		        return errorPerfilDocente(redirect,
+		                "Este correo electrónico ya está registrado por otro usuario.");
+		    }
+
+		    // Verificar si desea cambiar la contraseña
 		    boolean quiereCambiarPassword =
 		            (passwordActual != null && !passwordActual.isBlank())
 		            || (passwordNueva != null && !passwordNueva.isBlank())
@@ -273,7 +317,9 @@ public class PerfilController {
 		        }
 		    }
 
+		    // Actualizar información del docente
 		    docente.setNombre(nombre.trim());
+		    docente.setCorreo(nuevoCorreo);
 
 		    docente.setTelefono(
 		            telefono == null || telefono.trim().isEmpty()
@@ -284,17 +330,26 @@ public class PerfilController {
 		        docente.setPassword(passwordEncoder.encode(passwordNueva));
 		    }
 
+		    // Guardar cambios en MongoDB
 		    usuarioRepository.save(docente);
+		 // Actualizar también el correo del usuario que permanece en la sesión
+		    if (authentication.getPrincipal() instanceof Usuario usuarioSesion) {
+		        usuarioSesion.setCorreo(nuevoCorreo);
+		        usuarioSesion.setNombre(docente.getNombre());
+		    }
 
 		    redirect.addFlashAttribute("abrirModalDocente", true);
+
 		    redirect.addFlashAttribute("mensajeModalDocente",
 		            quiereCambiarPassword
-		                    ? "Tu perfil y contraseña se actualizaron correctamente."
-		                    : "Tu información personal se actualizó correctamente.");
+		                    ? "Tu perfil, correo y contraseña se actualizaron correctamente."
+		                    : "Tu información personal y correo se actualizaron correctamente.");
+
 		    redirect.addFlashAttribute("tipoMensajeDocente", "exito");
 
 		    return "redirect:/docente/dashboard";
 		}
+
 
 		private String errorPerfilDocente(
 		        RedirectAttributes redirect,
@@ -306,5 +361,4 @@ public class PerfilController {
 
 		    return "redirect:/docente/dashboard";
 		}
-
 }
