@@ -1,0 +1,3738 @@
+<!DOCTYPE html>
+
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+    <title>Detalle de pregunta | Comunidad</title>
+
+
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+
+          rel="stylesheet">
+
+
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+
+          rel="stylesheet">
+
+
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+
+          rel="stylesheet">
+
+
+
+    <link rel="stylesheet" th:href="@{/css/detalle-pregunta.css}">
+
+
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+
+	<meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+	<meta name="_csrf_parameter" th:content="${_csrf.parameterName}">
+
+	<meta name="_usuario_id" th:content="${usuario.id}">
+    <meta name="_pregunta_id" th:content="${pregunta.id}">
+
+
+    <style>
+        .answer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+        .pinned-label { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; margin:8px 0; border-radius:8px; background:#fff4d6; color:#8a5a00; font-size:.82rem; font-weight:700; }
+        .answer-pinned-label { margin:8px 0 12px; }
+        .answer-card[data-pinned="true"], .nested-answer-card[data-pinned="true"] { border-color:#e5bd58; }
+        .pin-action { color:#8a5a00; }
+    </style>
+
+</head>
+
+
+
+<body>
+
+
+
+<div class="detail-wrapper">
+
+
+
+    <!-- HEADER -->
+
+    <header class="detail-header">
+
+
+
+        <a th:href="@{/docente/dashboard}" class="brand">
+
+            <i class="bi bi-chat-square-heart-fill"></i>
+
+           <span>Estadística<br>para Ingenieros</span>
+
+        </a>
+
+
+
+        <div class="user-info">
+
+		    <div class="notification-container">
+
+
+
+		        <button type="button"
+
+		                class="notification-button"
+
+		                onclick="toggleNotificaciones()">
+
+
+
+		            <i class="bi bi-bell"></i>
+
+
+
+		            <span id="notification-badge" hidden>0</span>
+
+
+
+		        </button>
+
+
+
+		        <div class="notification-dropdown"
+
+		             id="notification-dropdown"
+
+		             hidden>
+
+
+
+		            <div class="notification-header">
+
+		                <strong>Notificaciones</strong>
+
+		            </div>
+
+
+
+		            <div id="notification-list">
+
+
+
+		                <p class="notification-empty">
+
+		                    No tienes notificaciones.
+
+		                </p>
+
+
+
+		            </div>
+
+
+
+		        </div>
+
+
+
+		    </div>
+
+
+
+		    <i class="bi bi-person-circle"></i>
+
+
+
+		    <span th:text="${usuario.nombre}">Usuario</span>
+
+
+
+		</div>
+
+
+
+    </header>
+
+
+
+
+
+    <main class="detail-container">
+
+
+
+        <a th:href="@{/docente/foro}" class="back-link">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Volver
+
+        </a>
+
+
+
+
+
+        <!-- MENSAJES -->
+
+        <div th:if="${mensajeExito}"
+
+             class="alert alert-success"
+
+             role="status"
+
+             th:text="${mensajeExito}">
+
+        </div>
+
+
+
+        <div th:if="${mensajeError}"
+
+             class="alert alert-danger"
+
+             role="alert"
+
+             th:text="${mensajeError}">
+
+        </div>
+
+
+
+
+
+        <section class="discussion-panel">
+
+
+
+            <!-- PREGUNTA PRINCIPAL -->
+
+            <article class="question-detail">
+
+
+
+                <div class="question-meta">
+
+
+
+                    <span class="category-tag"
+
+                          th:text="${pregunta.categoria}">
+
+                        Categoría
+
+                    </span>
+
+
+
+                    <span class="question-date"
+
+                          th:text="${#temporals.format(pregunta.fechaCreacion, 'dd/MM/yyyy HH:mm')}">
+
+                        Fecha
+
+                    </span>
+
+
+
+                </div>
+
+
+
+                <h1 th:text="${pregunta.titulo}">
+
+                    Título de la pregunta
+
+                </h1>
+
+
+
+                <div class="author-info">
+
+
+
+                    <div class="avatar"
+
+                         th:text="${#strings.substring(pregunta.autorNombre, 0, 1).toUpperCase()}">
+
+                        U
+
+                    </div>
+
+
+
+                    <div>
+
+                        <strong th:text="${pregunta.autorNombre}">
+
+                            Autor
+
+                        </strong>
+
+
+
+                        <span th:text="${pregunta.autorRol}">
+
+                            ESTUDIANTE
+
+                        </span>
+
+                    </div>
+
+
+
+                </div>
+
+
+
+                <div class="question-content"
+
+                     th:text="${pregunta.contenido}">
+
+                    Contenido de la pregunta.
+
+                </div>
+
+                <span th:if="${pregunta.anclada}" class="pinned-label question-pinned-label">
+                    <i class="bi bi-pin-angle-fill"></i> Pregunta anclada
+                </span>
+
+                <div class="question-footer">
+
+				    <i class="bi bi-chat-dots"></i>
+
+				    <span id="total-respuestas-pregunta"
+
+				          th:text="${pregunta.totalRespuestas}">
+
+				        0
+
+				    </span>
+
+				    respuestas
+
+				</div>
+
+
+
+            </article>
+
+
+
+
+
+            <!-- RESPUESTAS -->
+
+            <section class="answers-section">
+
+
+
+                <div class="section-heading">
+
+
+
+                    <div>
+
+                        <h2>Respuestas</h2>
+
+                    </div>
+
+
+
+                    <span class="answer-count"
+
+					      id="contador-respuestas"
+
+					      th:text="${pregunta.totalRespuestas} + ' respuestas'">
+
+					    0 respuestas
+
+					</span>
+
+
+
+                </div>
+
+
+
+
+
+                <!-- SIN RESPUESTAS -->
+
+                <div th:if="${#lists.isEmpty(respuestas)}"
+
+				     class="empty-answers"
+
+				     id="empty-answers">
+
+
+
+                    <i class="bi bi-chat-square-dots"></i>
+
+
+
+                    <h4>¡Sé el primero en responder!</h4>
+
+
+
+                    <p>
+
+                        Comparte tus conocimientos y ayuda
+
+                        a resolver esta pregunta.
+
+                    </p>
+
+
+
+                </div>
+
+
+
+
+
+                <!-- LISTADO DE RESPUESTAS PRINCIPALES -->
+
+                <div class="answers-list" id="answers-list">
+
+
+
+                    <article th:each="respuesta, stat : ${respuestas}"
+
+                             class="answer-card"
+
+                             th:attr="id='respuesta-' + ${respuesta.id},data-pinned=${respuesta.anclada},data-order=${stat.index}">
+
+
+
+                        <!-- AUTOR -->
+
+                        <div class="answer-author">
+
+
+
+                            <div class="avatar answer-avatar"
+
+                                 th:text="${#strings.substring(respuesta.autorNombre, 0, 1).toUpperCase()}">
+
+                                U
+
+                            </div>
+
+
+
+                            <div class="answer-author-info">
+
+
+
+                                <strong th:text="${respuesta.autorNombre}">
+
+                                    Usuario
+
+                                </strong>
+
+
+
+                                <span th:text="${respuesta.autorRol}">
+
+                                    ESTUDIANTE
+
+                                </span>
+
+
+
+                            </div>
+
+
+
+                            <time th:text="${#temporals.format(respuesta.fechaCreacion, 'dd/MM/yyyy HH:mm')}">
+
+                                Fecha
+
+                            </time>
+
+                            <span th:if="${respuesta.editada}"
+
+							      class="edited-label"
+
+							      title="Esta respuesta fue modificada">
+
+
+
+							    <i class="bi bi-pencil-fill"></i>
+
+							    Editada
+
+
+
+							</span>
+
+
+
+                        </div>
+
+
+
+                        <span th:if="${respuesta.anclada}" class="pinned-label answer-pinned-label">
+                            <i class="bi bi-pin-angle-fill"></i> Respuesta anclada
+                        </span>
+
+                        <!-- CONTENIDO -->
+                        <div class="answer-content"
+
+						     th:attr="id='contenido-respuesta-' + ${respuesta.id}"
+
+						     th:text="${respuesta.contenido}">
+
+						</div>
+
+
+
+						<!-- ACCIONES DE LA RESPUESTA -->
+
+						<div class="answer-actions">
+
+
+
+						    <!-- LIKE -->
+
+						    <button type="button"
+
+							        class="answer-action like-button"
+
+							        th:classappend="${respuesta.tieneLike(usuario.id)} ? ' liked' : ''"
+
+							        th:attr="data-url=@{/docente/preguntas/{preguntaId}/respuestas/{respuestaId}/like(preguntaId=${pregunta.id}, respuestaId=${respuesta.id})},
+
+							                 data-liked=${respuesta.tieneLike(usuario.id)}"
+
+							        onclick="alternarLike(this)">
+
+
+
+							    <i th:class="${respuesta.tieneLike(usuario.id)} ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+
+
+
+							    <span class="like-text"
+
+							          th:text="${respuesta.totalLikes}">
+
+							        0
+
+							    </span>
+
+
+
+							</button>
+
+
+
+						    <!-- RESPONDER -->
+
+						    <button type="button"
+
+						            class="answer-action"
+
+						            th:attr="data-form='form-respuesta-' + ${respuesta.id}"
+
+						            onclick="toggleReplyForm(this)">
+
+
+
+						        <i class="bi bi-reply"></i>
+
+						        Responder
+
+
+
+						    </button>
+
+
+
+
+
+						    <!-- VER RESPUESTAS -->
+
+						    <button th:if="${respuesta.totalRespuestas > 0}"
+
+						            type="button"
+
+						            class="answer-action view-replies"
+
+						            th:attr="data-replies='anidadas-' + ${respuesta.id}"
+
+						            onclick="toggleNestedReplies(this)">
+
+
+
+						        <i class="bi bi-chat-left-text"></i>
+
+
+
+						        <span th:text="'Ver respuestas (' + ${respuesta.totalRespuestas} + ')'">
+
+						            Ver respuestas
+
+						        </span>
+
+
+
+						        <i class="bi bi-chevron-down toggle-arrow"></i>
+
+
+
+						    </button>
+
+
+
+
+
+						    <!-- EDITAR: SOLO EL AUTOR -->
+
+						    <button th:if="${respuesta.autorId == usuario.id}"
+
+						            type="button"
+
+						            class="answer-action edit-action"
+
+						            th:attr="data-form='editar-respuesta-' + ${respuesta.id}"
+
+						            onclick="toggleEditForm(this)">
+
+
+
+						        <i class="bi bi-pencil-square"></i>
+
+						        Editar
+
+
+
+						    </button>
+
+
+
+
+
+						    <!-- ANCLAR / DESANCLAR: SOLO DOCENTE EN ESTA VISTA -->
+						    <button type="button" class="answer-action pin-action"
+						            th:attr="data-respuesta-id=${respuesta.id}"
+						            onclick="alternarAncladoRespuesta(this)">
+						        <i class="bi bi-pin-angle"></i>
+						        <span th:text="${respuesta.anclada} ? 'Desanclar' : 'Anclar'">Anclar</span>
+						    </button>
+
+						    <!-- EL DOCENTE PUEDE ELIMINAR RESPUESTAS DE CUALQUIER USUARIO -->
+						    <form th:if="${respuesta.autorId == usuario.id or #strings.equalsIgnoreCase(usuario.rol, 'DOCENTE')}"
+
+						          th:action="@{/docente/preguntas/{preguntaId}/respuestas/{respuestaId}/eliminar(
+
+						                      preguntaId=${pregunta.id},
+
+						                      respuestaId=${respuesta.id})}"
+
+						          method="post"
+
+						          class="delete-form"
+
+						          onsubmit="return confirmarEliminacion(this)">
+
+
+
+						        <input type="hidden"
+
+						               th:name="${_csrf.parameterName}"
+
+						               th:value="${_csrf.token}">
+
+
+
+						        <button type="submit" class="answer-action delete-action">
+
+
+
+						            <i class="bi bi-trash"></i>
+
+						            Eliminar
+
+
+
+						        </button>
+
+
+
+						    </form>
+
+
+
+						</div>
+
+
+
+
+
+						<!-- FORMULARIO DE EDICIÓN -->
+
+						<div class="edit-reply-form"
+
+						     th:id="'editar-respuesta-' + ${respuesta.id}"
+
+						     hidden>
+
+
+
+						    <form th:action="@{/docente/preguntas/{preguntaId}/respuestas/{respuestaId}/editar(
+
+						            preguntaId=${pregunta.id},
+
+						            respuestaId=${respuesta.id})}"
+
+						      method="post"
+
+						      class="ajax-response-form">
+
+
+
+						        <input type="hidden"
+
+						               th:name="${_csrf.parameterName}"
+
+						               th:value="${_csrf.token}">
+
+
+
+						        <label class="form-label">
+
+						            Editar tu respuesta
+
+						        </label>
+
+
+
+						        <textarea name="contenido"
+
+						                  class="form-control"
+
+						                  rows="4"
+
+						                  maxlength="10000"
+
+						                  required
+
+						                  th:text="${respuesta.contenido}">
+
+						        </textarea>
+
+
+
+						        <div class="nested-form-footer">
+
+
+
+						            <button type="button"
+
+						                    class="btn-cancel"
+
+						                    onclick="cancelEditForm(this)">
+
+						                Cancelar
+
+						            </button>
+
+
+
+						            <button type="submit" class="btn-reply">
+
+
+
+						                Guardar cambios
+
+						                <i class="bi bi-check-circle"></i>
+
+
+
+						            </button>
+
+
+
+						        </div>
+
+
+
+						    </form>
+
+
+
+						</div>
+
+
+
+
+
+                        <!-- FORMULARIO PARA RESPONDER -->
+
+                        <div class="nested-reply-form"
+
+                             th:attr="id='form-respuesta-' + ${respuesta.id}"
+
+                             hidden>
+
+
+
+                            <form th:action="@{/docente/preguntas/{preguntaId}/respuestas/{respuestaPadreId}/respuestas(
+
+						            preguntaId=${pregunta.id},
+
+						            respuestaPadreId=${respuesta.id})}"
+
+						      method="post"
+
+						      class="ajax-response-form">
+
+
+
+                                <input type="hidden"
+
+                                       th:name="${_csrf.parameterName}"
+
+                                       th:value="${_csrf.token}">
+
+
+
+                                <label class="form-label"
+
+                                       th:for="'contenido-' + ${respuesta.id}">
+
+                                    Responder a
+
+                                    <span th:text="${respuesta.autorNombre}">
+
+                                        Usuario
+
+                                    </span>
+
+                                </label>
+
+
+
+                                <textarea class="form-control"
+
+                                          th:id="'contenido-' + ${respuesta.id}"
+
+                                          name="contenido"
+
+                                          rows="3"
+
+                                          maxlength="10000"
+
+                                          placeholder="Escribe tu respuesta..."
+
+                                          required></textarea>
+
+
+
+                                <div class="nested-form-footer">
+
+
+
+                                    <button type="button"
+
+                                            class="btn-cancel"
+
+                                            onclick="cancelReplyForm(this)">
+
+                                        Cancelar
+
+                                    </button>
+
+
+
+                                    <button type="submit"
+
+                                            class="btn-reply">
+
+                                        Publicar respuesta
+
+                                        <i class="bi bi-send"></i>
+
+                                    </button>
+
+
+
+                                </div>
+
+
+
+                            </form>
+
+
+
+                        </div>
+
+
+
+
+
+                        <!-- RESPUESTAS ANIDADAS -->
+
+                        <div class="nested-replies"
+
+                             th:attr="id='anidadas-' + ${respuesta.id}"
+
+                             hidden>
+
+
+
+                            <div class="nested-replies-list">
+
+
+
+                                <article th:each="anidada, nestedStat : ${respuesta.respuestasAnidadas}"
+
+                                             class="nested-answer-card"
+
+                                             th:attr="id='respuesta-' + ${anidada.id},data-pinned=${anidada.anclada},data-order=${nestedStat.index}">
+
+
+
+                                    <div class="answer-author">
+
+
+
+                                        <div class="avatar answer-avatar"
+
+                                             th:text="${#strings.substring(anidada.autorNombre, 0, 1).toUpperCase()}">
+
+                                            U
+
+                                        </div>
+
+
+
+                                        <div class="answer-author-info">
+
+
+
+                                            <strong th:text="${anidada.autorNombre}">
+
+                                                Usuario
+
+                                            </strong>
+
+
+
+                                            <span th:text="${anidada.autorRol}">
+
+                                                ESTUDIANTE
+
+                                            </span>
+
+
+
+                                        </div>
+
+
+
+                                        <time th:text="${#temporals.format(anidada.fechaCreacion, 'dd/MM/yyyy HH:mm')}">
+
+                                            Fecha
+
+                                        </time>
+
+                                        <span th:if="${anidada.editada}"
+
+										      class="edited-label"
+
+										      title="Esta respuesta fue modificada">
+
+
+
+										    <i class="bi bi-pencil-fill"></i>
+
+										    Editada
+
+
+
+										</span>
+
+
+
+                                    </div>
+
+
+
+                                    <span th:if="${anidada.anclada}" class="pinned-label answer-pinned-label">
+                                        <i class="bi bi-pin-angle-fill"></i> Respuesta anclada
+                                    </span>
+
+                                    <div class="nested-answer-content"
+
+									     th:attr="id='contenido-respuesta-' + ${anidada.id}"
+
+									     th:text="${anidada.contenido}">
+
+									</div>
+
+
+
+									<!-- ACCIONES DE RESPUESTA ANIDADA -->
+
+									<div class="answer-actions nested-actions">
+
+
+
+									    <!-- LIKE ANIDADA -->
+
+										<button type="button"
+
+										        class="answer-action like-button"
+
+										        th:classappend="${anidada.tieneLike(usuario.id)} ? ' liked' : ''"
+
+										        th:attr="data-url=@{/docente/preguntas/{preguntaId}/respuestas/{respuestaId}/like(preguntaId=${pregunta.id}, respuestaId=${anidada.id})},
+
+										                 data-liked=${anidada.tieneLike(usuario.id)}"
+
+										        onclick="alternarLike(this)">
+
+
+
+										    <i th:class="${anidada.tieneLike(usuario.id)} ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+
+
+
+										    <span class="like-text"
+
+										          th:text="${anidada.totalLikes}">
+
+										        0
+
+										    </span>
+
+
+
+										</button>
+
+
+
+									    <!-- EDITAR -->
+
+									    <button th:if="${anidada.autorId == usuario.id}"
+
+									            type="button"
+
+									            class="answer-action edit-action"
+
+									            th:attr="data-form='editar-anidada-' + ${anidada.id}"
+
+									            onclick="toggleEditForm(this)">
+
+
+
+									        <i class="bi bi-pencil-square"></i>
+
+									        Editar
+
+
+
+									    </button>
+
+
+
+									    <!-- ELIMINAR -->
+
+									    <button type="button" class="answer-action pin-action"
+                                                th:attr="data-respuesta-id=${anidada.id}"
+                                                onclick="alternarAncladoRespuesta(this)">
+                                            <i class="bi bi-pin-angle"></i>
+                                            <span th:text="${anidada.anclada} ? 'Desanclar' : 'Anclar'">Anclar</span>
+                                        </button>
+
+                                        <form th:if="${anidada.autorId == usuario.id or #strings.equalsIgnoreCase(usuario.rol, 'DOCENTE')}"
+
+									          th:action="@{/docente/preguntas/{preguntaId}/respuestas/{respuestaId}/eliminar(
+
+									                      preguntaId=${pregunta.id},
+
+									                      respuestaId=${anidada.id})}"
+
+									          method="post"
+
+									          class="delete-form"
+
+									          onsubmit="return confirmarEliminacion(this)">
+
+
+
+									        <input type="hidden"
+
+									               th:name="${_csrf.parameterName}"
+
+									               th:value="${_csrf.token}">
+
+
+
+									        <button type="submit" class="answer-action delete-action">
+
+
+
+									            <i class="bi bi-trash"></i>
+
+									            Eliminar
+
+
+
+									        </button>
+
+
+
+									    </form>
+
+
+
+									</div>
+
+
+
+
+
+									<!-- FORMULARIO DE EDICIÓN ANIDADA -->
+
+									<div class="edit-reply-form"
+
+									     th:id="'editar-anidada-' + ${anidada.id}"
+
+									     hidden>
+
+
+
+									    <form th:action="@{/docente/preguntas/{preguntaId}/respuestas/{respuestaId}/editar(
+
+									                preguntaId=${pregunta.id},
+
+									                respuestaId=${anidada.id})}"
+
+									          method="post"
+
+									          class="ajax-response-form">
+
+
+
+									        <input type="hidden"
+
+									               th:name="${_csrf.parameterName}"
+
+									               th:value="${_csrf.token}">
+
+
+
+									        <label class="form-label">
+
+									            Editar tu respuesta
+
+									        </label>
+
+
+
+									        <textarea name="contenido"
+
+									                  class="form-control"
+
+									                  rows="3"
+
+									                  maxlength="10000"
+
+									                  required
+
+									                  th:text="${anidada.contenido}">
+
+									        </textarea>
+
+
+
+									        <div class="nested-form-footer">
+
+
+
+									            <button type="button"
+
+									                    class="btn-cancel"
+
+									                    onclick="cancelEditForm(this)">
+
+									                Cancelar
+
+									            </button>
+
+
+
+									            <button type="submit" class="btn-reply">
+
+
+
+									                Guardar cambios
+
+									                <i class="bi bi-check-circle"></i>
+
+
+
+									            </button>
+
+
+
+									        </div>
+
+
+
+									    </form>
+
+
+
+									</div>
+
+
+
+
+
+                                </article>
+
+
+
+                            </div>
+
+
+
+                        </div>
+
+
+
+                    </article>
+
+
+
+                </div>
+
+
+
+            </section>
+
+
+
+
+
+            <!-- FORMULARIO PARA RESPONDER A LA PREGUNTA -->
+
+            <section class="reply-section">
+
+
+
+                <div class="section-heading">
+
+
+
+                    <div>
+
+                        <span>PARTICIPA</span>
+
+                        <h2>Tu respuesta</h2>
+
+                    </div>
+
+
+
+                    <i class="bi bi-pencil-square"></i>
+
+
+
+                </div>
+
+
+
+                <form th:action="@{/docente/preguntas/{id}/respuestas(id=${pregunta.id})}"
+
+                      method="post"
+
+                      class="ajax-response-form">
+
+
+
+                    <input type="hidden"
+
+                           th:name="${_csrf.parameterName}"
+
+                           th:value="${_csrf.token}">
+
+
+
+                    <label for="contenido" class="form-label">
+
+                        Escribe tu respuesta
+
+                    </label>
+
+
+
+                    <textarea id="contenido"
+
+                              name="contenido"
+
+                              class="form-control"
+
+                              rows="4"
+
+                              maxlength="10000"
+
+                              placeholder="Explica tu respuesta con claridad..."
+
+                              required></textarea>
+
+
+
+                    <div class="reply-footer">
+
+
+
+                        <span>
+
+                            <i class="bi bi-info-circle"></i>
+
+                            Sé respetuoso y constructivo.
+
+                        </span>
+
+
+
+                        <button type="submit" class="btn-reply">
+
+
+
+                            Publicar respuesta
+
+
+
+                            <i class="bi bi-send"></i>
+
+
+
+                        </button>
+
+
+
+                    </div>
+
+
+
+                </form>
+
+
+
+            </section>
+
+
+
+        </section>
+
+
+
+    </main>
+
+
+
+</div>
+
+
+
+
+
+<!-- FUNCIONES DE INTERACCIÓN -->
+
+<script>
+
+
+
+    // MOSTRAR U OCULTAR FORMULARIO DE RESPUESTA
+
+    // ==================================================
+    // MODERACIÓN DE PREGUNTAS Y RESPUESTAS (DOCENTE)
+    // ==================================================
+
+    function tokenCSRF() {
+        return document.querySelector('meta[name="_csrf"]')?.content || "";
+    }
+
+    function headerCSRF() {
+        return document.querySelector('meta[name="_csrf_header"]')?.content || "X-CSRF-TOKEN";
+    }
+
+    async function postModeracion(url, body = null) {
+        const headers = { [headerCSRF()]: tokenCSRF(), "Accept": "application/json" };
+        const options = { method: "POST", headers, credentials: "same-origin" };
+        if (body) {
+            headers["Content-Type"] = "application/x-www-form-urlencoded;charset=UTF-8";
+            options.body = body.toString();
+        }
+        const response = await fetch(url, options);
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "No se pudo completar la operación.");
+        }
+        return data;
+    }
+
+    function ordenarRespuestasAncladas(contenedor, selector) {
+        if (!contenedor) return;
+
+        const tarjetas = Array.from(contenedor.querySelectorAll(`:scope > ${selector}`));
+        tarjetas.sort((a, b) => {
+            const ancladaA = a.dataset.pinned === "true";
+            const ancladaB = b.dataset.pinned === "true";
+
+            if (ancladaA !== ancladaB) return ancladaA ? -1 : 1;
+
+            const ordenA = Number(a.dataset.order ?? 0);
+            const ordenB = Number(b.dataset.order ?? 0);
+            return ordenA - ordenB;
+        });
+
+        tarjetas.forEach(tarjeta => contenedor.appendChild(tarjeta));
+    }
+
+    function asignarOrdenSiHaceFalta(tarjeta, contenedor, selector) {
+        if (tarjeta.dataset.order !== undefined) return;
+        const ordenes = Array.from(contenedor.querySelectorAll(`:scope > ${selector}`))
+            .map(item => Number(item.dataset.order))
+            .filter(Number.isFinite);
+        tarjeta.dataset.order = String(ordenes.length ? Math.max(...ordenes) + 1 : 0);
+    }
+
+    async function alternarAncladoRespuesta(button) {
+        const respuestaId = button.dataset.respuestaId;
+        const preguntaId = document.querySelector('meta[name="_pregunta_id"]')?.content || "";
+
+        try {
+            const data = await postModeracion(
+                `/docente/preguntas/${encodeURIComponent(preguntaId)}/respuestas/${encodeURIComponent(respuestaId)}/anclar`
+            );
+
+            const tarjeta = button.closest(".answer-card, .nested-answer-card");
+            if (!tarjeta) return;
+
+            const esAnidada = tarjeta.classList.contains("nested-answer-card");
+            const selector = esAnidada ? ".nested-answer-card" : ".answer-card";
+            const contenedor = tarjeta.parentElement;
+
+            tarjeta.dataset.pinned = String(data.anclada);
+            asignarOrdenSiHaceFalta(tarjeta, contenedor, selector);
+
+            const texto = button.querySelector("span");
+            if (texto) texto.textContent = data.anclada ? "Desanclar" : "Anclar";
+
+            let badge = tarjeta.querySelector(":scope > .answer-pinned-label");
+            if (data.anclada && !badge) {
+                badge = document.createElement("span");
+                badge.className = "pinned-label answer-pinned-label";
+                badge.innerHTML = '<i class="bi bi-pin-angle-fill"></i> Respuesta anclada';
+                const contenido = tarjeta.querySelector(".answer-content, .nested-answer-content");
+                if (contenido) tarjeta.insertBefore(badge, contenido);
+                else tarjeta.insertBefore(badge, tarjeta.firstChild);
+            } else if (!data.anclada && badge) {
+                badge.remove();
+            }
+
+            // Reordena inmediatamente sin recargar la página.
+            ordenarRespuestasAncladas(contenedor, selector);
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function eliminarRespuestaAjax(preguntaId, respuestaId, button) {
+        if (!confirm("¿Deseas eliminar esta respuesta? Si tiene respuestas anidadas, también serán eliminadas.")) return;
+        try {
+            const headers = { [headerCSRF()]: tokenCSRF() };
+            const response = await fetch(
+                `/docente/preguntas/${encodeURIComponent(preguntaId)}/respuestas/${encodeURIComponent(respuestaId)}/eliminar`,
+                { method: "POST", headers, credentials: "same-origin" }
+            );
+            if (!response.ok) throw new Error("No se pudo eliminar la respuesta.");
+            location.reload();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    function toggleReplyForm(button) {
+
+
+
+        const formId = button.dataset.form;
+
+        const form = document.getElementById(formId);
+
+
+
+        if (!form) return;
+
+
+
+        const isHidden = form.hidden;
+
+
+
+        // Cerrar los demás formularios abiertos
+
+        document.querySelectorAll(".nested-reply-form").forEach(item => {
+
+            item.hidden = true;
+
+        });
+
+
+
+        if (isHidden) {
+
+
+
+            form.hidden = false;
+
+
+
+            const textarea = form.querySelector("textarea");
+
+
+
+            if (textarea) {
+
+                textarea.focus();
+
+            }
+
+
+
+        }
+
+    }
+
+
+
+
+
+    // CANCELAR RESPUESTA
+
+    function cancelReplyForm(button) {
+
+
+
+        const form = button.closest(".nested-reply-form");
+
+
+
+        if (!form) return;
+
+
+
+        form.hidden = true;
+
+
+
+        const textarea = form.querySelector("textarea");
+
+
+
+        if (textarea) {
+
+            textarea.value = "";
+
+        }
+
+    }
+
+
+
+
+
+    // MOSTRAR U OCULTAR RESPUESTAS ANIDADAS
+
+    function toggleNestedReplies(button) {
+
+
+
+        const repliesId = button.dataset.replies;
+
+        const replies = document.getElementById(repliesId);
+
+
+
+        if (!replies) return;
+
+
+
+        replies.hidden = !replies.hidden;
+
+
+
+        const text = button.querySelector("span");
+
+        const arrow = button.querySelector(".toggle-arrow");
+
+
+
+        if (!replies.hidden) {
+
+
+
+            text.textContent = "Ocultar respuestas";
+
+
+
+            arrow.classList.replace(
+
+                "bi-chevron-down",
+
+                "bi-chevron-up"
+
+            );
+
+
+
+        } else {
+
+
+
+            const total = replies.querySelectorAll(
+
+                ".nested-answer-card"
+
+            ).length;
+
+
+
+            text.textContent = "Ver respuestas (" + total + ")";
+
+
+
+            arrow.classList.replace(
+
+                "bi-chevron-up",
+
+                "bi-chevron-down"
+
+            );
+
+
+
+        }
+
+    }
+
+
+
+	function abrirRespuestaDesdeNotificacion(respuestaId) {
+
+
+
+	    const respuesta = document.getElementById(
+
+	        "respuesta-" + respuestaId
+
+	    );
+
+
+
+	    if (!respuesta) {
+
+	        console.warn("No se encontró la respuesta:", respuestaId);
+
+	        return;
+
+	    }
+
+
+
+	    // 1. Comprobar si es una respuesta anidada.
+
+	    if (respuesta.classList.contains("nested-answer-card")) {
+
+
+
+	        const respuestaPadre = respuesta.closest(".answer-card");
+
+
+
+	        if (respuestaPadre) {
+
+
+
+	            // Abrir el contenedor de respuestas anidadas.
+
+	            const contenedor = respuesta.closest(".nested-replies");
+
+
+
+	            if (contenedor) {
+
+	                contenedor.hidden = false;
+
+	            }
+
+
+
+	            // Actualizar el botón de respuestas.
+
+	            const boton = respuestaPadre.querySelector(".view-replies");
+
+
+
+	            if (boton) {
+
+
+
+	                boton.hidden = false;
+
+
+
+	                const texto = boton.querySelector("span");
+
+	                const flecha = boton.querySelector(".toggle-arrow");
+
+
+
+	                if (texto) {
+
+	                    texto.textContent = "Ocultar respuestas";
+
+	                }
+
+
+
+	                if (flecha) {
+
+	                    flecha.className =
+
+	                        "bi bi-chevron-up toggle-arrow";
+
+	                }
+
+	            }
+
+	        }
+
+	    }
+
+
+
+	    // 2. Esperar a que el navegador actualice el diseño.
+
+	    requestAnimationFrame(() => {
+
+
+
+	        requestAnimationFrame(() => {
+
+
+
+	            // 3. Desplazarse hasta la respuesta.
+
+	            respuesta.scrollIntoView({
+
+	                behavior: "smooth",
+
+	                block: "center"
+
+	            });
+
+
+
+	            // 4. Resaltar la respuesta.
+
+	            respuesta.classList.add("notification-highlight");
+
+
+
+	            setTimeout(() => {
+
+	                respuesta.classList.remove("notification-highlight");
+
+	            }, 3000);
+
+
+
+	        });
+
+
+
+	    });
+
+
+
+	}
+
+
+
+	// MOSTRAR FORMULARIO DE EDICIÓN
+
+	function toggleEditForm(button) {
+
+
+
+	    const formId = button.dataset.form;
+
+	    const form = document.getElementById(formId);
+
+
+
+	    if (!form) return;
+
+
+
+	    const isHidden = form.hidden;
+
+
+
+	    // Cerrar otros formularios de edición
+
+	    document.querySelectorAll(".edit-reply-form").forEach(item => {
+
+	        item.hidden = true;
+
+	    });
+
+
+
+	    if (isHidden) {
+
+
+
+	        form.hidden = false;
+
+
+
+	        const textarea = form.querySelector("textarea");
+
+
+
+	        if (textarea) {
+
+	            textarea.focus();
+
+	        }
+
+
+
+	    }
+
+	}
+
+
+
+
+
+	// CANCELAR EDICIÓN
+
+	function cancelEditForm(button) {
+
+
+
+	    const form = button.closest(".edit-reply-form");
+
+
+
+	    if (!form) return;
+
+
+
+	    form.hidden = true;
+
+	}
+
+
+
+
+
+	// CONFIRMAR ELIMINACIÓN
+
+	function confirmarEliminacion(form) {
+
+
+
+	    return confirm(
+
+	        "¿Estás seguro de que deseas eliminar esta respuesta? " +
+
+	        "Esta acción no se puede deshacer."
+
+	    );
+
+
+
+	}
+
+
+
+
+
+	/* LIKES SIN RECARGAR LA PAGINA */
+
+	async function alternarLike(button) {
+
+
+
+	    if (button.disabled) return;
+
+
+
+	    button.disabled = true;
+
+
+
+	    const url = button.dataset.url;
+
+	    const csrfToken = document.querySelector(
+
+	        'input[name="_csrf"]'
+
+	    )?.value;
+
+
+
+	    try {
+
+
+
+	        const response = await fetch(url, {
+
+	            method: "POST",
+
+	            headers: {
+
+	                "X-CSRF-TOKEN": csrfToken,
+
+	                "Accept": "application/json"
+
+	            },
+
+	            credentials: "same-origin"
+
+	        });
+
+
+
+	        const data = await response.json();
+
+
+
+	        if (!response.ok || !data.success) {
+
+	            throw new Error(data.error || "Error al actualizar el like.");
+
+	        }
+
+
+
+	        const icon = button.querySelector("i");
+
+	        const contador = button.querySelector(".like-text");
+
+
+
+	        const estabaLiked = button.dataset.liked === "true";
+
+
+
+	        const nuevoTotal = parseInt(contador.textContent) +
+
+	            (data.liked ? 1 : -1);
+
+
+
+	        button.dataset.liked = data.liked;
+
+
+
+	        button.classList.toggle("liked", data.liked);
+
+
+
+	        icon.classList.toggle("bi-heart-fill", data.liked);
+
+	        icon.classList.toggle("bi-heart", !data.liked);
+
+
+
+	        contador.textContent = nuevoTotal;
+
+
+
+	    } catch (error) {
+
+
+
+	        console.error(error);
+
+	        alert("No se pudo actualizar el Me gusta. Inténtalo nuevamente.");
+
+
+
+	    } finally {
+
+
+
+	        button.disabled = false;
+
+
+
+	    }
+
+	}
+
+
+
+	/* ==========================================
+
+	   PUBLICAR Y EDITAR RESPUESTAS SIN RECARGAR
+
+	========================================== */
+
+	document.addEventListener("submit", async function(e) {
+
+
+
+	    const form = e.target.closest(".ajax-response-form");
+
+
+
+	    if (!form) return;
+
+
+
+	    e.preventDefault();
+
+
+
+	    const boton = form.querySelector('button[type="submit"]');
+
+
+
+	    if (!boton || boton.disabled) return;
+
+
+
+	    const contenido = form.querySelector(
+
+	        'textarea[name="contenido"]'
+
+	    );
+
+
+
+	    if (!contenido || !contenido.value.trim()) {
+
+	        contenido?.focus();
+
+	        return;
+
+	    }
+
+
+
+	    const textoOriginal = boton.innerHTML;
+
+
+
+	    boton.disabled = true;
+
+
+
+	    try {
+
+
+
+	        const formData = new FormData(form);
+
+
+
+	        const response = await fetch(form.action, {
+
+
+
+	            method: "POST",
+
+
+
+	            body: formData,
+
+
+
+	            headers: {
+
+	                "Accept": "application/json"
+
+	            },
+
+
+
+	            credentials: "same-origin"
+
+
+
+	        });
+
+
+
+	        const data = await response.json();
+
+
+
+	        if (!response.ok || !data.success) {
+
+	            throw new Error(
+
+	                data.error || "No se pudo guardar la respuesta."
+
+	            );
+
+	        }
+
+
+
+	        const esEdicion = form.action.includes("/editar");
+
+
+
+	        const esAnidada = form.closest(".nested-reply-form") !== null;
+
+
+
+	        if (esEdicion) {
+
+
+
+	            actualizarContenido(data, form);
+
+
+
+	        } else if (esAnidada) {
+
+
+
+	            agregarRespuestaAnidada(data, form);
+
+
+
+	        } else {
+
+
+
+	            agregarRespuestaPrincipal(data);
+
+
+
+	        }
+
+
+
+	        actualizarContador(data.totalRespuestas);
+
+
+
+	        form.reset();
+
+
+
+	        const contenedor = form.closest(
+
+	            ".nested-reply-form, .edit-reply-form"
+
+	        );
+
+
+
+	        if (contenedor) {
+
+	            contenedor.hidden = true;
+
+	        }
+
+
+
+	    } catch (error) {
+
+
+
+	        console.error(error);
+
+
+
+	        alert(error.message);
+
+
+
+	    } finally {
+
+
+
+	        boton.disabled = false;
+
+
+
+	        boton.innerHTML = textoOriginal;
+
+
+
+	    }
+
+
+
+	});
+
+
+
+
+
+
+
+	/* ==========================================
+
+	   ACTUALIZAR CONTENIDO EDITADO
+
+	========================================== */
+
+
+
+	function actualizarContenido(data, form) {
+
+
+
+	    const textarea = form.querySelector("textarea");
+
+
+
+	    const respuestaId = form.action.match(
+
+	        /respuestas\/([^/]+)\/editar/
+
+	    )?.[1];
+
+
+
+	    if (!respuestaId) return;
+
+
+
+	    const contenido = document.getElementById(
+
+	        "contenido-respuesta-" + respuestaId
+
+	    );
+
+
+
+	    if (contenido) {
+
+	        contenido.textContent = data.contenido;
+
+	    }
+
+
+
+	    // Mostrar etiqueta Editada
+
+	    const tarjeta = form.closest(
+
+	        ".answer-card, .nested-answer-card"
+
+	    );
+
+
+
+	    if (tarjeta) {
+
+
+
+	        let etiqueta = tarjeta.querySelector(".edited-label");
+
+
+
+	        if (!etiqueta) {
+
+
+
+	            etiqueta = document.createElement("span");
+
+
+
+	            etiqueta.className = "edited-label";
+
+
+
+	            etiqueta.innerHTML =
+
+	                '<i class="bi bi-pencil-fill"></i> Editada';
+
+
+
+	            tarjeta.querySelector(".answer-author")
+
+	                .appendChild(etiqueta);
+
+	        }
+
+	    }
+
+	}
+
+
+
+
+
+	/* ==========================================
+
+	   AGREGAR RESPUESTA PRINCIPAL
+
+	========================================== */
+
+	function agregarRespuestaPrincipal(data) {
+
+
+
+	    const lista = document.getElementById("answers-list");
+
+	    const vacio = document.getElementById("empty-answers");
+
+
+
+	    if (!lista) return;
+
+
+
+	    if (vacio) {
+
+	        vacio.remove();
+
+	    }
+
+
+
+	    const usuarioId = document.querySelector(
+
+	        'meta[name="_usuario_id"]'
+
+	    )?.content;
+
+
+
+	    const article = document.createElement("article");
+
+
+
+	    article.className = "answer-card";
+
+	    article.id = "respuesta-" + data.id;
+            article.dataset.pinned = "false";
+            article.dataset.order = String(lista.querySelectorAll(":scope > .answer-card").length);
+
+
+
+	    const esAutor = data.autorId === usuarioId;
+
+
+
+	    article.innerHTML = `
+
+	        <div class="answer-author">
+
+
+
+	            <div class="avatar answer-avatar">
+
+	                ${escaparHTML(data.autorNombre.charAt(0).toUpperCase())}
+
+	            </div>
+
+
+
+	            <div class="answer-author-info">
+
+	                <strong>${escaparHTML(data.autorNombre)}</strong>
+
+	                <span>${escaparHTML(data.autorRol)}</span>
+
+	            </div>
+
+
+
+	            <time>${new Date(data.fechaCreacion).toLocaleString("es-CO")}</time>
+
+
+
+	        </div>
+
+
+
+	        <div class="answer-content"
+
+	             id="contenido-respuesta-${data.id}">${escaparHTML(data.contenido)}</div>
+
+
+
+	        <div class="answer-actions">
+
+
+
+	            <button type="button"
+
+	                    class="answer-action like-button"
+
+	                    data-url="/docente/preguntas/${encodeURIComponent(data.preguntaId)}/respuestas/${encodeURIComponent(data.id)}/like"
+
+	                    data-liked="false"
+
+	                    onclick="alternarLike(this)">
+
+
+
+	                <i class="bi bi-heart"></i>
+
+
+
+	                <span class="like-text">0</span>
+
+
+
+	            </button>
+
+
+
+	            <button type="button"
+
+	                    class="answer-action"
+
+	                    data-form="form-respuesta-${data.id}"
+
+	                    onclick="toggleReplyForm(this)">
+
+
+
+	                <i class="bi bi-reply"></i>
+
+	                Responder
+
+
+
+	            </button>
+
+
+
+	            <button type="button"
+
+	                    class="answer-action view-replies"
+
+	                    data-replies="anidadas-${data.id}"
+
+	                    onclick="toggleNestedReplies(this)"
+
+	                    hidden>
+
+
+
+	                <i class="bi bi-chat-left-text"></i>
+
+	                <span>Ver respuestas (0)</span>
+
+	                <i class="bi bi-chevron-down toggle-arrow"></i>
+
+
+
+	            </button>
+
+
+
+	            ${esAutor ? `
+                <button type="button" class="answer-action edit-action"
+                        data-form="editar-respuesta-${data.id}"
+                        onclick="toggleEditForm(this)">
+                    <i class="bi bi-pencil-square"></i> Editar
+                </button>
+            ` : ""}
+            <button type="button" class="answer-action pin-action"
+                    data-respuesta-id="${data.id}"
+                    onclick="alternarAncladoRespuesta(this)">
+                <i class="bi bi-pin-angle"></i><span>Anclar</span>
+            </button>
+            <button type="button" class="answer-action delete-action"
+                    onclick="eliminarRespuestaAjax('${data.preguntaId}', '${data.id}', this)">
+                <i class="bi bi-trash"></i> Eliminar
+            </button>
+
+
+
+	        </div>
+
+
+
+	        <div class="edit-reply-form"
+
+	             id="editar-respuesta-${data.id}"
+
+	             hidden>
+
+
+
+	            <form action="/docente/preguntas/${encodeURIComponent(data.preguntaId)}/respuestas/${encodeURIComponent(data.id)}/editar"
+
+	                  method="post"
+
+	                  class="ajax-response-form">
+
+
+
+	                <input type="hidden"
+
+	                       name="${obtenerNombreCSRF()}"
+
+	                       value="${obtenerTokenCSRF()}">
+
+
+
+	                <label class="form-label">Editar tu respuesta</label>
+
+
+
+	                <textarea name="contenido"
+
+	                          class="form-control"
+
+	                          rows="4"
+
+	                          maxlength="10000"
+
+	                          required>${escaparHTML(data.contenido)}</textarea>
+
+
+
+	                <div class="nested-form-footer">
+
+
+
+	                    <button type="button"
+
+	                            class="btn-cancel"
+
+	                            onclick="cancelEditForm(this)">
+
+	                        Cancelar
+
+	                    </button>
+
+
+
+	                    <button type="submit" class="btn-reply">
+
+	                        Guardar cambios
+
+	                        <i class="bi bi-check-circle"></i>
+
+	                    </button>
+
+
+
+	                </div>
+
+
+
+	            </form>
+
+
+
+	        </div>
+
+
+
+	        <div class="nested-reply-form"
+
+	             id="form-respuesta-${data.id}"
+
+	             hidden>
+
+
+
+	            <form action="/docente/preguntas/${encodeURIComponent(data.preguntaId)}/respuestas/${encodeURIComponent(data.id)}/respuestas"
+
+	                  method="post"
+
+	                  class="ajax-response-form">
+
+
+
+	                <input type="hidden"
+
+	                       name="${obtenerNombreCSRF()}"
+
+	                       value="${obtenerTokenCSRF()}">
+
+
+
+	                <label class="form-label">
+
+	                    Escribe tu respuesta
+
+	                </label>
+
+
+
+	                <textarea name="contenido"
+
+	                          class="form-control"
+
+	                          rows="3"
+
+	                          maxlength="10000"
+
+	                          placeholder="Escribe tu respuesta..."
+
+	                          required></textarea>
+
+
+
+	                <div class="nested-form-footer">
+
+
+
+	                    <button type="button"
+
+	                            class="btn-cancel"
+
+	                            onclick="cancelReplyForm(this)">
+
+	                        Cancelar
+
+	                    </button>
+
+
+
+	                    <button type="submit" class="btn-reply">
+
+	                        Publicar respuesta
+
+	                        <i class="bi bi-send"></i>
+
+	                    </button>
+
+
+
+	                </div>
+
+
+
+	            </form>
+
+
+
+	        </div>
+
+
+
+	        <div class="nested-replies"
+
+	             id="anidadas-${data.id}"
+
+	             hidden>
+
+
+
+	            <div class="nested-replies-list"></div>
+
+
+
+	        </div>
+
+	    `;
+
+
+
+	    lista.appendChild(article);
+
+	}
+
+
+
+
+
+
+
+	/* ==========================================
+
+	   AGREGAR RESPUESTA ANIDADA
+
+	========================================== */
+
+	function agregarRespuestaAnidada(data, form) {
+
+
+
+	    const formulario = form.closest(".nested-reply-form");
+
+
+
+	    if (!formulario) return;
+
+
+
+	    const padre = formulario.closest(".answer-card");
+
+
+
+	    if (!padre) return;
+
+
+
+	    const idPadre = padre.id.replace("respuesta-", "");
+
+
+
+	    const contenedor = document.getElementById(
+
+	        "anidadas-" + idPadre
+
+	    );
+
+
+
+	    if (!contenedor) return;
+
+
+
+	    const lista = contenedor.querySelector(".nested-replies-list");
+
+
+
+	    if (!lista) return;
+
+
+
+	    contenedor.hidden = false;
+
+
+
+	    const usuarioId = document.querySelector(
+
+	        'meta[name="_usuario_id"]'
+
+	    )?.content;
+
+
+
+	    const esAutor = data.autorId === usuarioId;
+
+
+
+	    const article = document.createElement("article");
+
+
+
+	    article.className = "nested-answer-card";
+            article.dataset.pinned = "false";
+            article.dataset.order = String(
+                lista.querySelectorAll(":scope > .nested-answer-card").length
+            );
+
+
+
+	    article.innerHTML = `
+
+
+
+	        <div class="answer-author">
+
+
+
+	            <div class="avatar answer-avatar">
+
+	                ${escaparHTML(data.autorNombre.charAt(0).toUpperCase())}
+
+	            </div>
+
+
+
+	            <div class="answer-author-info">
+
+
+
+	                <strong>${escaparHTML(data.autorNombre)}</strong>
+
+
+
+	                <span>${escaparHTML(data.autorRol)}</span>
+
+
+
+	            </div>
+
+
+
+	            <time>${new Date(data.fechaCreacion).toLocaleString("es-CO")}</time>
+
+
+
+	        </div>
+
+
+
+	        <div class="nested-answer-content"
+
+	             id="contenido-respuesta-${data.id}">${escaparHTML(data.contenido)}</div>
+
+
+
+	        <div class="answer-actions nested-actions">
+
+
+
+	            <button type="button"
+
+	                    class="answer-action like-button"
+
+	                    data-url="/docente/preguntas/${encodeURIComponent(data.preguntaId)}/respuestas/${encodeURIComponent(data.id)}/like"
+
+	                    data-liked="false"
+
+	                    onclick="alternarLike(this)">
+
+
+
+	                <i class="bi bi-heart"></i>
+
+
+
+	                <span class="like-text">0</span>
+
+
+
+	            </button>
+
+
+
+	            ${esAutor ? `
+                <button type="button" class="answer-action edit-action"
+                        data-form="editar-anidada-${data.id}"
+                        onclick="toggleEditForm(this)">
+                    <i class="bi bi-pencil-square"></i> Editar
+                </button>
+            ` : ""}
+            <button type="button" class="answer-action pin-action"
+                    data-respuesta-id="${data.id}"
+                    onclick="alternarAncladoRespuesta(this)">
+                <i class="bi bi-pin-angle"></i><span>Anclar</span>
+            </button>
+            <button type="button" class="answer-action delete-action"
+                    onclick="eliminarRespuestaAjax('${data.preguntaId}', '${data.id}', this)">
+                <i class="bi bi-trash"></i> Eliminar
+            </button>
+
+
+
+	        </div>
+
+
+
+	        <div class="edit-reply-form"
+
+	             id="editar-anidada-${data.id}"
+
+	             hidden>
+
+
+
+	            <form action="/docente/preguntas/${encodeURIComponent(data.preguntaId)}/respuestas/${encodeURIComponent(data.id)}/editar"
+
+	                  method="post"
+
+	                  class="ajax-response-form">
+
+
+
+	                <input type="hidden"
+
+	                       name="${obtenerNombreCSRF()}"
+
+	                       value="${obtenerTokenCSRF()}">
+
+
+
+	                <label class="form-label">Editar tu respuesta</label>
+
+
+
+	                <textarea name="contenido"
+
+	                          class="form-control"
+
+	                          rows="3"
+
+	                          maxlength="10000"
+
+	                          required>${escaparHTML(data.contenido)}</textarea>
+
+
+
+	                <div class="nested-form-footer">
+
+
+
+	                    <button type="button"
+
+	                            class="btn-cancel"
+
+	                            onclick="cancelEditForm(this)">
+
+	                        Cancelar
+
+	                    </button>
+
+
+
+	                    <button type="submit" class="btn-reply">
+
+	                        Guardar cambios
+
+	                        <i class="bi bi-check-circle"></i>
+
+	                    </button>
+
+
+
+	                </div>
+
+
+
+	            </form>
+
+
+
+	        </div>
+
+	    `;
+
+
+
+	    lista.appendChild(article);
+
+
+
+	    const total = lista.querySelectorAll(
+
+	        ".nested-answer-card"
+
+	    ).length;
+
+
+
+	    const botonVer = padre.querySelector(".view-replies");
+
+
+
+	    if (botonVer) {
+
+
+
+	        botonVer.hidden = false;
+
+
+
+	        botonVer.querySelector("span").textContent =
+
+	            "Ocultar respuestas";
+
+
+
+	        botonVer.querySelector(".toggle-arrow").className =
+
+	            "bi bi-chevron-up toggle-arrow";
+
+
+
+	    }
+
+
+
+	    actualizarContador(data.totalRespuestas);
+
+	}
+
+
+
+
+
+
+
+	/* ==========================================
+
+	   ACTUALIZAR TODOS LOS CONTADORES
+
+	========================================== */
+
+	function actualizarContador(total) {
+
+
+
+	    if (total === undefined || total === null) return;
+
+
+
+	    // Contador debajo del título de la pregunta
+
+	    const contadorPregunta = document.getElementById(
+
+	        "total-respuestas-pregunta"
+
+	    );
+
+
+
+	    if (contadorPregunta) {
+
+	        contadorPregunta.textContent = total;
+
+	    }
+
+
+
+	    // Contador del encabezado de respuestas
+
+	    const contador = document.getElementById(
+
+	        "contador-respuestas"
+
+	    );
+
+
+
+	    if (contador) {
+
+	        contador.textContent = total + " respuestas";
+
+	    }
+
+
+
+	}
+
+
+
+
+
+	/* ==========================================
+
+		   EVITAR INYECCIÓN HTML
+
+		========================================== */
+
+
+
+		function escaparHTML(texto) {
+
+
+
+		    const elemento = document.createElement("div");
+
+
+
+		    elemento.textContent = texto;
+
+
+
+		    return elemento.innerHTML;
+
+		}
+
+
+
+		function obtenerConfiguracionCSRF() {
+
+
+
+	    const token = document.querySelector(
+
+	        'meta[name="_csrf"]'
+
+	    )?.content;
+
+
+
+	    const header = document.querySelector(
+
+	        'meta[name="_csrf_header"]'
+
+	    )?.content;
+
+
+
+	    return {
+
+	        [header]: token
+
+	    };
+
+	}
+
+
+
+	async function enviarFormularioAjax(form, callback) {
+
+
+
+	    const datos = new FormData(form);
+
+
+
+	    try {
+
+
+
+	        const response = await fetch(form.action, {
+
+	            method: "POST",
+
+	            headers: {
+
+	                ...obtenerConfiguracionCSRF(),
+
+	                "Accept": "application/json"
+
+	            },
+
+	            body: datos,
+
+	            credentials: "same-origin"
+
+	        });
+
+
+
+	        const resultado = await response.json();
+
+
+
+	        if (!response.ok || !resultado.success) {
+
+	            throw new Error(
+
+	                resultado.error || "No se pudo completar la operación."
+
+	            );
+
+	        }
+
+
+
+	        callback(resultado);
+
+
+
+	    } catch (error) {
+
+
+
+	        alert(error.message);
+
+	        console.error(error);
+
+
+
+	    }
+
+	}
+
+
+
+	function obtenerNombreCSRF() {
+
+
+
+	    return document.querySelector(
+
+	        'meta[name="_csrf_parameter"]'
+
+	    )?.content || "_csrf";
+
+
+
+	}
+
+
+
+
+
+	function obtenerTokenCSRF() {
+
+
+
+	    return document.querySelector(
+
+	        'meta[name="_csrf"]'
+
+	    )?.content || "";
+
+
+
+	}
+
+
+
+
+
+	// ACTUALIZAR RESPUESTA EDITADA
+
+	function actualizarContenido(data, form) {
+
+
+
+	    const respuestaId = form.action.match(
+
+	        /respuestas\/([^/]+)\/editar/
+
+	    )?.[1];
+
+
+
+	    if (!respuestaId) return;
+
+
+
+	    const contenido = document.getElementById(
+
+	        "contenido-respuesta-" + respuestaId
+
+	    );
+
+
+
+	    if (contenido) {
+
+
+
+	        contenido.textContent = data.contenido;
+
+
+
+	    }
+
+
+
+	    const tarjeta = form.closest(
+
+	        ".answer-card, .nested-answer-card"
+
+	    );
+
+
+
+	    if (!tarjeta) return;
+
+
+
+	    let etiqueta = tarjeta.querySelector(".edited-label");
+
+
+
+	    if (!etiqueta) {
+
+
+
+	        etiqueta = document.createElement("span");
+
+
+
+	        etiqueta.className = "edited-label";
+
+
+
+	        etiqueta.innerHTML =
+
+	            '<i class="bi bi-pencil-fill"></i> Editada';
+
+
+
+	        tarjeta.querySelector(".answer-author")
+
+	            .appendChild(etiqueta);
+
+
+
+	    }
+
+	}
+
+
+
+	/* ==========================================
+
+	   SISTEMA DE NOTIFICACIONES
+
+	========================================== */
+
+	async function cargarNotificaciones() {
+
+
+
+	    try {
+
+
+
+	        const response = await fetch(
+
+	            "/docente/notificaciones",
+
+	            {
+
+	                headers: {
+
+	                    "Accept": "application/json"
+
+	                },
+
+	                credentials: "same-origin"
+
+	            }
+
+	        );
+
+
+
+	        if (!response.ok) return;
+
+
+
+	        const data = await response.json();
+
+
+
+	        actualizarCampana(data.noLeidas);
+
+
+
+	        mostrarNotificaciones(data.notificaciones);
+
+
+
+	    } catch (error) {
+
+
+
+	        console.error(
+
+	            "Error al cargar notificaciones:",
+
+	            error
+
+	        );
+
+
+
+	    }
+
+	}
+
+
+
+
+
+	// ACTUALIZAR CONTADOR DE LA CAMPANA
+
+	function actualizarCampana(total) {
+
+
+
+	    const badge = document.getElementById(
+
+	        "notification-badge"
+
+	    );
+
+
+
+	    if (!badge) return;
+
+
+
+	    badge.textContent = total;
+
+
+
+	    badge.hidden = total === 0;
+
+
+
+	}
+
+
+
+
+
+	// MOSTRAR NOTIFICACIONES
+
+	function mostrarNotificaciones(notificaciones) {
+
+
+
+	    const lista = document.getElementById(
+
+	        "notification-list"
+
+	    );
+
+
+
+	    if (!lista) return;
+
+
+
+	    lista.innerHTML = "";
+
+
+
+	    if (!notificaciones || notificaciones.length === 0) {
+
+
+
+	        lista.innerHTML = `
+
+	            <p class="notification-empty">
+
+	                No tienes notificaciones.
+
+	            </p>
+
+	        `;
+
+
+
+	        return;
+
+	    }
+
+
+
+	    notificaciones.forEach(notificacion => {
+
+
+
+	        const item = document.createElement("div");
+
+
+
+	        item.className = "notification-item";
+
+
+
+	        if (!notificacion.leida) {
+
+	            item.classList.add("unread");
+
+	        }
+
+
+
+	        const icono =
+
+	            notificacion.tipo === "RESPUESTA_PREGUNTA"
+
+	                ? "bi-chat-dots"
+
+	                : "bi-reply";
+
+
+
+	        const contenido = document.createElement("div");
+
+
+
+	        contenido.className = "notification-content";
+
+
+
+	        const titulo = document.createElement("strong");
+
+	        titulo.textContent = notificacion.usuarioOrigenNombre;
+
+
+
+	        const mensaje = document.createElement("p");
+
+	        mensaje.textContent = notificacion.mensaje;
+
+
+
+	        const fecha = document.createElement("small");
+
+	        fecha.textContent = new Date(
+
+	            notificacion.fechaCreacion
+
+	        ).toLocaleString("es-CO");
+
+
+
+	        const icon = document.createElement("i");
+
+	        icon.className = `bi ${icono}`;
+
+
+
+	        contenido.append(titulo, mensaje, fecha);
+
+
+
+	        item.append(icon, contenido);
+
+
+
+	        item.addEventListener("click", () => {
+
+
+
+	            abrirNotificacion(notificacion);
+
+
+
+	        });
+
+
+
+	        lista.appendChild(item);
+
+
+
+	    });
+
+
+
+	}
+
+
+
+	// ABRIR NOTIFICACIÓN	
+
+	async function abrirNotificacion(notificacion) {
+
+
+
+	    // Marcar notificación como leída.
+
+	    if (!notificacion.leida) {
+
+
+
+	        try {
+
+
+
+	            await fetch(
+
+	                `/docente/notificaciones/${encodeURIComponent(notificacion.id)}/leer`,
+
+	                {
+
+	                    method: "POST",
+
+	                    headers: {
+
+	                        ...obtenerConfiguracionCSRF(),
+
+	                        "Accept": "application/json"
+
+	                    },
+
+	                    credentials: "same-origin"
+
+	                }
+
+	            );
+
+
+
+	        } catch (error) {
+
+
+
+	            console.error(error);
+
+
+
+	        }
+
+	    }
+
+
+
+	    // Construir destino.
+
+	    const destino =
+
+	        `/docente/preguntas/${encodeURIComponent(notificacion.preguntaId)}`;
+
+
+
+	    const hash =
+
+	        `#respuesta-${encodeURIComponent(notificacion.respuestaId)}`;
+
+
+
+	    // Comprobar si ya estamos en esa pregunta.
+
+	    if (window.location.pathname === destino) {
+
+
+
+	        // Actualizar el fragmento de la URL.
+
+	        history.pushState(null, "", destino + hash);
+
+
+
+	        // Abrir y localizar la respuesta directamente.
+
+	        abrirRespuestaDesdeNotificacion(notificacion.respuestaId);
+
+
+
+	    } else {
+
+
+
+	        // Navegar a la pregunta correspondiente.
+
+	        window.location.href = destino + hash;
+
+
+
+	    }
+
+
+
+	}	
+
+
+
+	// ABRIR Y CERRAR PANEL
+
+	function toggleNotificaciones() {
+
+
+
+	    const panel = document.getElementById(
+
+	        "notification-dropdown"
+
+	    );
+
+
+
+	    if (!panel) return;
+
+
+
+	    panel.hidden = !panel.hidden;
+
+
+
+	    if (!panel.hidden) {
+
+	        cargarNotificaciones();
+
+	    }
+
+
+
+	}
+
+
+
+
+
+	// CONSULTAR AUTOMÁTICAMENTE CADA 15 SEGUNDOS
+
+	document.addEventListener("DOMContentLoaded", () => {
+
+
+
+	    cargarNotificaciones();
+
+
+
+	    setInterval(cargarNotificaciones, 15000);
+
+
+
+	});
+
+
+
+	/* ==========================================
+
+	   DETECTAR RESPUESTA AL CARGAR LA PÁGINA
+
+	========================================== */
+
+	document.addEventListener("DOMContentLoaded", () => {
+
+
+
+	    const hash = window.location.hash;
+
+
+
+	    if (!hash || !hash.startsWith("#respuesta-")) {
+
+	        return;
+
+	    }
+
+
+
+	    const respuestaId = decodeURIComponent(
+
+	        hash.substring("#respuesta-".length)
+
+	    );
+
+
+
+	    // Esperar a que el HTML esté disponible.
+
+	    requestAnimationFrame(() => {
+
+
+
+	        abrirRespuestaDesdeNotificacion(respuestaId);
+
+
+
+	    });
+
+
+
+	});
+
+
+
+</script>
+
+
+
+</body>
+
+</html>

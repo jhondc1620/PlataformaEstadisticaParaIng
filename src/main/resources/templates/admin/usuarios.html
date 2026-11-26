@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Gestión de ' + ${titulo} + ' | Administración'">Gestión de usuarios | Administración</title>
+    <link rel="stylesheet" th:href="@{/css/gestion-usuarios-admin.css}">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" th:href="@{/admin/dashboard}" aria-label="Estadística para Ingenieros, panel administrador">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                    <path d="M8 39h32"/>
+                    <path d="M12 35V25h6v10M22 35V18h6v17M32 35V12h6v23"/>
+                    <path class="brand-trend" d="m10 19 9-7 7 3 11-9"/>
+                    <path class="brand-trend" d="M31 6h6v6"/>
+                </svg>
+            </span>
+            <span class="brand-copy">
+                <strong>Estadística</strong>
+                <small>PARA INGENIEROS</small>
+            </span>
+        </a>
+
+        <nav class="header-actions" aria-label="Navegación principal">
+            <a class="header-link" th:href="@{/admin/dashboard}">
+                <span class="link-icon" aria-hidden="true">⌂</span>
+                Panel administrador
+            </a>
+            <form id="logoutForm" th:action="@{/logout}" method="post" class="logout-form">
+                <button type="submit" class="logout-button">
+                    <span aria-hidden="true">↗</span> Cerrar sesión
+                </button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<main class="page-shell">
+    <div class="page-container">
+
+        <nav class="breadcrumb" aria-label="Ruta de navegación">
+            <a th:href="@{/admin/dashboard}">Inicio</a>
+            <span>/</span>
+            <strong th:text="${titulo}">Usuarios</strong>
+        </nav>
+
+        <section class="page-intro">
+            <div class="intro-copy">
+                <span class="eyebrow"><i></i> ADMINISTRACIÓN · CUENTAS</span>
+                <h1 th:text="'Gestión de ' + ${titulo}">Gestión de usuarios</h1>
+                <p>Administra las cuentas de la plataforma, consulta sus datos y mantén organizada la comunidad académica.</p>
+            </div>
+            <div class="intro-actions">
+                <a class="create-button"
+                   th:if="${rol == 'DOCENTE'}"
+                   th:href="@{/admin/docentes/nuevo}">
+                    <span class="plus-icon">+</span>
+                    <span>Crear docente</span>
+                </a>
+                <a class="create-button"
+                   th:if="${rol == 'ESTUDIANTE'}"
+                   th:href="@{/admin/estudiantes/nuevo}">
+                    <span class="plus-icon">+</span>
+                    <span>Crear estudiante</span>
+                </a>
+            </div>
+        </section>
+
+        <div th:if="${mensaje}" class="notice notice-success" role="status">
+            <span class="notice-icon" aria-hidden="true">✓</span>
+            <span th:text="${mensaje}">Operación realizada correctamente.</span>
+        </div>
+        <div th:if="${error}" class="notice notice-error" role="alert">
+            <span class="notice-icon" aria-hidden="true">!</span>
+            <span th:text="${error}">No fue posible completar la operación.</span>
+        </div>
+
+        <section class="overview-grid" aria-label="Resumen de usuarios">
+            <article class="overview-card">
+                <div class="overview-icon icon-total" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+                </div>
+                <div>
+                    <span class="overview-label">Total de cuentas</span>
+                    <strong class="overview-number" id="totalUsuarios" th:text="${#lists.size(usuarios)}">0</strong>
+                    <small>Registros encontrados</small>
+                </div>
+            </article>
+            <article class="overview-card">
+                <div class="overview-icon icon-active" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>
+                </div>
+                <div>
+                    <span class="overview-label">Cuentas activas</span>
+                    <strong class="overview-number" id="usuariosActivos">0</strong>
+                    <small>Con acceso habilitado</small>
+                </div>
+            </article>
+            <article class="overview-card">
+                <div class="overview-icon icon-inactive" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </div>
+                <div>
+                    <span class="overview-label">Cuentas inactivas</span>
+                    <strong class="overview-number" id="usuariosInactivos">0</strong>
+                    <small>Con acceso deshabilitado</small>
+                </div>
+            </article>
+        </section>
+
+        <section class="users-panel">
+            <div class="panel-top">
+                <div class="panel-title">
+                    <div class="panel-title-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="9" cy="8" r="3.5"/>
+                            <path d="M2.5 20c0-3.7 2.6-6 6.5-6 2 0 3.6.6 4.7 1.7"/>
+                            <path d="M17 8h5M19.5 5.5v5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 th:text="${titulo}">Usuarios registrados</h2>
+                        <p>Consulta la información y administra cada cuenta.</p>
+                    </div>
+                </div>
+                <span class="records-count">
+                    <strong id="resultadosVisibles" th:text="${#lists.size(usuarios)}">0</strong>
+                    <span>registros</span>
+                </span>
+            </div>
+
+            <div class="toolbar" th:unless="${#lists.isEmpty(usuarios)}">
+                <label class="search-box">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                    <input type="search" id="buscadorUsuarios" placeholder="Buscar por nombre, correo o teléfono..." autocomplete="off">
+                </label>
+                <label class="filter-box">
+                    <span>Estado</span>
+                    <select id="filtroEstado" aria-label="Filtrar por estado">
+                        <option value="todos">Todos</option>
+                        <option value="activo">Activos</option>
+                        <option value="inactivo">Inactivos</option>
+                    </select>
+                </label>
+            </div>
+
+            <div th:if="${#lists.isEmpty(usuarios)}" class="empty-state">
+                <div class="empty-illustration" aria-hidden="true">
+                    <svg viewBox="0 0 64 64">
+                        <circle cx="25" cy="21" r="9"/>
+                        <path d="M8 51c0-10 7-16 17-16 5 0 9 1.5 12 4"/>
+                        <circle cx="47" cy="43" r="11"/>
+                        <path d="M47 37v12M41 43h12"/>
+                    </svg>
+                </div>
+                <h3>Aún no hay usuarios registrados</h3>
+                <p>Cuando agregues nuevas cuentas, aparecerán aquí para que puedas administrarlas.</p>
+                <a class="empty-create"
+                   th:if="${rol == 'DOCENTE'}"
+                   th:href="@{/admin/docentes/nuevo}">Crear primer docente</a>
+                <a class="empty-create"
+                   th:if="${rol == 'ESTUDIANTE'}"
+                   th:href="@{/admin/estudiantes/nuevo}">Crear primer estudiante</a>
+            </div>
+
+            <div class="table-wrap" th:unless="${#lists.isEmpty(usuarios)}">
+                <table class="users-table" id="tablaUsuarios">
+                    <thead>
+                    <tr>
+                        <th class="user-column">Usuario</th>
+                        <th>Correo electrónico</th>
+                        <th>Teléfono</th>
+                        <th th:if="${rol == 'ESTUDIANTE'}">Semestre</th>
+                        <th th:if="${rol == 'ESTUDIANTE'}">Programa académico</th>
+                        <th>Estado</th>
+                        <th class="actions-heading">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${usuarios}"
+                        th:attr="data-estado=${u.estaActivo()} ? 'activo' : 'inactivo'">
+                        <td class="user-cell">
+                            <div class="user-identity">
+                                <span class="avatar"
+                                      th:text="${#strings.substring(u.nombre, 0, 1).toUpperCase()}">U</span>
+                                <span class="user-name" th:text="${u.nombre}">Nombre del usuario</span>
+                            </div>
+                        </td>
+                        <td class="email-cell" th:text="${u.correo}">correo@correo.com</td>
+                        <td th:text="${u.telefono != null and !u.telefono.isEmpty()} ? ${u.telefono} : 'No registrado'">Teléfono</td>
+                        <td th:if="${rol == 'ESTUDIANTE'}"
+                            th:text="${u.semestre != null} ? ${u.semestre} : 'No registrado'">Semestre</td>
+                        <td th:if="${rol == 'ESTUDIANTE'}"
+                            th:text="${u.programaAcademico != null and !u.programaAcademico.isEmpty()} ? ${u.programaAcademico} : 'No registrado'">Programa</td>
+                        <td>
+                            <span th:if="${u.estaActivo()}" class="status-badge status-active">
+                                <i></i> Activo
+                            </span>
+                            <span th:unless="${u.estaActivo()}" class="status-badge status-inactive">
+                                <i></i> Inactivo
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <div class="row-actions">
+                                <a class="action-button action-edit"
+                                   th:if="${rol == 'DOCENTE'}"
+                                   th:href="@{/admin/docentes/editar/{id}(id=${u.id})}"
+                                   title="Editar docente">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>
+                                    <span>Editar</span>
+                                </a>
+                                <a class="action-button action-edit"
+                                   th:if="${rol == 'ESTUDIANTE'}"
+                                   th:href="@{/admin/estudiantes/editar/{id}(id=${u.id})}"
+                                   title="Editar estudiante">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>
+                                    <span>Editar</span>
+                                </a>
+
+                                <a th:if="${rol == 'DOCENTE'}"
+                                   th:href="@{/admin/docentes/{id}/grupos(id=${u.id})}"
+                                   class="action-button action-groups"
+                                   title="Asignar grupos">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M7 8h10M7 12h6M16 16h5M18.5 13.5v5"/></svg>
+                                    <span>Grupos</span>
+                                </a>
+
+                                <form th:if="${rol == 'DOCENTE'}"
+                                      th:action="@{/admin/docentes/estado/{id}(id=${u.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('¿Deseas cambiar el estado de esta cuenta?');">
+                                    <button type="submit"
+                                            class="action-button"
+                                            th:classappend="${u.estaActivo()} ? ' action-disable' : ' action-enable'"
+                                            th:title="${u.estaActivo()} ? 'Desactivar cuenta' : 'Activar cuenta'"
+                                            th:text="${u.estaActivo()} ? 'Desactivar' : 'Activar'">
+                                        Cambiar estado
+                                    </button>
+                                </form>
+
+                                <form th:if="${rol == 'ESTUDIANTE'}"
+                                      th:action="@{/admin/estudiantes/estado/{id}(id=${u.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('¿Deseas cambiar el estado de esta cuenta?');">
+                                    <button type="submit"
+                                            class="action-button"
+                                            th:classappend="${u.estaActivo()} ? ' action-disable' : ' action-enable'"
+                                            th:title="${u.estaActivo()} ? 'Desactivar cuenta' : 'Activar cuenta'"
+                                            th:text="${u.estaActivo()} ? 'Desactivar' : 'Activar'">
+                                        Cambiar estado
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div id="sinCoincidencias" class="no-results" hidden>
+                    <span aria-hidden="true">⌕</span>
+                    <strong>No encontramos resultados</strong>
+                    <p>Prueba con otro nombre, correo o cambia el filtro de estado.</p>
+                </div>
+            </div>
+        </section>
+
+        <p class="page-footnote">
+            <span aria-hidden="true">✦</span>
+            Gestiona las cuentas de forma segura desde el panel de administración de la plataforma.
+        </p>
+    </div>
+</main>
+
+<script>
+(() => {
+    const table = document.getElementById('tablaUsuarios');
+    if (!table) return;
+
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    const search = document.getElementById('buscadorUsuarios');
+    const filter = document.getElementById('filtroEstado');
+    const total = document.getElementById('totalUsuarios');
+    const active = document.getElementById('usuariosActivos');
+    const inactive = document.getElementById('usuariosInactivos');
+    const visible = document.getElementById('resultadosVisibles');
+    const noResults = document.getElementById('sinCoincidencias');
+
+    const activeCount = rows.filter(row => row.dataset.estado === 'activo').length;
+    active.textContent = activeCount;
+    inactive.textContent = rows.length - activeCount;
+
+    const normalize = value => value.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    function applyFilters() {
+        const term = normalize(search.value.trim());
+        const state = filter.value;
+        let shown = 0;
+
+        rows.forEach(row => {
+            const matchesText = normalize(row.innerText).includes(term);
+            const matchesState = state === 'todos' || row.dataset.estado === state;
+            const show = matchesText && matchesState;
+            row.hidden = !show;
+            if (show) shown++;
+        });
+
+        visible.textContent = shown;
+        noResults.hidden = shown !== 0;
+        table.hidden = shown === 0;
+    }
+
+    search.addEventListener('input', applyFilters);
+    filter.addEventListener('change', applyFilters);
+})();
+</script>
+</body>
+</html>

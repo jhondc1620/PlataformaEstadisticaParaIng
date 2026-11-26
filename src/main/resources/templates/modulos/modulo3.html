@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 3 | Fundamentos de Probabilidad</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <link rel="stylesheet" th:href="@{/css/modulo3.css}">
+</head>
+<body class="pagina-aprendizaje pagina-modulo-tres">
+
+<header class="barra-superior">
+    <a th:href="@{/dashboard}" class="marca-plataforma" aria-label="Volver al panel principal">
+        <span class="marca-icono" aria-hidden="true">
+            <svg viewBox="0 0 40 40">
+                <rect x="5" y="21" width="7" height="14" rx="2"></rect>
+                <rect x="16" y="13" width="7" height="22" rx="2"></rect>
+                <rect x="27" y="5" width="7" height="30" rx="2"></rect>
+                <path d="M5 16 L16 9 L23 11 L34 2" fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+        </span>
+        <span class="marca-texto"><strong>Estadística</strong> para Ingenieros</span>
+    </a>
+
+    <a th:href="@{/dashboard}" class="enlace-panel">
+        <span aria-hidden="true">←</span>
+        Volver al panel
+    </a>
+</header>
+
+<main class="contenedor-modulo">
+    <section class="hero-modulo">
+        <div class="hero-contenido">
+            <div class="ruta-modulo">
+                <span>RUTA DE APRENDIZAJE</span>
+                <span class="ruta-separador">/</span>
+                <span>MÓDULO 03</span>
+            </div>
+
+            <div class="hero-titulo">
+                
+                <div>
+                    <p class="sobrelinea">PROBABILIDAD Y ANÁLISIS DE EVENTOS</p>
+                    <h1>Fundamentos de Probabilidad</h1>
+                </div>
+            </div>
+
+            <p class="hero-descripcion">
+                Explora las técnicas de conteo, las reglas fundamentales de la probabilidad
+                y los conceptos matemáticos que permiten representar y analizar eventos aleatorios.
+            </p>
+
+            <div class="hero-etiquetas">
+                <span><i class="punto-etiqueta"></i> Aprendizaje progresivo</span>
+                <span><i class="punto-etiqueta"></i> 7 temáticas</span>
+                <span><i class="punto-etiqueta"></i> Contenido académico</span>
+            </div>
+        </div>
+
+        <div class="hero-ilustracion" aria-hidden="true">
+            <div class="grafico-probabilidad">
+                <span class="circulo-probabilidad circulo-uno"></span>
+                <span class="circulo-probabilidad circulo-dos"></span>
+                <span class="circulo-probabilidad circulo-tres"></span>
+                <span class="texto-probabilidad">A ∩ B</span>
+            </div>
+            <span class="decoracion-circulo circulo-fondo-uno"></span>
+            <span class="decoracion-circulo circulo-fondo-dos"></span>
+        </div>
+    </section>
+
+    <section class="introduccion-seccion">
+        <div>
+            <span class="etiqueta-seccion">TU RECORRIDO</span>
+            <h2>Explora las temáticas del módulo</h2>
+            <p>Selecciona un contenido para comenzar. Tu docente habilita las temáticas disponibles.</p>
+        </div>
+        <div class="resumen-tematicas">
+            <span class="resumen-icono" aria-hidden="true">▦</span>
+            <span><strong>07</strong><small>Temáticas</small></span>
+        </div>
+    </section>
+
+    <section class="lista-tematicas lista-areas" aria-label="Áreas de aprendizaje">
+
+        <!-- ÁREA 1: TÉCNICAS DE CONTEO -->
+        <article class="tarjeta-tematica tarjeta-area">
+            <div class="tarjeta-cabecera">
+                <span class="indice-tematica">01</span>
+                <span class="categoria-area">TÉCNICAS DE CONTEO</span>
+                <span class="icono-tematica icono-conteo" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <circle cx="24" cy="12" r="3"></circle>
+                        <circle cx="36" cy="12" r="3"></circle>
+                        <circle cx="12" cy="24" r="3"></circle>
+                        <circle cx="24" cy="24" r="3"></circle>
+                        <circle cx="36" cy="24" r="3"></circle>
+                        <path d="M10 36h28M16 32l-6 4 6 4M32 32l6 4-6 4"></path>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="tarjeta-cuerpo">
+                <h3>Técnicas de conteo</h3>
+                <p>
+                    Aprende a determinar cuántas formas existen de seleccionar u ordenar
+                    elementos de un conjunto, identificando cuándo el orden importa y cuándo no.
+                </p>
+            </div>
+
+            <div class="lista-subtemas">
+                <a class="enlace-subtema"
+                   th:if="${temasHabilitados.contains('combinaciones')}"
+                   th:href="@{/modulos/3/combinaciones}">
+                    <span>Combinaciones</span><span class="flecha-enlace">→</span>
+                </a>
+                <span class="subtema-bloqueado"
+                      th:unless="${temasHabilitados.contains('combinaciones')}">
+                    <span>Combinaciones</span><span class="candado">🔒</span>
+                </span>
+
+                <a class="enlace-subtema"
+                   th:if="${temasHabilitados.contains('permutaciones')}"
+                   th:href="@{/modulos/3/permutaciones}">
+                    <span>Permutaciones</span><span class="flecha-enlace">→</span>
+                </a>
+                <span class="subtema-bloqueado"
+                      th:unless="${temasHabilitados.contains('permutaciones')}">
+                    <span>Permutaciones</span><span class="candado">🔒</span>
+                </span>
+
+                <a class="enlace-subtema"
+                   th:if="${temasHabilitados.contains('variaciones')}"
+                   th:href="@{/modulos/3/variaciones}">
+                    <span>Variaciones</span><span class="flecha-enlace">→</span>
+                </a>
+                <span class="subtema-bloqueado"
+                      th:unless="${temasHabilitados.contains('variaciones')}">
+                    <span>Variaciones</span><span class="candado">🔒</span>
+                </span>
+            </div>
+
+            <div class="tarjeta-pie">
+                <span class="tipo-contenido">3 temáticas</span>
+                <span class="nota-pie">Orden y selección</span>
+            </div>
+        </article>
+
+        <!-- ÁREA 2: REGLAS DE PROBABILIDAD -->
+        <article class="tarjeta-tematica tarjeta-area">
+            <div class="tarjeta-cabecera">
+                <span class="indice-tematica">02</span>
+                <span class="categoria-area">REGLAS DE PROBABILIDAD</span>
+                <span class="icono-tematica icono-reglas" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <path d="M24 8v32M8 24h32"></path>
+                        <circle cx="24" cy="24" r="16"></circle>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="tarjeta-cuerpo">
+                <h3>Reglas de probabilidad</h3>
+                <p>
+                    Analiza cómo se combinan los eventos para calcular la probabilidad
+                    de que ocurra uno u otro, o de que sucedan conjuntamente.
+                </p>
+            </div>
+
+            <div class="lista-subtemas">
+                <a class="enlace-subtema"
+                   th:if="${temasHabilitados.contains('regla-suma')}"
+                   th:href="@{/modulos/3/regla-suma}">
+                    <span>Regla de la suma</span><span class="flecha-enlace">→</span>
+                </a>
+                <span class="subtema-bloqueado"
+                      th:unless="${temasHabilitados.contains('regla-suma')}">
+                    <span>Regla de la suma</span><span class="candado">🔒</span>
+                </span>
+
+                <a class="enlace-subtema"
+                   th:if="${temasHabilitados.contains('regla-producto')}"
+                   th:href="@{/modulos/3/regla-producto}">
+                    <span>Regla del producto</span><span class="flecha-enlace">→</span>
+                </a>
+                <span class="subtema-bloqueado"
+                      th:unless="${temasHabilitados.contains('regla-producto')}">
+                    <span>Regla del producto</span><span class="candado">🔒</span>
+                </span>
+            </div>
+
+            <div class="tarjeta-pie">
+                <span class="tipo-contenido">2 temáticas</span>
+                <span class="nota-pie">Relación entre eventos</span>
+            </div>
+        </article>
+
+        <!-- ÁREA 3: REGLA DE LAPLACE -->
+        <article class="tarjeta-tematica tarjeta-area">
+            <div class="tarjeta-cabecera">
+                <span class="indice-tematica">03</span>
+                <span class="categoria-area">PROBABILIDAD CLÁSICA</span>
+                <span class="icono-tematica icono-laplace" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <path d="M24 7v34M7 24h34"></path>
+                        <circle cx="24" cy="24" r="17"></circle>
+                        <path d="M16 16l16 16"></path>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="tarjeta-cuerpo">
+                <h3>Regla de Laplace</h3>
+                <p>
+                    Calcula probabilidades en experimentos cuyos resultados son igualmente
+                    posibles, relacionando los casos favorables con el total de casos posibles.
+                </p>
+            </div>
+
+            <div class="ejemplo-laplace">
+                <div class="ejemplo-encabezado">
+                    <strong>Ejemplo visual</strong>
+                    <span>Un lanzamiento de dado</span>
+                </div>
+                <div class="ejemplo-dados" aria-hidden="true">
+                    <span class="dado">1</span>
+                    <span class="dado">2</span>
+                    <span class="dado">3</span>
+                    <span class="dado dado-activo">4</span>
+                    <span class="dado">5</span>
+                    <span class="dado">6</span>
+                </div>
+                <small>Seis resultados posibles y una misma posibilidad para cada cara.</small>
+            </div>
+
+            <div class="lista-subtemas">
+                <a class="enlace-subtema"
+                   th:if="${temasHabilitados.contains('regla-laplace')}"
+                   th:href="@{/modulos/3/regla-laplace}">
+                    <span>Regla de Laplace</span><span class="flecha-enlace">→</span>
+                </a>
+                <span class="subtema-bloqueado"
+                      th:unless="${temasHabilitados.contains('regla-laplace')}">
+                    <span>Regla de Laplace</span><span class="candado">🔒</span>
+                </span>
+            </div>
+
+            <div class="tarjeta-pie">
+                <span class="tipo-contenido">1 temática</span>
+                <span class="nota-pie">Casos equiprobables</span>
+            </div>
+        </article>
+
+        <!-- ÁREA 4: TEORÍA DE CONJUNTOS -->
+        <article class="tarjeta-tematica tarjeta-area">
+            <div class="tarjeta-cabecera">
+                <span class="indice-tematica">04</span>
+                <span class="categoria-area">FUNDAMENTOS MATEMÁTICOS</span>
+                <span class="icono-tematica icono-conjuntos" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <circle cx="19" cy="24" r="14"></circle>
+                        <circle cx="29" cy="24" r="14"></circle>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="tarjeta-cuerpo">
+                <h3>Teoría de conjuntos</h3>
+                <p>
+                    Refuerza las operaciones y representaciones de conjuntos utilizadas
+                    para describir espacios muestrales, eventos y relaciones entre eventos.
+                </p>
+            </div>
+
+            <div class="diagrama-conjuntos" aria-hidden="true">
+                <span class="conjunto conjunto-a">A</span>
+                <span class="conjunto conjunto-b">B</span>
+                <span class="interseccion">A ∩ B</span>
+            </div>
+
+            <div class="lista-subtemas">
+                <a class="enlace-subtema"
+                   th:if="${temasHabilitados.contains('teoria-conjuntos')}"
+                   th:href="@{/modulos/3/teoria-conjuntos}">
+                    <span>Repaso de teoría de conjuntos</span><span class="flecha-enlace">→</span>
+                </a>
+                <span class="subtema-bloqueado"
+                      th:unless="${temasHabilitados.contains('teoria-conjuntos')}">
+                    <span>Repaso de teoría de conjuntos</span><span class="candado">🔒</span>
+                </span>
+            </div>
+
+            <div class="tarjeta-pie">
+                <span class="tipo-contenido">1 temática</span>
+                <span class="nota-pie">Eventos y conjuntos</span>
+            </div>
+        </article>
+
+    </section>
+
+    <aside class="nota-aprendizaje">
+        <span class="nota-icono" aria-hidden="true">✦</span>
+        <div>
+            <strong>Avanza a tu propio ritmo</strong>
+            <p>
+                Antes de aplicar una regla, identifica qué tipo de situación estás resolviendo:
+                si importa el orden, si los eventos pueden ocurrir juntos o si todos los resultados
+                tienen la misma posibilidad.
+            </p>
+        </div>
+    </aside>
+
+    <footer class="pie-modulo">
+        <span>Estadística para Ingenieros</span>
+        <span>Espacio de aprendizaje</span>
+    </footer>
+</main>
+
+</body>
+</html>

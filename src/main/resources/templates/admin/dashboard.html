@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel administrador | Estadística para Ingenieros</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+</head>
+<body>
+<header class="encabezado-docente">
+    <a class="logo" th:href="@{/admin/dashboard}">
+        <span class="logo-icono" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+                <path d="M5 39V28h7v11H5Zm11 0V19h7v20h-7Zm11 0V11h7v28h-7Zm11 0V5h5v34h-5Z" fill="currentColor"/>
+                <path d="m4 30 12-8 8 3 9-13 11-6" stroke="#65D2E9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="m39 6 5-1-1 5" stroke="#65D2E9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </span>
+        <span>Estadística<span class="logo-secundario">para Ingenieros</span></span>
+    </a>
+    <div class="usuario-header">
+        <div class="datos-usuario">
+            <strong>Administrador</strong>
+            <span th:text="${correoUsuario}">admin@uts.edu.co</span>
+        </div>
+        <div class="perfil-menu-docente">
+            <button type="button" class="avatar" id="botonPerfilAdmin"
+                    onclick="alternarMenuPerfilAdmin(event)" aria-expanded="false"
+                    aria-label="Opciones de cuenta">A</button>
+            <div class="opciones-perfil-docente" id="opcionesPerfilAdmin">
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit"><span>↪</span> Cerrar sesión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="contenedor">
+    <aside class="sidebar">
+        <div class="perfil-docente">
+            <small>ESPACIO ADMINISTRATIVO</small>
+            <h3>Panel del administrador</h3>
+            <p th:text="${correoUsuario}">admin@uts.edu.co</p>
+        </div>
+        <div class="titulo-menu">MENÚ PRINCIPAL</div>
+        <nav class="menu">
+            <a th:href="@{/admin/dashboard}" class="activo"><span class="icono-menu">⌂</span>Inicio</a>
+            <a th:href="@{/admin/docentes}"><span class="icono-menu">♙</span>Docentes</a>
+            <a th:href="@{/admin/estudiantes}"><span class="icono-menu">♧</span>Estudiantes</a>
+            <a href="#resumen"><span class="icono-menu">▥</span>Resumen general</a>
+        </nav>
+        <div class="sidebar-inferior">
+            <div class="ayuda">
+                <strong>Espacio administrativo</strong>
+                <p>Gestiona las cuentas de docentes y estudiantes y supervisa los usuarios de la plataforma.</p>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="cerrar-sesion">↪ Cerrar sesión</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="contenido" id="inicio">
+        <section class="bienvenida">
+            <div>
+                <span class="sobrelinea">CENTRO DE ADMINISTRACIÓN</span>
+                <h1>¡Bienvenido al panel administrativo!</h1>
+                <p>Administra los usuarios y consulta el estado general de Estadística para Ingenieros desde un espacio centralizado, intuitivo y seguro.</p>
+            </div>
+            <span class="etiqueta-admin">● Rol: Administrador</span>
+        </section>
+
+        <section class="banner-admin">
+            <div class="banner-admin-contenido">
+                <span class="banner-admin-etiqueta">PANEL DE CONTROL</span>
+                <h2>La gestión de tu plataforma, en un solo lugar.</h2>
+                <p>Organiza las cuentas de docentes y estudiantes, consulta los indicadores generales y mantén estructurado el entorno educativo.</p>
+            </div>
+            <div class="banner-admin-icono" aria-hidden="true">
+                <svg viewBox="0 0 100 100" fill="none">
+                    <rect x="17" y="49" width="14" height="33" rx="4" fill="currentColor"/>
+                    <rect x="43" y="34" width="14" height="48" rx="4" fill="currentColor" opacity=".85"/>
+                    <rect x="69" y="17" width="14" height="65" rx="4" fill="currentColor" opacity=".75"/>
+                    <path d="M15 39L39 24L55 29L83 9" stroke="#65D2E9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M70 9H83V22" stroke="#65D2E9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </section>
+
+        <section id="resumen" class="seccion-resumen">
+            <div class="encabezado-seccion-admin">
+                <div><h2 class="titulo-seccion">Resumen general</h2><p>Indicadores de usuarios registrados en la plataforma.</p></div>
+            </div>
+            <div class="indicadores-admin">
+                <article class="indicador-admin">
+                    <div class="indicador-admin-icono azul">♙</div>
+                    <div class="indicador-admin-info"><span>Docentes registrados</span><strong th:text="${totalDocentes}">0</strong></div>
+                </article>
+                <article class="indicador-admin">
+                    <div class="indicador-admin-icono verde">♧</div>
+                    <div class="indicador-admin-info"><span>Estudiantes registrados</span><strong th:text="${totalEstudiantes}">0</strong></div>
+                </article>
+                <article class="indicador-admin">
+                    <div class="indicador-admin-icono naranja">▤</div>
+                    <div class="indicador-admin-info"><span>Total de usuarios</span><strong th:text="${totalUsuarios}">0</strong></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="seccion-gestion-admin">
+            <div class="encabezado-seccion-admin">
+                <div><h2 class="titulo-seccion">Gestión de usuarios</h2><p>Accede a las herramientas de administración de cuentas.</p></div>
+            </div>
+            <div class="tarjetas-gestion-admin">
+                <article class="tarjeta-gestion-admin">
+                    <div class="gestion-admin-icono azul">♙</div>
+                    <span class="gestion-admin-etiqueta">PERSONAL ACADÉMICO</span>
+                    <h3>Administrar docentes</h3>
+                    <p>Registra nuevos docentes, consulta sus datos y administra sus cuentas dentro de la plataforma.</p>
+                    <div class="gestion-admin-acciones">
+                        <a th:href="@{/admin/docentes}" class="btn-admin-principal">Gestionar docentes <span>→</span></a>
+                        <a th:href="@{/admin/docentes/nuevo}" class="btn-admin-secundario">+ Nuevo docente</a>
+                    </div>
+                </article>
+                <article class="tarjeta-gestion-admin">
+                    <div class="gestion-admin-icono verde">♧</div>
+                    <span class="gestion-admin-etiqueta">COMUNIDAD ESTUDIANTIL</span>
+                    <h3>Administrar estudiantes</h3>
+                    <p>Consulta los estudiantes registrados y revisa la información de sus cuentas de acceso.</p>
+                    <div class="gestion-admin-acciones">
+                        <a th:href="@{/admin/estudiantes}" class="btn-admin-principal">Gestionar estudiantes <span>→</span></a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="nota-admin">
+            <div class="nota-admin-icono">✦</div>
+            <div>
+                <h3>Administración centralizada</h3>
+                <p>Los docentes se gestionan desde el área administrativa. Los estudiantes pueden crear su cuenta mediante el registro de la plataforma. Los permisos y las opciones disponibles dependen del rol asignado a cada usuario.</p>
+            </div>
+        </section>
+
+        <footer class="footer-admin">Plataforma educativa · Estadística para Ingenieros<br>Espacio de gestión administrativa</footer>
+    </main>
+</div>
+
+<script>
+function alternarMenuPerfilAdmin(event) {
+    event.stopPropagation();
+    const menu = document.getElementById('opcionesPerfilAdmin');
+    const boton = document.getElementById('botonPerfilAdmin');
+    const abierto = menu.classList.toggle('mostrar');
+    boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+}
+document.addEventListener('click', function(event) {
+    const contenedorPerfil = document.querySelector('.perfil-menu-docente');
+    const menu = document.getElementById('opcionesPerfilAdmin');
+    const boton = document.getElementById('botonPerfilAdmin');
+    if (contenedorPerfil && menu && !contenedorPerfil.contains(event.target)) {
+        menu.classList.remove('mostrar');
+        boton.setAttribute('aria-expanded', 'false');
+    }
+});
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        const menu = document.getElementById('opcionesPerfilAdmin');
+        const boton = document.getElementById('botonPerfilAdmin');
+        if (menu) menu.classList.remove('mostrar');
+        if (boton) boton.setAttribute('aria-expanded', 'false');
+    }
+});
+document.addEventListener('DOMContentLoaded', function() {
+    const elementos = document.querySelectorAll('.contenido > section, .contenido > footer, .indicadores-admin > article, .tarjetas-gestion-admin > article');
+    elementos.forEach(el => el.classList.add('revelar-admin'));
+    if (!('IntersectionObserver' in window)) {
+        elementos.forEach(el => el.classList.add('visible-admin'));
+        return;
+    }
+    const observador = new IntersectionObserver(function(entradas) {
+        entradas.forEach(function(entrada) {
+            if (entrada.isIntersecting) {
+                entrada.target.classList.add('visible-admin');
+                observador.unobserve(entrada.target);
+            }
+        });
+    }, { threshold: 0.10 });
+    elementos.forEach(el => observador.observe(el));
+});
+</script>
+</body>
+</html>

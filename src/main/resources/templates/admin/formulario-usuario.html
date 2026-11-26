@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Formulario de usuario</title>
+    <link rel="stylesheet" th:href="@{/css/formulario-usuario-admin.css}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" th:href="@{/admin/dashboard}" aria-label="Estadística para Ingenieros, inicio">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" role="img">
+                        <path d="M8 39h32" />
+                        <path d="M12 35V25h6v10M22 35V18h6v17M32 35V12h6v23" />
+                        <path class="brand-trend" d="m10 19 9-7 7 3 11-9" />
+                        <path class="brand-trend" d="M31 6h6v6" />
+                    </svg>
+                </span>
+                <span class="brand-copy">
+                    <strong>Estadística</strong>
+                    <small>PARA INGENIEROS</small>
+                </span>
+            </a>
+
+            <nav class="header-actions" aria-label="Navegación de administración">
+                <a class="header-pill" th:href="@{/admin/dashboard}">
+                    <span class="nav-dot"></span> Panel administrador
+                </a>
+                <a class="header-back"
+                   th:if="${rol == 'DOCENTE'}"
+                   th:href="@{/admin/docentes}">
+                    <span aria-hidden="true">←</span> Docentes
+                </a>
+                <a class="header-back"
+                   th:if="${rol == 'ESTUDIANTE'}"
+                   th:href="@{/admin/estudiantes}">
+                    <span aria-hidden="true">←</span> Estudiantes
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <div class="page-container">
+            <nav class="breadcrumb" aria-label="Ruta de navegación">
+                <a th:href="@{/admin/dashboard}">Inicio</a>
+                <span>/</span>
+                <a th:if="${rol == 'DOCENTE'}" th:href="@{/admin/docentes}">Docentes</a>
+                <a th:if="${rol == 'ESTUDIANTE'}" th:href="@{/admin/estudiantes}">Estudiantes</a>
+                <span>/</span>
+                <strong th:text="${edicion} ? 'Editar usuario' : 'Nuevo usuario'">Nuevo usuario</strong>
+            </nav>
+
+            <section class="page-intro">
+                <div class="intro-copy">
+                    <span class="eyebrow"><span class="eyebrow-dot"></span> ADMINISTRACIÓN · CUENTAS</span>
+                    <h1 th:text="${titulo}">Crear usuario</h1>
+                    <p>Completa la información de la cuenta y configura el acceso a la plataforma.</p>
+                </div>
+                <div class="intro-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <circle cx="19" cy="15" r="7"></circle>
+                        <path d="M6 38c0-7 5.8-12 13-12 3 0 5.7.8 7.8 2.3"></path>
+                        <path d="M35 17v14M28 24h14"></path>
+                    </svg>
+                </div>
+            </section>
+
+            <section class="form-panel">
+                <div class="panel-heading">
+                    <div class="panel-heading-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="3.5"></circle>
+                            <path d="M5 20c0-4 2.8-6.5 7-6.5s7 2.5 7 6.5"></path>
+                        </svg>
+                    </div>
+                    <div class="panel-heading-copy">
+                        <h2>Información de la cuenta</h2>
+                        <p>Ingresa los datos solicitados para continuar.</p>
+                    </div>
+                    <span class="required-note"><i></i> Campos obligatorios</span>
+                </div>
+
+                <div class="panel-content">
+                    <div th:if="${error}" class="server-error" role="alert">
+                        <span class="error-symbol" aria-hidden="true">!</span>
+                        <span th:text="${error}">Se produjo un error al procesar la solicitud.</span>
+                    </div>
+
+                    <form th:if="${rol == 'DOCENTE' and !edicion}"
+                          th:action="@{/admin/docentes/guardar}"
+                          method="post" th:object="${usuario}">
+                        <div th:replace="~{admin/campos-usuario :: campos}"></div>
+                    </form>
+
+                    <form th:if="${rol == 'ESTUDIANTE' and !edicion}"
+                          th:action="@{/admin/estudiantes/guardar}"
+                          method="post" th:object="${usuario}">
+                        <div th:replace="~{admin/campos-usuario :: campos}"></div>
+                    </form>
+
+                    <form th:if="${rol == 'DOCENTE' and edicion}"
+                          th:action="@{/admin/docentes/actualizar/{id}(id=${usuario.id})}"
+                          method="post" th:object="${usuario}">
+                        <div th:replace="~{admin/campos-usuario :: campos}"></div>
+                    </form>
+
+                    <form th:if="${rol == 'ESTUDIANTE' and edicion}"
+                          th:action="@{/admin/estudiantes/actualizar/{id}(id=${usuario.id})}"
+                          method="post" th:object="${usuario}">
+                        <div th:replace="~{admin/campos-usuario :: campos}"></div>
+                    </form>
+                </div>
+            </section>
+
+            <p class="page-footnote">
+                <span aria-hidden="true">⌑</span>
+                La información de la cuenta se utilizará únicamente para gestionar el acceso a la plataforma.
+            </p>
+        </div>
+    </main>
+
+    <script>
+        (() => {
+            const forms = document.querySelectorAll('.form-panel form');
+            forms.forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        form.reportValidity();
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

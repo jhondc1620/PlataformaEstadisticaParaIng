@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar documento | Estadística para Ingenieros</title>
+    <link rel="stylesheet" th:href="@{/css/editar-documento.css}">
+</head>
+<body class="pagina-editar-documento">
+
+    <header class="encabezado-docente">
+        <div class="encabezado-marca">
+            <div class="marca-icono" aria-hidden="true">
+                <svg viewBox="0 0 40 40" role="img">
+                    <rect x="5" y="21" width="7" height="14" rx="2"></rect>
+                    <rect x="16" y="13" width="7" height="22" rx="2"></rect>
+                    <rect x="27" y="5" width="7" height="30" rx="2"></rect>
+                    <path d="M5 16 L16 9 L23 11 L34 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+            </div>
+            <div>
+                <span class="encabezado-eyebrow">ESPACIO ACADÉMICO</span>
+                <h1>Gestión de documentos</h1>
+            </div>
+        </div>
+        <div class="encabezado-contexto">
+            <span class="contexto-punto"></span>
+            <span>Panel docente</span>
+        </div>
+    </header>
+
+    <main class="pagina-contenido">
+        <a th:href="@{/docente/documentos}" class="volver-documentos">
+            <span aria-hidden="true">←</span>
+            Volver a documentos
+        </a>
+
+        <section class="editor-card">
+            <div class="editor-cabecera">
+                <div class="editor-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9l-6-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M14 3v6h6M8 14h8M8 17.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="seccion-etiqueta">BIBLIOTECA ACADÉMICA</span>
+                    <h2>Editar documento</h2>
+                    <p>Actualiza la información del material compartido con tus estudiantes.</p>
+                </div>
+            </div>
+
+            <div class="alerta-error"
+                 role="alert"
+                 th:if="${error}"
+                 th:text="${error}">
+            </div>
+
+            <form class="formulario-documento"
+                  th:action="@{/docente/documentos/editar/{id}(id=${documento.id})}"
+                  method="POST">
+
+                <div class="campo-formulario">
+                    <label for="titulo">Título del documento</label>
+                    <input id="titulo"
+                           type="text"
+                           name="titulo"
+                           th:value="${documento.titulo}"
+                           maxlength="150"
+                           placeholder="Escribe el título del documento"
+                           required>
+                    <span class="ayuda-campo">Máximo 150 caracteres.</span>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion"
+                              name="descripcion"
+                              maxlength="1000"
+                              placeholder="Añade una breve descripción del contenido..."
+                              th:text="${documento.descripcion}"></textarea>
+                    <div class="pie-textarea">
+                        <span class="ayuda-campo">Describe brevemente qué encontrarán los estudiantes.</span>
+                        <span class="contador-caracteres" id="contadorDescripcion">0 / 1000</span>
+                    </div>
+                </div>
+
+                <div class="archivo-actual">
+                    <div class="archivo-icono" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M13 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9l-7-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                            <path d="M13 3v6h7M8 14h8M8 17.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="archivo-detalle">
+                        <span class="archivo-etiqueta">ARCHIVO ASOCIADO</span>
+                        <strong>Archivo actual</strong>
+                        <span class="archivo-nombre" th:text="${documento.nombre}"></span>
+                    </div>
+                    <span class="archivo-estado">Vinculado</span>
+                </div>
+
+                <div class="acciones-formulario">
+                    <a th:href="@{/docente/documentos}" class="boton-secundario">Cancelar</a>
+                    <button type="submit" class="boton-guardar">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Guardar cambios
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <p class="nota-seguridad">
+            <span aria-hidden="true">ⓘ</span>
+            Los cambios se aplicarán a la información del documento existente.
+        </p>
+    </main>
+
+    <script>
+        (function () {
+            const descripcion = document.getElementById("descripcion");
+            const contador = document.getElementById("contadorDescripcion");
+
+            if (!descripcion || !contador) return;
+
+            function actualizarContador() {
+                contador.textContent = descripcion.value.length + " / 1000";
+            }
+
+            descripcion.addEventListener("input", actualizarContador);
+            actualizarContador();
+        })();
+    </script>
+</body>
+</html>

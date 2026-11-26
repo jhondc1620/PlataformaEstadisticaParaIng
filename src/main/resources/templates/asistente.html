@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <title>Mario | Asistente de IA</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    <link rel="stylesheet" th:href="@{/css/asistente-ia.css}">
+</head>
+
+<body class="ia-body">
+<div class="ia-page">
+
+    <header class="ia-header">
+        <a class="ia-brand" th:href="@{/dashboard}" aria-label="Estadística para Ingenieros, volver al panel">
+            <span class="ia-brand-symbol" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <path d="M5 39V28h7v11H5Zm11 0V19h7v20h-7Zm11 0V11h7v28h-7Zm11 0V5h5v34h-5Z" fill="currentColor"/>
+                    <path d="m4 30 12-8 8 3 9-13 11-6" stroke="#51B8F2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="m39 6 5-1-1 5" stroke="#51B8F2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="ia-brand-copy">Estadística <strong>para Ingenieros</strong></span>
+        </a>
+
+        <div class="ia-header-right">
+            <span class="ia-header-status"><i></i> Espacio de aprendizaje</span>
+            <a th:href="@{/dashboard}" class="ia-back-link">
+                <span aria-hidden="true">←</span> Volver al panel
+            </a>
+        </div>
+    </header>
+
+    <div class="ia-workspace">
+        <aside class="ia-sidebar">
+            <div class="ia-sidebar-top">
+                <div class="ia-sidebar-caption">TU ESPACIO PERSONAL</div>
+
+                <button type="button" id="mario-nueva-conversacion" class="mario-btn-nueva">
+                    <span class="ia-new-icon" aria-hidden="true">＋</span>
+                    <span>Nueva conversación</span>
+                </button>
+
+                <div class="ia-history-heading">
+                    <span class="ia-sidebar-caption">HISTORIAL</span>
+                    <span class="ia-history-mark" aria-hidden="true">◷</span>
+                </div>
+
+                <div id="mario-historial" class="mario-historial">
+                    <p class="mario-historial-vacio">Cargando conversaciones...</p>
+                </div>
+            </div>
+
+            <div class="ia-sidebar-bottom">
+                <div class="ia-mini-brand">
+                    <span class="ia-mini-symbol" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" fill="none">
+                            <path d="M5 39V28h7v11H5Zm11 0V19h7v20h-7Zm11 0V11h7v28h-7Zm11 0V5h5v34h-5Z" fill="currentColor"/>
+                            <path d="m4 30 12-8 8 3 9-13 11-6" stroke="#51B8F2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span><strong>Mario IA</strong><small>Tutor académico de estadística</small></span>
+                </div>
+                <p class="ia-sidebar-footnote">Un espacio para preguntar, comprender y avanzar.</p>
+            </div>
+        </aside>
+
+        <main class="ia-main">
+            <section class="ia-chat-shell">
+                <div class="ia-chat-topline">
+                    <div class="ia-chat-identity">
+                        <span class="ia-mario-avatar" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" fill="none">
+                                <path d="M5 39V28h7v11H5Zm11 0V19h7v20h-7Zm11 0V11h7v28h-7Zm11 0V5h5v34h-5Z" fill="currentColor"/>
+                                <path d="m4 30 12-8 8 3 9-13 11-6" stroke="#8CE1E9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="ia-chat-identity-copy">
+                            <strong>Mario <span>IA</span></strong>
+                            <small>Tutor inteligente · Estadística para Ingenieros</small>
+                        </span>
+                    </div>
+                    <span class="ia-online"><i></i> Disponible</span>
+                </div>
+
+                <section class="presentacion">
+                    <div class="avatar" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" fill="none">
+                            <path d="M5 39V28h7v11H5Zm11 0V19h7v20h-7Zm11 0V11h7v28h-7Zm11 0V5h5v34h-5Z" fill="currentColor"/>
+                            <path d="m4 30 12-8 8 3 9-13 11-6" stroke="#8CE1E9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="ia-welcome-eyebrow">TU TUTOR ACADÉMICO</span>
+                    <h1>¡Hola! Soy Mario</h1>
+                    <p>Estoy aquí para ayudarte a comprender la estadística, paso a paso y a tu ritmo.</p>
+                    <span class="estado"><i></i> Asistente disponible</span>
+                </section>
+
+                <section class="chat" aria-label="Conversación con Mario">
+                    <div class="mensajes" id="mario-mensajes">
+                        <!-- Se conserva el contenedor por compatibilidad con mario.js.
+                             El saludo inicial se muestra únicamente en la parte superior. -->
+                        <div class="bienvenida" id="mario-bienvenida" aria-hidden="true"></div>
+                    </div>
+
+                    <form class="formulario" id="mario-formulario">
+                        <div class="ia-composer">
+                            <input
+                                type="text"
+                                id="mario-entrada"
+                                placeholder="Escribe tu pregunta a Mario..."
+                                maxlength="1000"
+                                autocomplete="off"
+                                aria-label="Escribe tu pregunta"
+                                required>
+                            <button type="submit" id="mario-enviar" aria-label="Enviar pregunta">
+                                <span>Enviar</span>
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3-6-8-2Zm8 2 8-10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                        </div>
+                        <div class="ia-composer-hint">
+                            <span>↵</span> Presiona enviar para comenzar o continuar tu conversación
+                            <span class="ia-char-limit">Máximo 1000 caracteres</span>
+                        </div>
+                    </form>
+                </section>
+
+                <p class="nota">
+                    Mario es un asistente académico de IA. Verifica los resultados y utiliza sus explicaciones como apoyo a tu aprendizaje.
+                </p>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script th:src="@{/js/mario.js}"></script>
+</body>
+</html>

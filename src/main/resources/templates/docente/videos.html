@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca de videos | Panel docente</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <link rel="stylesheet" th:href="@{/css/videos-docente.css}">
+</head>
+<body class="pagina-videos-docente">
+
+<header class="encabezado-docente">
+    <div class="encabezado-marca">
+        <div class="marca-icono" aria-hidden="true">
+            <svg viewBox="0 0 40 40">
+                <rect x="5" y="21" width="7" height="14" rx="2"></rect>
+                <rect x="16" y="13" width="7" height="22" rx="2"></rect>
+                <rect x="27" y="5" width="7" height="30" rx="2"></rect>
+                <path d="M5 16 L16 9 L23 11 L34 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+        </div>
+        <div>
+            <span class="encabezado-eyebrow">ESPACIO ACADÉMICO</span>
+            <h1>Biblioteca de videos</h1>
+        </div>
+    </div>
+    <a th:href="@{/docente/dashboard}" class="encabezado-contexto enlace-panel-docente"
+       aria-label="Volver al panel docente" title="Volver al panel docente">
+        <span class="contexto-punto" aria-hidden="true"></span>
+        <span>Panel docente</span>
+        <svg class="panel-flecha" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 10h11M10 5l5 5-5 5" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </a>
+</header>
+
+<main class="videos-pagina">
+    <section class="videos-hero">
+        <div class="hero-contenido">
+            <span class="hero-etiqueta">RECURSOS AUDIOVISUALES</span>
+            <h2>Enseña también a través del video</h2>
+            <p>Comparte clases, explicaciones y material de apoyo para que tus estudiantes puedan aprender a su ritmo.</p>
+            <a href="#formulario-publicar" class="hero-accion" onclick="abrirPublicacion(); return false;">
+                <span aria-hidden="true">＋</span> Publicar un video
+            </a>
+        </div>
+        <div class="hero-ilustracion" aria-hidden="true">
+            <div class="hero-play"><span></span></div>
+            <div class="hero-linea hero-linea-uno"></div>
+            <div class="hero-linea hero-linea-dos"></div>
+            <div class="hero-punto"></div>
+        </div>
+    </section>
+
+    <div th:if="${mensaje}" class="mensaje mensaje-exito" role="status" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="mensaje mensaje-error" role="alert" th:text="${error}"></div>
+
+    <section class="publicar-panel modal-video" id="formulario-publicar" aria-modal="true" role="dialog" aria-labelledby="titulo-publicar">
+        <button type="button" class="modal-cerrar" onclick="cerrarPublicacion()" aria-label="Cerrar">×</button>
+        <div class="seccion-cabecera">
+            <div class="seccion-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Z" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="m10 8.5 5 3.5-5 3.5v-7Z" fill="currentColor"/>
+                </svg>
+            </div>
+            <div>
+                <span class="seccion-etiqueta">NUEVO RECURSO</span>
+                <h2 id="titulo-publicar">Publicar un video</h2>
+                <p>Completa los datos para agregarlo a la biblioteca académica.</p>
+            </div>
+        </div>
+
+        <div class="guia-pasos">
+            <div class="guia-paso"><span>1</span><div><strong>Identifica</strong><small>Agrega un título claro</small></div></div>
+            <div class="guia-conector"></div>
+            <div class="guia-paso"><span>2</span><div><strong>Describe</strong><small>Explica qué aprenderán</small></div></div>
+            <div class="guia-conector"></div>
+            <div class="guia-paso"><span>3</span><div><strong>Comparte</strong><small>Pega el enlace de YouTube</small></div></div>
+        </div>
+
+        <form class="formulario-video" th:action="@{/docente/videos/guardar}" method="post">
+            <div class="campo-video">
+                <label for="video-titulo">Título del video <span class="requerido">*</span></label>
+                <input id="video-titulo" type="text" name="titulo"
+                       placeholder="Ej. Introducción a la estadística descriptiva"
+                       maxlength="120" required>
+                <small>Usa un título que permita reconocer fácilmente el tema.</small>
+            </div>
+
+            <div class="campo-video">
+                <div class="label-con-contador">
+                    <label for="video-descripcion">Descripción <span class="requerido">*</span></label>
+                    <span class="contador" id="contador-video">0 / 500</span>
+                </div>
+                <textarea id="video-descripcion" name="descripcion" maxlength="500"
+                          placeholder="Describe brevemente el contenido, los conceptos o los objetivos de aprendizaje..."
+                          required></textarea>
+                <small>Una buena descripción ayuda al estudiante a saber cuándo consultar este recurso.</small>
+            </div>
+
+            <div class="campo-video">
+                <label for="video-url">Enlace de YouTube <span class="requerido">*</span></label>
+                <div class="entrada-url">
+                    <span class="url-icono" aria-hidden="true">▶</span>
+                    <input id="video-url" type="url" name="url"
+                           placeholder="https://www.youtube.com/watch?v=..."
+                           required>
+                </div>
+                <small>Copia la dirección del video desde YouTube. El video debe estar disponible para que tus estudiantes puedan verlo.</small>
+                <div class="preview-enlace" id="preview-enlace" hidden>
+                    <span class="preview-check">✓</span>
+                    <span id="preview-mensaje">Enlace de YouTube reconocido.</span>
+                </div>
+            </div>
+
+            <div class="consejo-video">
+                <span class="consejo-icono" aria-hidden="true">i</span>
+                <p><strong>Recomendación:</strong> verifica que el enlace sea correcto y que el video tenga permisos de reproducción antes de publicarlo.</p>
+            </div>
+
+            <div class="acciones-publicar">
+                <button type="reset" class="boton-limpiar">Limpiar formulario</button>
+                <button type="submit" class="boton-publicar">
+                    <span aria-hidden="true">＋</span> Publicar video
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="biblioteca-panel">
+        <div class="biblioteca-cabecera">
+            <div>
+                <span class="seccion-etiqueta">CONTENIDO COMPARTIDO</span>
+                <h2>Mis videos publicados</h2>
+                <p>Administra las publicaciones que has compartido con tus estudiantes.</p>
+            </div>
+            <div class="biblioteca-indicador">
+                <span class="indicador-punto"></span>
+                Biblioteca docente
+            </div>
+        </div>
+        <div class="biblioteca-listado">
+       <div th:if="${#lists.isEmpty(videos)}" class="vacio">
+
+            <h3>Aún no has publicado videos</h3>
+
+            <p>Cuando publiques uno, aparecerá aquí.</p>
+
+        </div>
+
+
+
+        <div class="rejilla" th:unless="${#lists.isEmpty(videos)}">
+
+
+
+            <article class="video-card" th:each="video : ${videos}">
+
+
+
+                <iframe
+
+                    th:src="'https://www.youtube-nocookie.com/embed/' + ${video.videoId}"
+
+                    title="Video académico"
+
+                    loading="lazy"
+
+                    allowfullscreen>
+
+                </iframe>
+
+
+
+                <div class="video-contenido">
+
+
+
+                    <h3 class="video-titulo" th:text="${video.titulo}"></h3>
+
+
+
+                    <p class="video-descripcion" th:text="${video.descripcion}"></p>
+
+
+
+                    <div class="autor">
+
+                        Publicado por:
+
+                        <strong th:text="${video.docenteNombre}"></strong>
+
+                    </div>
+
+
+
+                    <div class="acciones">
+
+
+
+                        <button type="button"
+
+                                class="boton boton-gris"
+
+                                th:attr="onclick=|mostrarEdicion('${video.id}')|">
+
+                            Editar
+
+                        </button>
+
+
+
+                        <form th:action="@{/docente/videos/eliminar/{id}(id=${video.id})}"
+
+                              method="post"
+
+                              onsubmit="return confirm('¿Seguro que deseas eliminar este video?');">
+
+
+
+                            <button type="submit"
+
+                                    class="boton boton-rojo">
+
+                                Eliminar
+
+                            </button>
+
+                        </form>
+
+
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="form-edicion" th:id="'edicion-' + ${video.id}" role="dialog" aria-modal="true">
+                    <div class="edicion-encabezado"><span class="edicion-etiqueta">ACTUALIZAR RECURSO</span><button type="button" class="modal-cerrar" th:attr="onclick=|ocultarEdicion('${video.id}')|" aria-label="Cerrar">×</button></div>
+
+
+
+                    <h3>Editar publicación</h3>
+
+
+
+                    <form th:action="@{/docente/videos/actualizar/{id}(id=${video.id})}"
+
+                          method="post">
+
+
+
+                        <div class="campo">
+
+                            <label>Título</label>
+
+                            <input type="text" name="titulo"
+
+                                   th:value="${video.titulo}"
+
+                                   maxlength="120" required>
+
+                        </div>
+
+
+
+                        <div class="campo">
+
+                            <label>Descripción</label>
+
+                            <textarea name="descripcion"
+
+                                      maxlength="500"
+
+                                      th:text="${video.descripcion}"
+
+                                      required></textarea>
+
+                        </div>
+
+
+
+                        <div class="campo">
+
+                            <label>Enlace de YouTube</label>
+
+                            <input type="url" name="url"
+
+                                   th:value="${video.url}" required>
+
+                        </div>
+
+
+
+                        <button class="boton boton-azul" type="submit">
+
+                            Guardar cambios
+
+                        </button>
+
+
+
+                        <button class="boton boton-gris"
+
+                                type="button"
+
+                                th:attr="onclick=|ocultarEdicion('${video.id}')|">
+
+                            Cancelar
+
+                        </button>
+
+
+
+                    </form>
+
+                </div>
+
+
+
+            </article>
+
+        </div>
+
+    </section>
+        </div>
+    </section>
+</main>
+
+<script>
+function actualizarEstadoModal() {
+    const publicarAbierto = document.getElementById('formulario-publicar')?.classList.contains('abierto');
+    const edicionAbierta = document.querySelector('.form-edicion.visible');
+    document.body.classList.toggle('modal-activo', Boolean(publicarAbierto || edicionAbierta));
+}
+
+function abrirPublicacion() {
+    document.querySelectorAll('.form-edicion.visible').forEach(panel => panel.classList.remove('visible'));
+    const modal = document.getElementById('formulario-publicar');
+    if (modal) {
+        modal.classList.add('abierto');
+        actualizarEstadoModal();
+        const primerCampo = modal.querySelector('input[name="titulo"]');
+        if (primerCampo) window.setTimeout(() => primerCampo.focus(), 30);
+    }
+}
+
+function cerrarPublicacion() {
+    const modal = document.getElementById('formulario-publicar');
+    if (modal) modal.classList.remove('abierto');
+    actualizarEstadoModal();
+}
+
+function mostrarEdicion(id) {
+    const panel = document.getElementById('edicion-' + id);
+    if (!panel) return;
+    cerrarPublicacion();
+    document.querySelectorAll('.form-edicion.visible').forEach(p => p.classList.remove('visible'));
+    panel.classList.add('visible');
+    actualizarEstadoModal();
+    const primerCampo = panel.querySelector('input[name="titulo"]');
+    if (primerCampo) window.setTimeout(() => primerCampo.focus(), 30);
+}
+
+function ocultarEdicion(id) {
+    const panel = document.getElementById('edicion-' + id);
+    if (panel) panel.classList.remove('visible');
+    actualizarEstadoModal();
+}
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        cerrarPublicacion();
+        document.querySelectorAll('.form-edicion.visible').forEach(p => p.classList.remove('visible'));
+        actualizarEstadoModal();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const descripcion = document.getElementById('video-descripcion');
+    const contador = document.getElementById('contador-video');
+    const urlInput = document.getElementById('video-url');
+    const preview = document.getElementById('preview-enlace');
+    const previewMessage = document.getElementById('preview-mensaje');
+    const form = document.querySelector('.formulario-video');
+
+    if (descripcion && contador) {
+        const actualizarContador = () => { contador.textContent = descripcion.value.length + ' / 500'; };
+        descripcion.addEventListener('input', actualizarContador);
+        actualizarContador();
+    }
+
+    function esYouTube(url) {
+        try {
+            const parsed = new URL(url);
+            const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+            return host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtu.be' || host === 'youtube-nocookie.com';
+        } catch (e) { return false; }
+    }
+
+    if (urlInput && preview && previewMessage) {
+        urlInput.addEventListener('input', function () {
+            const value = urlInput.value.trim();
+            if (!value) {
+                preview.hidden = true;
+                urlInput.setCustomValidity('');
+                return;
+            }
+            if (esYouTube(value)) {
+                preview.hidden = false;
+                previewMessage.textContent = 'Enlace de YouTube reconocido. Revisa que el video sea público o no listado.';
+                urlInput.setCustomValidity('');
+            } else {
+                preview.hidden = false;
+                previewMessage.textContent = 'El enlace no parece ser de YouTube. Verifica la dirección.';
+                urlInput.setCustomValidity('Introduce un enlace válido de YouTube.');
+            }
+        });
+    }
+
+    if (form) {
+        form.addEventListener('reset', function () {
+            window.setTimeout(function () {
+                if (contador) contador.textContent = '0 / 500';
+                if (preview) preview.hidden = true;
+                if (urlInput) urlInput.setCustomValidity('');
+            }, 0);
+        });
+    }
+});
+</script>
+</body>
+</html>

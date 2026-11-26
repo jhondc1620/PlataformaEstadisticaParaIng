@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f8fc">
+    <title>Mis invitaciones | Estadística para Ingenieros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/invitaciones.css}">
+</head>
+<body>
+<div class="inv-page">
+
+    <header class="inv-topbar">
+        <a class="inv-brand" th:href="@{/dashboard}" aria-label="Volver al panel principal">
+            <span class="inv-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <path d="M5 39V28h7v11H5Zm11 0V19h7v20h-7Zm11 0V11h7v28h-7Zm11 0V5h5v34h-5Z" fill="currentColor"/>
+                    <path d="m4 30 12-8 8 3 9-13 11-6" stroke="#65D2E9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="m39 6 5-1-1 5" stroke="#65D2E9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="inv-brand-name">Estadística <strong>para Ingenieros</strong></span>
+        </a>
+        <a class="inv-back-link" th:href="@{/dashboard}">
+            <span aria-hidden="true">←</span> Volver al panel
+        </a>
+    </header>
+
+    <main class="inv-main">
+        <section class="inv-hero">
+            <div class="inv-hero-copy">
+                <span class="inv-eyebrow">TU ESPACIO ACADÉMICO</span>
+                <h1>Invitaciones a tus aulas</h1>
+                <p>Conéctate con tus docentes y accede al contenido de los grupos académicos a los que te han invitado.</p>
+                <div class="inv-hero-note">
+                    <span class="inv-note-icon" aria-hidden="true">✦</span>
+                    Revisa los detalles antes de confirmar tu ingreso.
+                </div>
+            </div>
+            <div class="inv-hero-art" aria-hidden="true">
+                <div class="inv-orbit inv-orbit-one"></div>
+                <div class="inv-orbit inv-orbit-two"></div>
+                <div class="inv-envelope">
+                    <span class="inv-envelope-paper">✉</span>
+                    <span class="inv-envelope-spark">✦</span>
+                </div>
+                <span class="inv-floating inv-floating-one">+</span>
+                <span class="inv-floating inv-floating-two">✦</span>
+            </div>
+        </section>
+
+        <div class="inv-alert inv-alert-success" th:if="${mensaje}" role="status">
+            <span class="inv-alert-icon" aria-hidden="true">✓</span>
+            <p th:text="${mensaje}"></p>
+        </div>
+        <div class="inv-alert inv-alert-error" th:if="${error}" role="alert">
+            <span class="inv-alert-icon" aria-hidden="true">!</span>
+            <p th:text="${error}"></p>
+        </div>
+
+        <section class="inv-current-group" th:if="${grupoActual != null}">
+            <div class="inv-current-icon" aria-hidden="true">⌂</div>
+            <div class="inv-current-copy">
+                <span class="inv-section-kicker">TU INSCRIPCIÓN ACTUAL</span>
+                <h2>Ya formas parte de un aula</h2>
+                <p>Actualmente estás inscrito en el grupo <strong th:text="${grupoActual.codigo}">B-192</strong>.</p>
+                <p class="inv-current-help">Para aceptar una invitación de otro grupo, primero debes ser retirado del grupo actual por tu docente.</p>
+            </div>
+            <span class="inv-current-status"><span></span> Inscrito</span>
+        </section>
+
+        <section class="inv-list-section">
+            <div class="inv-section-heading">
+                <div>
+                    <span class="inv-section-kicker">CENTRO DE INVITACIONES</span>
+                    <h2>Invitaciones recibidas</h2>
+                    <p>Estas son las aulas a las que tus docentes te han invitado.</p>
+                </div>
+                <div class="inv-count" th:unless="${#lists.isEmpty(invitaciones)}">
+                    <span class="inv-count-dot"></span>
+                    <strong th:text="${#lists.size(invitaciones)}">0</strong>
+                    <span th:text="${#lists.size(invitaciones) == 1 ? 'invitación' : 'invitaciones'}">invitaciones</span>
+                </div>
+            </div>
+
+            <div class="inv-empty" th:if="${#lists.isEmpty(invitaciones)}">
+                <div class="inv-empty-illustration" aria-hidden="true">
+                    <span class="inv-empty-envelope">✉</span>
+                    <span class="inv-empty-star">✦</span>
+                </div>
+                <span class="inv-section-kicker">TODO AL DÍA</span>
+                <h3>Por ahora no tienes invitaciones</h3>
+                <p>Cuando un docente te invite a uno de sus grupos académicos, encontrarás aquí la información para unirte.</p>
+                <a th:href="@{/dashboard}" class="inv-empty-link">Volver a mi espacio <span aria-hidden="true">→</span></a>
+            </div>
+
+            <div class="invitation-list" th:unless="${#lists.isEmpty(invitaciones)}">
+                <article class="invitation-card" th:each="invitacion : ${invitaciones}">
+                    <div class="invitation-card-top">
+                        <div class="invitation-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" fill="none">
+                                <rect x="5" y="9" width="38" height="29" rx="7" stroke="currentColor" stroke-width="2.2"/>
+                                <path d="m8 13 16 13 16-13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="invitation-heading">
+                            <span class="invitation-type">INVITACIÓN A GRUPO ACADÉMICO</span>
+                            <span class="invitation-status"><span></span> Pendiente de respuesta</span>
+                        </div>
+                    </div>
+
+                    <div class="invitation-card-body">
+                        <span class="invitation-label">Código del aula</span>
+                        <h3 class="invitation-code"
+                            th:text="${gruposPorId[invitacion.grupoId] != null
+                                ? gruposPorId[invitacion.grupoId].codigo
+                                : 'Grupo no disponible'}">B-191</h3>
+
+                        <div class="invitation-teacher">
+                            <span class="teacher-avatar" aria-hidden="true">D</span>
+                            <div>
+                                <span class="invitation-label">Docente que te invita</span>
+                                <strong th:text="${docentesPorId[invitacion.docenteId] != null
+                                    ? docentesPorId[invitacion.docenteId].nombre
+                                    : 'Docente no disponible'}">Nombre del docente</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="invitation-card-actions">
+                        <form th:action="@{/dashboard/invitaciones/aceptar/{id}(id=${invitacion.id})}" method="post">
+                            <button type="submit" class="inv-btn inv-btn-accept"
+                                    th:disabled="${grupoActual != null}">
+                                <span aria-hidden="true">✓</span> Aceptar invitación
+                            </button>
+                        </form>
+                        <form th:action="@{/dashboard/invitaciones/rechazar/{id}(id=${invitacion.id})}"
+                              method="post"
+                              onsubmit="return confirm('¿Estás seguro de que deseas rechazar esta invitación?');">
+                            <button type="submit" class="inv-btn inv-btn-decline">
+                                <span aria-hidden="true">×</span> Rechazar
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="invitation-warning" th:if="${grupoActual != null}">
+                        <span aria-hidden="true">ⓘ</span>
+                        <div>
+                            <strong>No puedes aceptar esta invitación todavía.</strong>
+                            <span th:if="${grupoActual.id != invitacion.grupoId}">
+                                Ya perteneces al grupo <strong th:text="${grupoActual.codigo}">B-192</strong>.
+                                Primero debes ser retirado de ese grupo por el docente para poder unirte a otro.
+                            </span>
+                            <span th:if="${grupoActual.id == invitacion.grupoId}">
+                                Ya estás inscrito en este grupo académico. No necesitas aceptar otra vez la invitación.
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <footer class="inv-footer">
+            <span class="inv-footer-mark" aria-hidden="true">✦</span>
+            <span>Estadística para Ingenieros</span>
+            <span class="inv-footer-separator">·</span>
+            <span>Aprende, participa y avanza.</span>
+        </footer>
+    </main>
+</div>
+</body>
+</html>

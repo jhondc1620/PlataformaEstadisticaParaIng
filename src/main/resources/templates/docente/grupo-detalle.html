@@ -1,0 +1,4529 @@
+<!DOCTYPE html>
+
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+
+
+<head>
+
+
+
+
+
+
+
+    <meta charset="UTF-8">
+
+
+
+
+
+
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+
+
+
+
+    <title>Gestión del grupo | Estadística para Ingenieros</title>
+
+
+
+
+
+
+
+        <link rel="stylesheet" th:href="@{/css/grupo-docente.css}">
+
+
+
+
+
+
+
+</head>
+
+
+
+
+
+
+
+<body class="pagina-grupo-docente">
+
+
+
+<header class="encabezado-docente">
+
+  <a class="logo" th:href="@{/docente/dashboard}" aria-label="Estadística para Ingenieros - Panel docente">
+
+    <span class="logo-icono" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 25V17h5v8H5Zm8 0V11h5v14h-5Zm8 0V5h5v20h-5Z" fill="currentColor"/><path d="M4 27h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+
+    <span>Estadística <span class="logo-secundario">para Ingenieros</span></span>
+
+  </a>
+
+  <span class="etiqueta-panel">Panel docente</span>
+
+</header>
+
+
+
+
+
+
+
+
+
+<div class="container">
+
+<!-- MENSAJES -->
+
+
+
+
+
+
+
+    <div th:if="${mensaje}"
+
+
+
+
+
+
+
+         class="alerta alerta-exito"
+
+
+
+
+
+
+
+         th:text="${mensaje}">
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <div th:if="${error}"
+
+
+
+
+
+
+
+         class="alerta alerta-error"
+
+
+
+
+
+
+
+         th:text="${error}">
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <!-- INFORMACIÓN DEL GRUPO -->
+
+
+
+
+
+
+
+    <section class="card">
+
+
+
+
+
+
+
+        <p class="grupo-etiqueta">GRUPO ACADÉMICO</p>
+
+
+
+
+
+
+
+        <h1 class="grupo-codigo"
+
+
+
+
+
+
+
+            th:text="${grupo.codigo}">
+
+
+
+
+
+
+
+            X-250
+
+
+
+
+
+
+
+        </h1>
+
+
+
+
+
+
+
+        <p class="grupo-descripcion">
+
+
+
+
+
+
+
+            Estadística para Ingenieros
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+        <span class="estado-grupo">
+
+
+
+
+
+
+
+            Grupo asignado
+
+
+
+
+
+
+
+        </span>
+
+
+
+
+
+
+
+    </section>
+
+
+
+
+
+
+
+<!-- ADMINISTRACIÓN DE MÓDULOS -->
+
+
+
+
+
+
+
+<section class="card">
+
+
+
+
+
+
+
+    <div class="seccion-header">
+
+
+
+
+
+
+
+        <h2>Administración de módulos y temas</h2>
+
+
+
+
+
+
+
+        <span class="contador">Contenido académico</span>
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <p class="descripcion">
+
+
+
+
+
+
+
+        Desbloquea o bloquea cada módulo y selecciona los temas que estarán
+
+
+
+
+
+
+
+        disponibles para los estudiantes de este grupo.
+
+
+
+
+
+
+
+    </p>
+
+
+
+
+
+
+
+<section class="card progreso-grupo">
+
+
+
+  <div class="seccion-header progreso-encabezado">
+
+    <div>
+
+      <h2>📊 Progreso académico del grupo</h2>
+
+      <p>Seguimiento del avance de tus estudiantes.</p>
+
+    </div>
+
+    <button type="button" class="btn-desplegar-progreso" id="toggleProgreso" aria-expanded="true" aria-controls="contenidoProgreso">
+
+      <span id="textoToggleProgreso">Ocultar promedio y estudiantes</span> <span class="flecha-progreso" aria-hidden="true">⌄</span>
+
+    </button>
+
+  </div>
+
+  <div id="contenidoProgreso" class="contenido-progreso">
+
+
+
+
+
+
+
+    <!-- RESUMEN GENERAL -->
+
+
+
+
+
+
+
+    <div class="resumen-progreso">
+
+
+
+
+
+
+
+        <div class="indicador-progreso">
+
+
+
+
+
+
+
+            <span>Estudiantes inscritos</span>
+
+
+
+
+
+
+
+            <strong th:text="${estudiantesConProgreso.size()}">0</strong>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div class="indicador-progreso">
+
+
+
+
+
+
+
+            <span>Promedio de avance</span>
+
+
+
+
+
+
+
+            <strong th:text="${promedioProgresoGrupo + '%'}">0%</strong>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div class="indicador-progreso">
+
+
+
+
+
+
+
+            <span>Completaron el curso</span>
+
+
+
+
+
+
+
+            <strong th:text="${estudiantesCompletados}">0</strong>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div class="indicador-progreso">
+
+
+
+
+
+
+
+            <span>Pendientes de completar</span>
+
+
+
+
+
+
+
+            <strong th:text="${estudiantesPendientes}">0</strong>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <!-- TABLA DE ESTUDIANTES -->
+
+
+
+
+
+
+
+    <div class="buscador-progreso-wrap">
+        <label for="buscarProgresoEstudiantes">Buscar estudiante</label>
+        <input type="search" id="buscarProgresoEstudiantes" class="buscador-progreso"
+               placeholder="Escribe un nombre o correo..." autocomplete="off">
+        <span class="buscador-progreso-ayuda">Filtra la tabla por nombre o correo electrónico.</span>
+    </div>
+    <p id="sinResultadosProgreso" class="sin-resultados-progreso" hidden>
+        No se encontraron estudiantes con ese nombre o correo.
+    </p>
+    <div class="tabla-responsive">
+
+
+
+
+
+
+
+        <table class="tabla-progreso">
+
+
+
+
+
+
+
+            <thead>
+
+
+
+
+
+
+
+                <tr>
+
+
+
+
+
+
+
+                    <th>Estudiante</th>
+
+
+
+
+
+
+
+                    <th>Progreso general</th>
+
+
+
+
+
+
+
+                    <th>Módulo 1</th>
+
+
+
+
+
+
+
+                    <th>Módulo 2</th>
+
+
+
+
+
+
+
+                    <th>Módulo 3</th>
+
+
+
+
+
+
+
+                </tr>
+
+
+
+
+
+
+
+            </thead>
+
+
+
+
+
+
+
+            <tbody>
+
+
+
+
+
+
+
+                <tr th:each="est : ${estudiantesConProgreso}">
+
+
+
+
+
+
+
+                    <td>
+
+
+
+
+
+
+
+                        <strong th:text="${est.nombre}">
+
+
+
+
+
+
+
+                            Nombre del estudiante
+
+
+
+
+
+
+
+                        </strong>
+
+
+
+
+
+
+
+                        <small th:text="${est.correo}">
+
+
+
+
+
+
+
+                            correo@ejemplo.com
+
+
+
+
+
+
+
+                        </small>
+
+
+
+
+
+
+
+                    </td>
+
+
+
+
+
+
+
+                    <td>
+
+
+
+
+
+
+
+                        <strong th:text="${est.progresoGeneral + '%'}">
+
+
+
+
+
+
+
+                            0%
+
+
+
+
+
+
+
+                        </strong>
+
+
+
+
+
+
+
+                        <div class="barra-progreso">
+
+
+
+
+
+
+
+                            <div class="barra-progreso-valor"
+
+
+
+
+
+
+
+                                 th:style="'width:' + ${est.progresoGeneral} + '%'">
+
+
+
+
+
+
+
+                            </div>
+
+
+
+
+
+
+
+                        </div>
+
+
+
+
+
+
+
+                    </td>
+
+
+
+
+
+
+
+                    <td>
+
+
+
+
+
+
+
+                        <span th:text="${est.progresoModulo1 + '%'}">0%</span>
+
+
+
+
+
+
+
+                    </td>
+
+
+
+
+
+
+
+                    <td>
+
+
+
+
+
+
+
+                        <span th:text="${est.progresoModulo2 + '%'}">0%</span>
+
+
+
+
+
+
+
+                    </td>
+
+
+
+
+
+
+
+                    <td>
+
+
+
+
+
+
+
+                        <span th:text="${est.progresoModulo3 + '%'}">0%</span>
+
+
+
+
+
+
+
+                    </td>
+
+
+
+
+
+
+
+                </tr>
+
+
+
+
+
+
+
+                <tr th:if="${#lists.isEmpty(estudiantesConProgreso)}">
+
+
+
+
+
+
+
+                    <td colspan="5">
+
+
+
+
+
+
+
+                        Todavía no hay estudiantes inscritos en este grupo.
+
+
+
+
+
+
+
+                    </td>
+
+
+
+
+
+
+
+                </tr>
+
+
+
+
+
+
+
+            </tbody>
+
+
+
+
+
+
+
+        </table>
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+  </div>
+
+</section>
+
+
+
+
+
+
+
+    <div class="lista-estudiantes">
+
+
+
+
+
+
+
+       <!-- MÓDULO 1 -->
+
+
+
+
+
+
+
+       <details class="modulo-admin modulo-desplegable">
+
+  <summary class="modulo-resumen">
+
+    <span class="modulo-resumen-titulo">Módulo 1. Introducción a la Estadística Descriptiva</span>
+
+    <span class="estado"
+
+
+
+
+
+
+
+                         th:classappend="${grupo.obtenerModulo(1).habilitado}
+
+
+
+
+
+
+
+                             ? ' estado-inscrito' : ' estado-otro-grupo'"
+
+
+
+
+
+
+
+                         th:text="${grupo.obtenerModulo(1).habilitado}
+
+
+
+
+
+
+
+                             ? 'Desbloqueado' : 'Bloqueado'">
+
+
+
+
+
+
+
+                   </span>
+
+    <span class="flecha-modulo" aria-hidden="true">⌄</span>
+
+  </summary>
+
+  <div class="modulo-contenido">
+
+<div class="modulo-admin">
+
+
+
+
+
+
+
+           <div class="estudiante-item">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+               <form method="post"
+
+
+
+
+
+
+
+                     th:action="@{/docente/grupos/{id}/modulos/1/estado(id=${grupo.id})}">
+
+
+
+
+
+
+
+                   <input type="hidden" name="habilitado"
+
+
+
+
+
+
+
+                          th:value="${!grupo.obtenerModulo(1).habilitado}">
+
+
+
+
+
+
+
+                   <button type="submit" class="btn"
+
+
+
+
+
+
+
+                           th:classappend="${grupo.obtenerModulo(1).habilitado}
+
+
+
+
+
+
+
+                               ? ' btn-retirar' : ' btn-invitar'"
+
+
+
+
+
+
+
+                           th:text="${grupo.obtenerModulo(1).habilitado}
+
+
+
+
+
+
+
+                               ? 'Bloquear módulo' : 'Desbloquear módulo'">
+
+
+
+
+
+
+
+                   </button>
+
+
+
+
+
+
+
+               </form>
+
+
+
+
+
+
+
+           </div>
+
+
+
+
+
+
+
+           <div class="lista-temas">
+
+
+
+
+
+
+
+               <h4>Temas del módulo 1</h4>
+
+
+
+
+
+
+
+               <div class="tema-item"
+
+
+
+
+
+
+
+                    th:each="tema : ${temasPorModulo.get(1)}">
+
+
+
+
+
+
+
+                   <div class="estudiante-info">
+
+
+
+
+
+
+
+                       <span class="tema-nombre" th:text="${tema.nombre}">
+
+
+
+
+
+
+
+                           Nombre del tema
+
+
+
+
+
+
+
+                       </span>
+
+
+
+
+
+
+
+                       <span class="estado-tema"
+
+
+
+
+
+
+
+                             th:classappend="${grupo.obtenerModulo(1).temasHabilitados != null
+
+
+
+
+
+
+
+                               and grupo.obtenerModulo(1).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                               ? ' tema-habilitado' : ' tema-bloqueado'"
+
+
+
+
+
+
+
+                             th:text="${grupo.obtenerModulo(1).temasHabilitados != null
+
+
+
+
+
+
+
+                               and grupo.obtenerModulo(1).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                               ? 'Habilitado para estudiantes'
+
+
+
+
+
+
+
+                               : 'Bloqueado para estudiantes'">
+
+
+
+
+
+
+
+                       </span>
+
+
+
+
+
+
+
+                   </div>
+
+
+
+
+
+
+
+                   <form method="post"
+
+
+
+
+
+
+
+                         th:action="@{/docente/grupos/{id}/modulos/1/temas/{temaId}/estado(id=${grupo.id}, temaId=${tema.id})}">
+
+
+
+
+
+
+
+                       <input type="hidden" name="habilitado"
+
+
+
+
+
+
+
+                              th:value="${grupo.obtenerModulo(1).temasHabilitados != null
+
+
+
+
+
+
+
+                                and grupo.obtenerModulo(1).temasHabilitados.contains(tema.id)
+
+
+
+
+
+
+
+                                ? false : true}">
+
+
+
+
+
+
+
+                       <button type="submit" class="btn-tema"
+
+
+
+
+
+
+
+                               th:classappend="${grupo.obtenerModulo(1).temasHabilitados != null
+
+
+
+
+
+
+
+                                 and grupo.obtenerModulo(1).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                                 ? ' btn-retirar' : ' btn-invitar'"
+
+
+
+
+
+
+
+                               th:text="${grupo.obtenerModulo(1).temasHabilitados != null
+
+
+
+
+
+
+
+                                 and grupo.obtenerModulo(1).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                                 ? 'Bloquear tema' : 'Habilitar tema'">
+
+
+
+
+
+
+
+                       </button>
+
+
+
+
+
+
+
+                   </form>
+
+
+
+
+
+
+
+               </div>
+
+
+
+
+
+
+
+           </div>
+
+
+
+
+
+
+
+       </div>
+
+  </div>
+
+</details>
+
+
+
+
+
+
+
+       <!-- MÓDULO 2 -->
+
+
+
+
+
+
+
+       <details class="modulo-admin modulo-desplegable">
+
+  <summary class="modulo-resumen">
+
+    <span class="modulo-resumen-titulo">Módulo 2. Estadistica Descriptiva</span>
+
+    <span class="estado"
+
+
+
+
+
+
+
+                         th:classappend="${grupo.obtenerModulo(2).habilitado}
+
+
+
+
+
+
+
+                             ? ' estado-inscrito' : ' estado-otro-grupo'"
+
+
+
+
+
+
+
+                         th:text="${grupo.obtenerModulo(2).habilitado}
+
+
+
+
+
+
+
+                             ? 'Desbloqueado' : 'Bloqueado'">
+
+
+
+
+
+
+
+                   </span>
+
+    <span class="flecha-modulo" aria-hidden="true">⌄</span>
+
+  </summary>
+
+  <div class="modulo-contenido">
+
+<div class="modulo-admin">
+
+
+
+
+
+
+
+           <div class="estudiante-item">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+               <form method="post"
+
+
+
+
+
+
+
+                     th:action="@{/docente/grupos/{id}/modulos/2/estado(id=${grupo.id})}">
+
+
+
+
+
+
+
+                   <input type="hidden" name="habilitado"
+
+
+
+
+
+
+
+                          th:value="${!grupo.obtenerModulo(2).habilitado}">
+
+
+
+
+
+
+
+                   <button type="submit" class="btn"
+
+
+
+
+
+
+
+                           th:classappend="${grupo.obtenerModulo(2).habilitado}
+
+
+
+
+
+
+
+                               ? ' btn-retirar' : ' btn-invitar'"
+
+
+
+
+
+
+
+                           th:text="${grupo.obtenerModulo(2).habilitado}
+
+
+
+
+
+
+
+                               ? 'Bloquear módulo' : 'Desbloquear módulo'">
+
+
+
+
+
+
+
+                   </button>
+
+
+
+
+
+
+
+               </form>
+
+
+
+
+
+
+
+           </div>
+
+
+
+
+
+
+
+           <div class="lista-temas">
+
+
+
+
+
+
+
+               <h4>Temas del módulo 2</h4>
+
+
+
+
+
+
+
+               <div class="tema-item"
+
+
+
+
+
+
+
+                    th:each="tema : ${temasPorModulo.get(2)}">
+
+
+
+
+
+
+
+                   <div class="estudiante-info">
+
+
+
+
+
+
+
+                       <span class="tema-nombre" th:text="${tema.nombre}">
+
+
+
+
+
+
+
+                           Nombre del tema
+
+
+
+
+
+
+
+                       </span>
+
+
+
+
+
+
+
+                       <span class="estado-tema"
+
+
+
+
+
+
+
+                             th:classappend="${grupo.obtenerModulo(2).temasHabilitados != null
+
+
+
+
+
+
+
+                               and grupo.obtenerModulo(2).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                               ? ' tema-habilitado' : ' tema-bloqueado'"
+
+
+
+
+
+
+
+                             th:text="${grupo.obtenerModulo(2).temasHabilitados != null
+
+
+
+
+
+
+
+                               and grupo.obtenerModulo(2).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                               ? 'Habilitado para estudiantes'
+
+
+
+
+
+
+
+                               : 'Bloqueado para estudiantes'">
+
+
+
+
+
+
+
+                       </span>
+
+
+
+
+
+
+
+                   </div>
+
+
+
+
+
+
+
+                   <form method="post"
+
+
+
+
+
+
+
+                         th:action="@{/docente/grupos/{id}/modulos/2/temas/{temaId}/estado(id=${grupo.id}, temaId=${tema.id})}">
+
+
+
+
+
+
+
+                       <input type="hidden" name="habilitado"
+
+
+
+
+
+
+
+                              th:value="${grupo.obtenerModulo(2).temasHabilitados != null
+
+
+
+
+
+
+
+                                and grupo.obtenerModulo(2).temasHabilitados.contains(tema.id)
+
+
+
+
+
+
+
+                                ? false : true}">
+
+
+
+
+
+
+
+                       <button type="submit" class="btn-tema"
+
+
+
+
+
+
+
+                               th:classappend="${grupo.obtenerModulo(2).temasHabilitados != null
+
+
+
+
+
+
+
+                                 and grupo.obtenerModulo(2).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                                 ? ' btn-retirar' : ' btn-invitar'"
+
+
+
+
+
+
+
+                               th:text="${grupo.obtenerModulo(2).temasHabilitados != null
+
+
+
+
+
+
+
+                                 and grupo.obtenerModulo(2).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                                 ? 'Bloquear tema' : 'Habilitar tema'">
+
+
+
+
+
+
+
+                       </button>
+
+
+
+
+
+
+
+                   </form>
+
+
+
+
+
+
+
+               </div>
+
+
+
+
+
+
+
+           </div>
+
+
+
+
+
+
+
+       </div>
+
+  </div>
+
+</details>
+
+
+
+
+
+
+
+       <!-- MÓDULO 3 -->
+
+
+
+
+
+
+
+       <details class="modulo-admin modulo-desplegable">
+
+  <summary class="modulo-resumen">
+
+    <span class="modulo-resumen-titulo">Módulo 3. Fundamentos de probabilidad</span>
+
+    <span class="estado"
+
+
+
+
+
+
+
+                         th:classappend="${grupo.obtenerModulo(3).habilitado}
+
+
+
+
+
+
+
+                             ? ' estado-inscrito' : ' estado-otro-grupo'"
+
+
+
+
+
+
+
+                         th:text="${grupo.obtenerModulo(3).habilitado}
+
+
+
+
+
+
+
+                             ? 'Desbloqueado' : 'Bloqueado'">
+
+
+
+
+
+
+
+                   </span>
+
+    <span class="flecha-modulo" aria-hidden="true">⌄</span>
+
+  </summary>
+
+  <div class="modulo-contenido">
+
+<div class="modulo-admin">
+
+
+
+
+
+
+
+           <div class="estudiante-item">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+               <form method="post"
+
+
+
+
+
+
+
+                     th:action="@{/docente/grupos/{id}/modulos/3/estado(id=${grupo.id})}">
+
+
+
+
+
+
+
+                   <input type="hidden" name="habilitado"
+
+
+
+
+
+
+
+                          th:value="${!grupo.obtenerModulo(3).habilitado}">
+
+
+
+
+
+
+
+                   <button type="submit" class="btn"
+
+
+
+
+
+
+
+                           th:classappend="${grupo.obtenerModulo(3).habilitado}
+
+
+
+
+
+
+
+                               ? ' btn-retirar' : ' btn-invitar'"
+
+
+
+
+
+
+
+                           th:text="${grupo.obtenerModulo(3).habilitado}
+
+
+
+
+
+
+
+                               ? 'Bloquear módulo' : 'Desbloquear módulo'">
+
+
+
+
+
+
+
+                   </button>
+
+
+
+
+
+
+
+               </form>
+
+
+
+
+
+
+
+           </div>
+
+
+
+
+
+
+
+           <div class="lista-temas">
+
+
+
+
+
+
+
+               <h4>Temas del módulo 3</h4>
+
+
+
+
+
+
+
+               <div class="tema-item"
+
+
+
+
+
+
+
+                    th:each="tema : ${temasPorModulo.get(3)}">
+
+
+
+
+
+
+
+                   <div class="estudiante-info">
+
+
+
+
+
+
+
+                       <span class="tema-nombre" th:text="${tema.nombre}">
+
+
+
+
+
+
+
+                           Nombre del tema
+
+
+
+
+
+
+
+                       </span>
+
+
+
+
+
+
+
+                       <span class="estado-tema"
+
+
+
+
+
+
+
+                             th:classappend="${grupo.obtenerModulo(3).temasHabilitados != null
+
+
+
+
+
+
+
+                               and grupo.obtenerModulo(3).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                               ? ' tema-habilitado' : ' tema-bloqueado'"
+
+
+
+
+
+
+
+                             th:text="${grupo.obtenerModulo(3).temasHabilitados != null
+
+
+
+
+
+
+
+                               and grupo.obtenerModulo(3).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                               ? 'Habilitado para estudiantes'
+
+
+
+
+
+
+
+                               : 'Bloqueado para estudiantes'">
+
+
+
+
+
+
+
+                       </span>
+
+
+
+
+
+
+
+                   </div>
+
+
+
+
+
+
+
+                   <form method="post"
+
+
+
+
+
+
+
+                         th:action="@{/docente/grupos/{id}/modulos/3/temas/{temaId}/estado(id=${grupo.id}, temaId=${tema.id})}">
+
+
+
+
+
+
+
+                       <input type="hidden" name="habilitado"
+
+
+
+
+
+
+
+                              th:value="${grupo.obtenerModulo(3).temasHabilitados != null
+
+
+
+
+
+
+
+                                and grupo.obtenerModulo(3).temasHabilitados.contains(tema.id)
+
+
+
+
+
+
+
+                                ? false : true}">
+
+
+
+
+
+
+
+                       <button type="submit" class="btn-tema"
+
+
+
+
+
+
+
+                               th:classappend="${grupo.obtenerModulo(3).temasHabilitados != null
+
+
+
+
+
+
+
+                                 and grupo.obtenerModulo(3).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                                 ? ' btn-retirar' : ' btn-invitar'"
+
+
+
+
+
+
+
+                               th:text="${grupo.obtenerModulo(3).temasHabilitados != null
+
+
+
+
+
+
+
+                                 and grupo.obtenerModulo(3).temasHabilitados.contains(tema.id)}
+
+
+
+
+
+
+
+                                 ? 'Bloquear tema' : 'Habilitar tema'">
+
+
+
+
+
+
+
+                       </button>
+
+
+
+
+
+
+
+                   </form>
+
+
+
+
+
+
+
+               </div>
+
+
+
+
+
+
+
+           </div>
+
+
+
+
+
+
+
+       </div>
+
+  </div>
+
+</details>
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+</section>
+
+
+
+
+
+
+
+<!-- AGREGAR ESTUDIANTES -->
+
+
+
+
+
+
+
+    <section class="card">
+
+
+
+
+
+
+
+        <div class="seccion-header">
+
+
+
+
+
+
+
+            <h2>Agregar estudiantes al grupo</h2>
+
+
+
+
+
+
+
+            <span class="contador">
+
+
+
+
+
+
+
+                Disponibles:
+
+
+
+
+
+
+
+                <strong th:text="${#lists.size(estudiantesDisponibles)}">0</strong>
+
+
+
+
+
+
+
+            </span>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <p class="descripcion">
+
+
+
+
+
+
+
+            Selecciona un estudiante registrado para enviarle una invitación.
+
+
+
+
+
+
+
+            El estudiante deberá aceptarla para ingresar al grupo.
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+        <!-- BUSCADOR -->
+
+
+
+
+
+
+
+        <input
+
+
+
+
+
+
+
+            type="text"
+
+
+
+
+
+
+
+            id="buscarEstudiante"
+
+
+
+
+
+
+
+            class="buscador"
+
+
+
+
+
+
+
+            placeholder="Buscar estudiante por nombre o correo..."
+
+
+
+
+
+
+
+            autocomplete="off">
+
+
+
+
+
+
+
+        <!-- ESTUDIANTES DISPONIBLES -->
+
+
+
+
+
+
+
+        <div class="lista-estudiantes" id="listaDisponibles">
+
+
+
+
+
+
+
+            <div class="estudiante-item"
+
+
+
+
+
+
+
+                 th:each="estudiante : ${estudiantesDisponibles}"
+
+
+
+
+
+
+
+                 th:attr="data-busqueda=${estudiante.nombre + ' ' + estudiante.correo}">
+
+
+
+
+
+
+
+                <div class="estudiante-info">
+
+
+
+
+
+
+
+                    <h3 th:text="${estudiante.nombre}">
+
+
+
+
+
+
+
+                        Nombre del estudiante
+
+
+
+
+
+
+
+                    </h3>
+
+
+
+
+
+
+
+                    <p th:text="${estudiante.correo}">
+
+
+
+
+
+
+
+                        correo@ejemplo.com
+
+
+
+
+
+
+
+                    </p>
+
+
+
+
+
+
+
+                    <span class="estado estado-disponible">
+
+
+
+
+
+
+
+                        Disponible para invitación
+
+
+
+
+
+
+
+                    </span>
+
+
+
+
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <form method="post"
+
+
+
+
+
+
+
+                      th:action="@{/docente/grupos/{id}/invitar/{estudianteId}
+
+
+
+
+
+
+
+                      (id=${grupo.id}, estudianteId=${estudiante.id})}">
+
+
+
+
+
+
+
+                    <button type="submit" class="btn btn-invitar">
+
+
+
+
+
+
+
+                        Enviar invitación
+
+
+
+
+
+
+
+                    </button>
+
+
+
+
+
+
+
+                </form>
+
+
+
+
+
+
+
+            </div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <p class="vacio"
+
+
+
+
+
+
+
+           id="sinResultados"
+
+
+
+
+
+
+
+           style="display:none;">
+
+
+
+
+
+
+
+            No se encontraron estudiantes con ese nombre o correo.
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+        <p class="vacio"
+
+
+
+
+
+
+
+           th:if="${#lists.isEmpty(estudiantesDisponibles)}">
+
+
+
+
+
+
+
+            No hay estudiantes disponibles para invitar en este momento.
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+        <!-- ESTUDIANTES QUE YA PERTENECEN A OTRO GRUPO -->
+
+
+
+
+
+
+
+        <hr class="separador">
+
+
+
+
+
+
+
+        <div class="seccion-header">
+
+
+
+
+
+
+
+            <h3>Estudiantes que ya pertenecen a otro grupo</h3>
+
+
+
+
+
+
+
+            <span class="contador">
+
+
+
+
+
+
+
+                Total:
+
+
+
+
+
+
+
+                <strong th:text="${#lists.size(estudiantesEnOtrosGrupos)}">0</strong>
+
+
+
+
+
+
+
+            </span>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <p class="descripcion">
+
+
+
+
+
+
+
+            Estos estudiantes ya están inscritos en otro grupo.
+
+
+
+
+
+
+
+            Por esta razón, no pueden recibir una nueva invitación.
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+        <div class="lista-estudiantes">
+
+
+
+
+
+
+
+            <div class="estudiante-item"
+
+
+
+
+
+
+
+                 th:each="item : ${estudiantesEnOtrosGrupos}">
+
+
+
+
+
+
+
+                <div class="estudiante-info">
+
+
+
+
+
+
+
+                    <h3 th:text="${item.estudiante.nombre}">
+
+
+
+
+
+
+
+                        Nombre del estudiante
+
+
+
+
+
+
+
+                    </h3>
+
+
+
+
+
+
+
+                    <p th:text="${item.estudiante.correo}">
+
+
+
+
+
+
+
+                        correo@ejemplo.com
+
+
+
+
+
+
+
+                    </p>
+
+
+
+
+
+
+
+                    <span class="estado estado-otro-grupo">
+
+
+
+
+
+
+
+                        Ya pertenece al grupo
+
+
+
+
+
+
+
+                        <strong th:text="${item.codigoGrupo}">
+
+
+
+
+
+
+
+                            B-192
+
+
+
+
+
+
+
+                        </strong>
+
+
+
+
+
+
+
+                    </span>
+
+
+
+
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <button type="button"
+
+
+
+
+
+
+
+                        class="btn btn-deshabilitado"
+
+
+
+
+
+
+
+                        disabled>
+
+
+
+
+
+
+
+                    Ya tiene grupo
+
+
+
+
+
+
+
+                </button>
+
+
+
+
+
+
+
+            </div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <p class="vacio"
+
+
+
+
+
+
+
+           th:if="${#lists.isEmpty(estudiantesEnOtrosGrupos)}">
+
+
+
+
+
+
+
+            No hay estudiantes inscritos en otros grupos.
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+    </section>
+
+
+
+
+
+
+
+    <!-- ESTUDIANTES INSCRITOS -->
+
+
+
+
+
+
+
+    <section class="card">
+
+
+
+
+
+
+
+        <div class="seccion-header">
+
+
+
+
+
+
+
+            <h2>Estudiantes inscritos</h2>
+
+
+
+
+
+
+
+            <span class="contador">
+
+
+
+
+
+
+
+                Total:
+
+
+
+
+
+
+
+                <strong th:text="${#lists.size(estudiantes)}">0</strong>
+
+
+
+
+
+
+
+            </span>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <p class="descripcion">
+
+
+
+
+
+
+
+            Estudiantes que aceptaron la invitación y pertenecen actualmente
+
+
+
+
+
+
+
+            a este grupo.
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+        <div class="lista-estudiantes">
+
+
+
+
+
+
+
+            <div class="estudiante-item"
+
+
+
+
+
+
+
+                 th:each="estudiante : ${estudiantes}">
+
+
+
+
+
+
+
+                <div class="estudiante-info">
+
+
+
+
+
+
+
+                    <h3 th:text="${estudiante.nombre}">
+
+
+
+
+
+
+
+                        Nombre del estudiante
+
+
+
+
+
+
+
+                    </h3>
+
+
+
+
+
+
+
+                    <p th:text="${estudiante.correo}">
+
+
+
+
+
+
+
+                        correo@ejemplo.com
+
+
+
+
+
+
+
+                    </p>
+
+
+
+
+
+
+
+                    <span class="estado estado-inscrito">
+
+
+
+
+
+
+
+                        Inscrito
+
+
+
+
+
+
+
+                    </span>
+
+
+
+
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <form method="post"
+
+
+
+
+
+
+
+                      th:action="@{/docente/grupos/{id}/estudiantes/{estudianteId}/eliminar
+
+
+
+
+
+
+
+                      (id=${grupo.id}, estudianteId=${estudiante.id})}"
+
+
+
+
+
+
+
+                      onsubmit="return confirm('¿Estás seguro de retirar a este estudiante del grupo?');">
+
+
+
+
+
+
+
+                    <button type="submit" class="btn btn-retirar">
+
+
+
+
+
+
+
+                        Retirar del grupo
+
+
+
+
+
+
+
+                    </button>
+
+
+
+
+
+
+
+                </form>
+
+
+
+
+
+
+
+            </div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <p class="vacio"
+
+
+
+
+
+
+
+           th:if="${#lists.isEmpty(estudiantes)}">
+
+
+
+
+
+
+
+            Todavía no hay estudiantes inscritos en este grupo.
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+    </section>
+
+
+
+
+
+
+
+    <!-- INVITACIONES PENDIENTES -->
+
+
+
+
+
+
+
+    <section class="card">
+
+
+
+
+
+
+
+        <div class="seccion-header">
+
+
+
+
+
+
+
+            <h2>Invitaciones pendientes</h2>
+
+
+
+
+
+
+
+            <span class="contador">
+
+
+
+
+
+
+
+                Total:
+
+
+
+
+
+
+
+                <strong th:text="${#lists.size(invitacionesPendientes)}">0</strong>
+
+
+
+
+
+
+
+            </span>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <p class="descripcion">
+
+
+
+
+
+
+
+            Estudiantes que recibieron una invitación y todavía no han
+
+
+
+
+
+
+
+            aceptado ni rechazado la solicitud.
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+        <div class="lista-estudiantes">
+
+
+
+
+
+
+
+            <div class="estudiante-item"
+
+
+
+
+
+
+
+                 th:each="invitacion : ${invitacionesPendientes}">
+
+
+
+
+
+
+
+                <div class="estudiante-info">
+
+
+
+
+
+
+
+                    <h3 th:text="${invitacion.nombreEstudiante}">
+
+
+
+
+
+
+
+                        Nombre del estudiante
+
+
+
+
+
+
+
+                    </h3>
+
+
+
+
+
+
+
+                    <p th:text="${invitacion.correoEstudiante}">
+
+
+
+
+
+
+
+                        correo@ejemplo.com
+
+
+
+
+
+
+
+                    </p>
+
+
+
+
+
+
+
+                    <span class="estado estado-pendiente">
+
+
+
+
+
+
+
+                        Invitación pendiente
+
+
+
+
+
+
+
+                    </span>
+
+
+
+
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <button type="button"
+
+
+
+
+
+
+
+                        class="btn btn-deshabilitado"
+
+
+
+
+
+
+
+                        disabled>
+
+
+
+
+
+
+
+                    Esperando respuesta
+
+
+
+
+
+
+
+                </button>
+
+
+
+
+
+
+
+            </div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <p class="vacio"
+
+
+
+
+
+
+
+           th:if="${#lists.isEmpty(invitacionesPendientes)}">
+
+
+
+
+
+
+
+            No hay invitaciones pendientes.
+
+
+
+
+
+
+
+        </p>
+
+
+
+
+
+
+
+    </section>
+
+
+
+
+
+
+
+</div>
+
+
+
+
+
+
+
+<!-- BUSCADOR DE ESTUDIANTES -->
+
+
+
+
+
+
+
+<script>
+/* Navegación del aula: reutiliza los nodos originales sin clonar formularios ni bindings. */
+(function () {
+  const container = document.querySelector('.container');
+  if (!container) return;
+  const sections = Array.from(container.querySelectorAll(':scope > section.card'));
+  if (sections.length < 5) return;
+
+  const hero = sections[0];
+  const academic = sections[1];
+  const peopleSections = sections.slice(2);
+
+  // Separar "Ya pertenecen a otro grupo" de la tarjeta de invitaciones.
+  const inviteCard = peopleSections[0];
+  const otherGroupDivider = inviteCard && inviteCard.querySelector(':scope > .separador');
+  if (otherGroupDivider) {
+    const otherGroupCard = document.createElement('section');
+    otherGroupCard.className = 'card';
+    let movingNode = otherGroupDivider;
+    while (movingNode) {
+      const nextNode = movingNode.nextSibling;
+      otherGroupCard.appendChild(movingNode);
+      movingNode = nextNode;
+    }
+    otherGroupCard.querySelector('.separador')?.remove();
+    peopleSections.splice(1, 0, otherGroupCard);
+  }
+
+  const progress = academic.querySelector('.progreso-grupo');
+  const moduleList = academic.querySelector('.lista-estudiantes');
+  if (!progress || !moduleList) return;
+
+  const nav = document.createElement('nav');
+  nav.className = 'aula-tabs';
+  nav.setAttribute('aria-label', 'Secciones del aula');
+  nav.innerHTML = `
+    <button type="button" class="aula-tab" data-tab="resumen" aria-controls="aula-panel-resumen">
+      <span class="aula-tab-icon" aria-hidden="true">▦</span><span>Resumen</span>
+    </button>
+    <button type="button" class="aula-tab is-active" data-tab="contenido" aria-controls="aula-panel-contenido" aria-selected="true">
+      <span class="aula-tab-icon" aria-hidden="true">▤</span><span>Contenido del curso</span>
+    </button>
+    <button type="button" class="aula-tab" data-tab="estudiantes" aria-controls="aula-panel-estudiantes">
+      <span class="aula-tab-icon" aria-hidden="true">♧</span><span>Estudiantes</span>
+    </button>`;
+
+  const panels = document.createElement('div');
+  panels.className = 'aula-panels';
+  panels.innerHTML = `
+    <section class="aula-panel" id="aula-panel-resumen" data-panel="resumen" hidden>
+      <div class="aula-panel-heading"><div><span class="aula-kicker">SEGUIMIENTO DEL GRUPO</span><h2>Resumen académico</h2><p>Consulta el avance de tus estudiantes y el estado del curso.</p></div></div>
+      <div class="aula-overview-content"></div>
+    </section>
+    <section class="aula-panel is-active" id="aula-panel-contenido" data-panel="contenido">
+      <div class="aula-panel-heading"><div><span class="aula-kicker">PLAN DE ESTUDIOS</span><h2>Contenido del curso</h2><p>Selecciona un módulo para administrar sus temas y disponibilidad.</p></div><span class="aula-panel-count">3 módulos</span></div>
+      <div class="aula-course-content"></div>
+    </section>
+    <section class="aula-panel" id="aula-panel-estudiantes" data-panel="estudiantes" hidden>
+      <div class="aula-panel-heading"><div><span class="aula-kicker">COMUNIDAD ACADÉMICA</span><h2>Gestión de estudiantes</h2><p>Invita participantes y administra la vinculación al aula.</p></div></div>
+      <div class="aula-people-content"></div>
+    </section>`;
+
+  hero.insertAdjacentElement('afterend', nav);
+  nav.insertAdjacentElement('afterend', panels);
+
+  const overview = panels.querySelector('.aula-overview-content');
+  const course = panels.querySelector('.aula-course-content');
+  const people = panels.querySelector('.aula-people-content');
+  overview.appendChild(progress);
+  course.appendChild(academic);
+  peopleSections.forEach(section => people.appendChild(section));
+
+  academic.classList.add('aula-academic-card');
+  academic.querySelector(':scope > .seccion-header')?.remove();
+  academic.querySelector(':scope > .descripcion')?.remove();
+
+  // Selector de módulos: un solo módulo visible a la vez, conservando los <details> originales.
+  const modules = Array.from(moduleList.querySelectorAll(':scope > details.modulo-desplegable'));
+  if (modules.length) {
+    const workspace = document.createElement('div');
+    workspace.className = 'modulo-workspace';
+    const rail = document.createElement('div');
+    rail.className = 'modulo-selector';
+    rail.setAttribute('role', 'tablist');
+    rail.setAttribute('aria-label', 'Seleccionar módulo');
+    const stage = document.createElement('div');
+    stage.className = 'modulo-stage';
+    const intro = document.createElement('div');
+    intro.className = 'modulo-stage-intro';
+    intro.innerHTML = '<span class="aula-kicker">CONFIGURACIÓN DE APRENDIZAJE</span><strong>Administra el acceso al contenido</strong><p>Elige un módulo para revisar sus temas, habilitarlos o restringirlos.</p>';
+    stage.appendChild(intro);
+    modules.forEach((module, index) => {
+      const summary = module.querySelector(':scope > summary');
+      const title = summary?.querySelector('.modulo-resumen-titulo')?.textContent.trim() || `Módulo ${index + 1}`;
+      const state = summary?.querySelector('.estado')?.textContent.trim() || 'Estado';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'modulo-selector-item' + (index === 0 ? ' is-active' : '');
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-selected', String(index === 0));
+      button.innerHTML = `<span class="modulo-selector-numero">0${index + 1}</span><span class="modulo-selector-copy"><strong></strong><small></small></span><span class="modulo-selector-arrow" aria-hidden="true">›</span>`;
+      button.querySelector('strong').textContent = title.replace(/^Módulo\s*\d+\.\s*/i, '');
+      button.querySelector('small').textContent = state;
+      button.addEventListener('click', () => selectModule(index));
+      rail.appendChild(button);
+      module.classList.add('modulo-workspace-card');
+      module.dataset.moduleIndex = String(index);
+      module.hidden = index !== 0;
+      module.open = true;
+      stage.appendChild(module);
+    });
+    workspace.append(rail, stage);
+    moduleList.replaceWith(workspace);
+    function selectModule(index) {
+      rail.querySelectorAll('.modulo-selector-item').forEach((button, i) => {
+        button.classList.toggle('is-active', i === index);
+        button.setAttribute('aria-selected', String(i === index));
+      });
+      modules.forEach((module, i) => { module.hidden = i !== index; });
+    }
+  }
+
+  // Subnavegación para separar invitaciones, inscritos y otros grupos.
+  if (peopleSections.length) {
+    const peopleNav = document.createElement('div');
+    peopleNav.className = 'personas-subnav';
+    peopleNav.setAttribute('role', 'tablist');
+    peopleNav.setAttribute('aria-label', 'Administrar estudiantes');
+    const peopleStage = document.createElement('div');
+    peopleStage.className = 'personas-stage';
+    const labels = ['Invitar estudiantes', 'Ya pertenecen a otro grupo', 'Estudiantes inscritos', 'Invitaciones pendientes'];
+    peopleSections.forEach((section, index) => {
+      section.classList.add('personas-subpanel');
+      section.dataset.peopleIndex = String(index);
+      section.hidden = index !== 0;
+      const title = labels[index] || `Sección ${index + 1}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'personas-subtab' + (index === 0 ? ' is-active' : '');
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-selected', String(index === 0));
+      button.textContent = title;
+      button.addEventListener('click', () => selectPeople(index));
+      peopleNav.appendChild(button);
+      peopleStage.appendChild(section);
+    });
+    people.append(peopleNav, peopleStage);
+    function selectPeople(index) {
+      peopleNav.querySelectorAll('.personas-subtab').forEach((button, i) => {
+        button.classList.toggle('is-active', i === index);
+        button.setAttribute('aria-selected', String(i === index));
+      });
+      peopleSections.forEach((section, i) => { section.hidden = i !== index; });
+    }
+  }
+
+  function activate(tabName, focusButton) {
+    nav.querySelectorAll('.aula-tab').forEach(button => {
+      const active = button.dataset.tab === tabName;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    panels.querySelectorAll('.aula-panel').forEach(panel => {
+      const active = panel.dataset.panel === tabName;
+      panel.hidden = !active;
+      panel.classList.toggle('is-active', active);
+    });
+    if (focusButton) nav.querySelector(`[data-tab="${tabName}"]`)?.focus();
+  }
+  nav.addEventListener('click', event => {
+    const button = event.target.closest('.aula-tab');
+    if (button) activate(button.dataset.tab, false);
+  });
+  nav.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const buttons = Array.from(nav.querySelectorAll('.aula-tab'));
+    const current = buttons.indexOf(document.activeElement);
+    let next = current;
+    if (event.key === 'ArrowRight') next = (current + 1) % buttons.length;
+    if (event.key === 'ArrowLeft') next = (current - 1 + buttons.length) % buttons.length;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = buttons.length - 1;
+    event.preventDefault();
+    activate(buttons[next].dataset.tab, true);
+  });
+  activate('contenido', false);
+})();
+</script>
+
+<script>
+
+
+
+
+
+
+
+    const buscador = document.getElementById("buscarEstudiante");
+
+
+
+
+
+
+
+    const estudiantes = document.querySelectorAll(
+
+
+
+
+
+
+
+        "#listaDisponibles .estudiante-item"
+
+
+
+
+
+
+
+    );
+
+
+
+
+
+
+
+    const sinResultados = document.getElementById("sinResultados");
+
+
+
+
+
+
+
+    buscador.addEventListener("input", function () {
+
+
+
+
+
+
+
+        const texto = this.value
+
+
+
+
+
+
+
+            .toLowerCase()
+
+
+
+
+
+
+
+            .trim();
+
+
+
+
+
+
+
+        let encontrados = 0;
+
+
+
+
+
+
+
+        estudiantes.forEach(function (estudiante) {
+
+
+
+
+
+
+
+            const contenido = estudiante
+
+
+
+
+
+
+
+                .getAttribute("data-busqueda")
+
+
+
+
+
+
+
+                .toLowerCase();
+
+
+
+
+
+
+
+            if (contenido.includes(texto)) {
+
+
+
+
+
+
+
+                estudiante.style.display = "flex";
+
+
+
+
+
+
+
+                encontrados++;
+
+
+
+
+
+
+
+            } else {
+
+
+
+
+
+
+
+                estudiante.style.display = "none";
+
+
+
+
+
+
+
+            }
+
+
+
+
+
+
+
+        });
+
+
+
+
+
+
+
+        sinResultados.style.display =
+
+
+
+
+
+
+
+            encontrados === 0 ? "block" : "none";
+
+
+
+
+
+
+
+    });
+
+
+
+
+
+
+
+</script>
+
+
+
+
+
+
+
+
+
+<script>
+(function () {
+  const input = document.getElementById("buscarProgresoEstudiantes");
+  const table = document.querySelector(".tabla-progreso");
+  const empty = document.getElementById("sinResultadosProgreso");
+  if (!input || !table || !empty) return;
+
+  const rows = Array.from(table.querySelectorAll("tbody tr")).filter(row => {
+    const cell = row.querySelector("td");
+    return cell && !cell.hasAttribute("colspan");
+  });
+  const normalize = value => value.toLocaleLowerCase("es")
+    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim();
+
+  input.addEventListener("input", function () {
+    const query = normalize(this.value);
+    let visible = 0;
+    rows.forEach(row => {
+      const identity = normalize(row.querySelector("td")?.innerText || "");
+      const match = !query || identity.includes(query);
+      row.hidden = !match;
+      if (match) visible++;
+    });
+    empty.hidden = visible > 0 || rows.length === 0;
+  });
+})();
+</script>
+
+<script>
+
+(function () {
+
+  const boton = document.getElementById("toggleProgreso");
+
+  const contenido = document.getElementById("contenidoProgreso");
+
+  const texto = document.getElementById("textoToggleProgreso");
+
+  if (!boton || !contenido) return;
+  contenido.hidden = false;
+  boton.setAttribute("aria-expanded", "true");
+  if (texto) texto.textContent = "Ocultar promedio y estudiantes";
+
+  boton.addEventListener("click", function () {
+
+    const abrir = contenido.hidden;
+
+    contenido.hidden = !abrir;
+
+    boton.setAttribute("aria-expanded", String(abrir));
+
+    if (texto) texto.textContent = abrir ? "Ocultar promedio y estudiantes" : "Ver promedio y estudiantes";
+
+  });
+
+})();
+
+</script>
+
+
+
+<script>
+
+/*
+
+ * Actualización asíncrona del estado de módulos y temas.
+
+ * Se conservan los mismos endpoints POST y el campo "habilitado".
+
+ * FormData también envía el token CSRF si Spring Security lo incluye en el formulario.
+
+ */
+
+(function () {
+
+    const formulariosEstado = document.querySelectorAll(
+
+        'form[method="post"][action*="/modulos/"][action$="/estado"]'
+
+    );
+
+
+
+    formulariosEstado.forEach(function (formulario) {
+
+        formulario.addEventListener("submit", async function (evento) {
+
+            evento.preventDefault();
+
+
+
+            const boton = formulario.querySelector('button[type="submit"]');
+
+            const campoEstado = formulario.querySelector('input[name="habilitado"]');
+
+            if (!boton || !campoEstado) {
+
+                formulario.submit();
+
+                return;
+
+            }
+
+
+
+            const estadoSolicitado = String(campoEstado.value).toLowerCase() === "true";
+
+            const textoOriginal = boton.textContent;
+
+            boton.disabled = true;
+
+            boton.setAttribute("aria-busy", "true");
+
+
+
+            try {
+
+                const respuesta = await fetch(formulario.action, {
+
+                    method: "POST",
+
+                    body: new FormData(formulario),
+
+                    credentials: "same-origin",
+
+                    redirect: "follow",
+
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+
+                });
+
+
+
+                if (!respuesta.ok) {
+
+                    throw new Error("No fue posible guardar el cambio.");
+
+                }
+
+
+
+                const esTema = /\/temas\/[^/]+\/estado(?:\?|$)/.test(formulario.action);
+
+
+
+                if (esTema) {
+
+                    const tarjetaTema = formulario.closest(".tema-item");
+
+                    if (tarjetaTema) {
+
+                        const estado = tarjetaTema.querySelector(".estado-tema");
+
+                        if (estado) {
+
+                            estado.textContent = estadoSolicitado
+
+                                ? "Habilitado para estudiantes"
+
+                                : "Bloqueado para estudiantes";
+
+                            estado.classList.toggle("tema-habilitado", estadoSolicitado);
+
+                            estado.classList.toggle("tema-bloqueado", !estadoSolicitado);
+
+                        }
+
+                        boton.textContent = estadoSolicitado ? "Bloquear tema" : "Habilitar tema";
+
+                        boton.classList.toggle("btn-retirar", estadoSolicitado);
+
+                        boton.classList.toggle("btn-invitar", !estadoSolicitado);
+
+                    }
+
+                } else {
+
+                    const modulo = formulario.closest(".modulo-desplegable");
+
+                    if (modulo) {
+
+                        const estado = modulo.querySelector(":scope > .modulo-resumen .estado");
+
+                        if (estado) {
+
+                            estado.textContent = estadoSolicitado ? "Desbloqueado" : "Bloqueado";
+
+                            estado.classList.toggle("estado-inscrito", estadoSolicitado);
+
+                            estado.classList.toggle("estado-otro-grupo", !estadoSolicitado);
+
+                        }
+
+                        boton.textContent = estadoSolicitado ? "Bloquear módulo" : "Desbloquear módulo";
+
+                        boton.classList.toggle("btn-retirar", estadoSolicitado);
+
+                        boton.classList.toggle("btn-invitar", !estadoSolicitado);
+
+                    }
+
+                }
+
+
+
+                // El siguiente clic enviará el estado contrario al recién guardado.
+
+                campoEstado.value = String(!estadoSolicitado);
+
+
+
+                let aviso = document.getElementById("avisoEstadoGuardado");
+
+                if (!aviso) {
+
+                    aviso = document.createElement("div");
+
+                    aviso.id = "avisoEstadoGuardado";
+
+                    aviso.className = "alerta alerta-exito";
+
+                    aviso.setAttribute("role", "status");
+
+                    const contenedor = document.querySelector(".container");
+
+                    if (contenedor) contenedor.prepend(aviso);
+
+                }
+
+                if (aviso) {
+
+                    aviso.textContent = esTema
+
+                        ? "El estado del tema se guardó correctamente."
+
+                        : "El estado del módulo se guardó correctamente.";
+
+                    aviso.hidden = false;
+
+                    window.clearTimeout(aviso._ocultarAviso);
+
+                    aviso._ocultarAviso = window.setTimeout(function () {
+
+                        aviso.hidden = true;
+
+                    }, 3000);
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                let avisoError = document.getElementById("avisoEstadoError");
+
+                if (!avisoError) {
+
+                    avisoError = document.createElement("div");
+
+                    avisoError.id = "avisoEstadoError";
+
+                    avisoError.className = "alerta alerta-error";
+
+                    avisoError.setAttribute("role", "alert");
+
+                    const contenedor = document.querySelector(".container");
+
+                    if (contenedor) contenedor.prepend(avisoError);
+
+                }
+
+                if (avisoError) {
+
+                    avisoError.textContent = "No se pudo guardar el cambio. Inténtalo nuevamente.";
+
+                    avisoError.hidden = false;
+
+                }
+
+                boton.textContent = textoOriginal;
+
+            } finally {
+
+                boton.disabled = false;
+
+                boton.removeAttribute("aria-busy");
+
+            }
+
+        });
+
+    });
+
+})();
+
+</script>
+
+
+
+</body>
+
+
+
+</html>

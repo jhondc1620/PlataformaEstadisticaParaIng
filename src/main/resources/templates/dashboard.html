@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi espacio | Estadística para Ingenieros</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard-estudiante.css}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- FONDO PARA MENÚ MÓVIL -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="cerrarSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <a th:href="@{/dashboard}" class="brand">
+            <span class="brand-symbol">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M7 37V26h8v11H7Zm13 0V17h8v20h-8Zm13 0V8h8v29h-8Z"
+                          fill="currentColor"/>
+                    <path d="m7 20 12-8 10 3 12-9"
+                          fill="none" stroke="currentColor"
+                          stroke-width="2.5" stroke-linecap="round"
+                          stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="brand-name">
+                Estadística
+                <small>PARA INGENIEROS</small>
+            </span>
+        </a>
+
+        <div class="sidebar-label">MENÚ PRINCIPAL</div>
+
+        <nav class="side-nav">
+
+            <a th:href="@{/dashboard}" class="nav-link active">
+                <span class="nav-icon">⌂</span>
+                <span>Inicio</span>
+            </a>
+
+
+            <a th:href="@{/mi-progreso}" class="nav-link">
+                <span class="nav-icon">◷</span>
+                <span>Mi progreso</span>
+            </a>
+
+            <a th:href="@{/dashboard/documentos}" class="nav-link">
+                <span class="nav-icon">▧</span>
+                <span>Recursos académicos</span>
+            </a>
+
+            <a th:href="@{/videos}" class="nav-link">
+                <span class="nav-icon">▷</span>
+                <span>Videos académicos</span>
+            </a>
+
+            <a th:href="@{/asistente}" class="nav-link">
+                <span class="nav-icon">✧</span>
+                <span>Asistente de IA</span>
+                <span class="nav-tag">IA</span>
+            </a>
+
+            <a th:href="@{/dashboard/foro}" class="nav-link">
+                <span class="nav-icon">☷</span>
+                <span>Foro académico</span>
+            </a>
+
+            <a th:href="@{/dashboard/invitaciones}" class="nav-link">
+                <span class="nav-icon">✉</span>
+                <span>Invitaciones</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">CUENTA</div>
+
+            <button type="button" class="nav-link nav-button"
+                    onclick="abrirModalPerfil()">
+                <span class="nav-icon">♙</span>
+                <span>Mi perfil</span>
+            </button>
+
+            <form th:action="@{/logout}" method="post" class="logout-form">
+                <button type="submit" class="nav-link nav-button logout-link">
+                    <span class="nav-icon">⇥</span>
+                    <span>Cerrar sesión</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="footer-dot"></span>
+            Plataforma educativa
+            <small>Estadística para Ingenieros</small>
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENIDO -->
+    <div class="main-area">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-button"
+                        onclick="alternarSidebar()" aria-label="Abrir menú">
+                    ☰
+                </button>
+
+                <div>
+                    <span class="breadcrumb">Plataforma / <strong>Inicio</strong></span>
+                    <h2>Mi espacio de aprendizaje</h2>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="topbar-welcome">
+                    <span class="welcome-caption">Sesión iniciada como</span>
+                    <strong>Estudiante</strong>
+                </div>
+
+                <div class="profile-menu">
+                    <button type="button" class="profile-trigger"
+                            id="botonPerfil"
+                            onclick="alternarMenuPerfil(event)"
+                            aria-label="Abrir menú de usuario"
+                            aria-expanded="false">
+                        <span class="profile-avatar"
+                              th:text="${correoUsuario != null and !correoUsuario.isEmpty() ? #strings.substring(correoUsuario, 0, 1).toUpperCase() : 'E'}">E</span>
+
+                        <span class="profile-trigger-text">
+                            <strong th:text="${correoUsuario}">estudiante@correo.com</strong>
+                            <small>Estudiante</small>
+                        </span>
+                        <span class="profile-chevron">⌄</span>
+                    </button>
+
+                    <div class="profile-dropdown" id="opcionesPerfil">
+                        <button type="button" onclick="abrirModalPerfil()">
+                            <span>✎</span> Editar perfil
+                        </button>
+
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit" class="dropdown-logout">
+                                <span>⇥</span> Cerrar sesión
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+
+        <main class="dashboard-content">
+
+            <!-- HERO -->
+            <section class="hero">
+
+                <div class="hero-content">
+                    <span class="eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        TU ESPACIO ACADÉMICO
+                    </span>
+
+                    <h1>¡Hola, estudiante!<br>
+                        <span>Tu aprendizaje comienza aquí.</span>
+                    </h1>
+
+                    <p>
+                        Explora los contenidos, desarrolla tus habilidades
+                        estadísticas y avanza a tu propio ritmo.
+                        Cada sesión te acerca a tus objetivos.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="#Modulos" class="btn-hero">
+                            Explorar módulos <span>→</span>
+                        </a>
+                        <a th:href="@{/mi-progreso}" class="hero-secondary">
+                            Consultar mi avance
+                        </a>
+                    </div>
+
+                    <div class="hero-note">
+                        <span>✦</span>
+                        Aprende, practica y fortalece tus conocimientos.
+                    </div>
+                </div>
+
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="visual-orbit orbit-one"></div>
+                    <div class="visual-orbit orbit-two"></div>
+
+                    <div class="visual-main-card">
+                        <div class="visual-card-top">
+                            <span class="visual-card-icon">▥</span>
+                            <span class="visual-card-label">ESTADÍSTICA</span>
+                        </div>
+
+                        <div class="visual-chart">
+                            <div class="chart-line"></div>
+                            <span style="height:32%"></span>
+                            <span style="height:53%"></span>
+                            <span style="height:43%"></span>
+                            <span style="height:76%"></span>
+                            <span style="height:60%"></span>
+                            <span style="height:91%"></span>
+                        </div>
+
+                        <div class="visual-card-bottom">
+                            <span>Analiza datos</span>
+                            <strong>∞</strong>
+                        </div>
+                    </div>
+
+                    <div class="floating-chip chip-one">
+                        <span>∑</span> Aprende
+                    </div>
+                    <div class="floating-chip chip-two">
+                        <span>✓</span> Progresa
+                    </div>
+                </div>
+
+                <div class="hero-decoration"></div>
+            </section>
+
+
+            <!-- ACCESOS RÁPIDOS -->
+            <section class="quick-access">
+
+                <a th:href="@{/modulos}" class="quick-card">
+                    <span class="quick-icon quick-blue">▤</span>
+                    <span class="quick-text">
+                        <strong>Aprender</strong>
+                        <small>Explora los módulos</small>
+                    </span>
+                    <span class="quick-arrow">→</span>
+                </a>
+
+                <a th:href="@{/mi-progreso}" class="quick-card">
+                    <span class="quick-icon quick-purple">◷</span>
+                    <span class="quick-text">
+                        <strong>Mi progreso</strong>
+                        <small>Revisa tus resultados</small>
+                    </span>
+                    <span class="quick-arrow">→</span>
+                </a>
+
+                <a th:href="@{/asistente}" class="quick-card">
+                    <span class="quick-icon quick-teal">✧</span>
+                    <span class="quick-text">
+                        <strong>Asistente IA</strong>
+                        <small>Resuelve tus dudas</small>
+                    </span>
+                    <span class="quick-arrow">→</span>
+                </a>
+
+            </section>
+
+
+            <!-- MÓDULOS -->
+            <section class="section-block" id="Modulos">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">RUTA DE APRENDIZAJE</span>
+                        <h2>Tus módulos</h2>
+                        <p>Avanza por los contenidos habilitados por tu docente.</p>
+                    </div>
+
+                    <a th:href="@{/modulos}" class="text-link">
+                        Ver todos <span>→</span>
+                    </a>
+                </div>
+
+                <div class="modules-grid">
+
+                    <!-- MÓDULO 1 -->
+                    <article class="learning-card card-blue"
+                             th:classappend="${modulo1Habilitado} ? '' : ' is-locked'">
+
+                        <div class="learning-card-top">
+                            <span class="module-symbol">▥</span>
+                            <span th:if="${modulo1Habilitado}" class="status-pill status-open">
+                                <i></i> Disponible
+                            </span>
+                            <span th:unless="${modulo1Habilitado}" class="status-pill status-locked">
+                                🔒 Bloqueado
+                            </span>
+                        </div>
+
+                        <span class="module-index">MÓDULO 01</span>
+                        <h3>Introducción a la Estadística descriptiva</h3>
+                        <p>
+                            Explora conceptos, ejemplos y actividades sobre
+                            organización y análisis de datos.
+                        </p>
+
+                        <div class="module-card-bottom">
+                            <span>Fundamentos y representación</span>
+                            <a th:if="${modulo1Habilitado}" th:href="@{/modulos/1}"
+                               class="module-action">
+                                Entrar al módulo <span>→</span>
+                            </a>
+                            <span th:unless="${modulo1Habilitado}" class="module-disabled">
+                                Disponible cuando tu docente lo habilite
+                            </span>
+                        </div>
+                    </article>
+
+
+                    <!-- MÓDULO 2 -->
+                    <article class="learning-card card-purple"
+                             th:classappend="${modulo2Habilitado} ? '' : ' is-locked'">
+
+                        <div class="learning-card-top">
+                            <span class="module-symbol">◈</span>
+                            <span th:if="${modulo2Habilitado}" class="status-pill status-open">
+                                <i></i> Disponible
+                            </span>
+                            <span th:unless="${modulo2Habilitado}" class="status-pill status-locked">
+                                🔒 Bloqueado
+                            </span>
+                        </div>
+
+                        <span class="module-index">MÓDULO 02</span>
+                        <h3>Estadística descriptiva</h3>
+                        <p>
+                            Aprende a calcular e interpretar medidas de
+                            tendencia central, posición y variabilidad.
+                        </p>
+
+                        <div class="module-card-bottom">
+                            <span>Medidas y análisis de datos</span>
+                            <a th:if="${modulo2Habilitado}" th:href="@{/modulos/2}"
+                               class="module-action">
+                                Entrar al módulo <span>→</span>
+                            </a>
+                            <span th:unless="${modulo2Habilitado}" class="module-disabled">
+                                Disponible cuando tu docente lo habilite
+                            </span>
+                        </div>
+                    </article>
+
+
+                    <!-- MÓDULO 3 -->
+                    <article class="learning-card card-teal"
+                             th:classappend="${modulo3Habilitado} ? '' : ' is-locked'">
+
+                        <div class="learning-card-top">
+                            <span class="module-symbol">∩</span>
+                            <span th:if="${modulo3Habilitado}" class="status-pill status-open">
+                                <i></i> Disponible
+                            </span>
+                            <span th:unless="${modulo3Habilitado}" class="status-pill status-locked">
+                                🔒 Bloqueado
+                            </span>
+                        </div>
+
+                        <span class="module-index">MÓDULO 03</span>
+                        <h3>Fundamentos de probabilidad</h3>
+                        <p>
+                            Aprende técnicas de conteo y reglas fundamentales
+                            para analizar eventos y calcular probabilidades.
+                        </p>
+
+                        <div class="module-card-bottom">
+                            <span>Conteo y probabilidad</span>
+                            <a th:if="${modulo3Habilitado}" th:href="@{/modulos/3}"
+                               class="module-action">
+                                Entrar al módulo <span>→</span>
+                            </a>
+                            <span th:unless="${modulo3Habilitado}" class="module-disabled">
+                                Disponible cuando tu docente lo habilite
+                            </span>
+                        </div>
+                    </article>
+
+                </div>
+            </section>
+
+
+            <!-- PROGRESO -->
+            <section class="progress-section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">SEGUIMIENTO ACADÉMICO</span>
+                        <h2>Tu progreso de aprendizaje</h2>
+                        <p>Visualiza cuánto has avanzado en el curso.</p>
+                    </div>
+
+                    <a th:href="@{/mi-progreso}" class="text-link">
+                        Ver detalle <span>→</span>
+                    </a>
+                </div>
+
+                <div class="progress-overview">
+
+                    <div class="progress-main">
+                        <div class="progress-main-copy">
+                            <span class="progress-caption">AVANCE GENERAL DEL CURSO</span>
+                            <div class="progress-number">
+                                <strong th:text="${progresoGeneral} + '%'">0%</strong>
+                                <span>completado</span>
+                            </div>
+                            <p>Continúa con tus actividades para alcanzar tus metas.</p>
+                        </div>
+
+                        <div class="progress-ring"
+                             th:style="'--progress:' + ${progresoGeneral} + '%'">
+                            <div class="progress-ring-inner">
+                                <strong th:text="${progresoGeneral} + '%'">0%</strong>
+                                <small>avance</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="progress-modules">
+
+                        <article class="progress-module">
+                            <div class="progress-module-top">
+                                <span class="progress-module-icon blue-icon">01</span>
+                                <span th:if="${modulo1Habilitado}" class="mini-status">Disponible</span>
+                                <span th:unless="${modulo1Habilitado}" class="mini-status mini-locked">Bloqueado</span>
+                            </div>
+                            <h3>Introducción a la Estadística descriptiva</h3>
+                            <div class="progress-values">
+                                <span>Tu avance</span>
+                                <strong th:text="${modulo1Habilitado ? progresoModulo1 + '%' : '—'}">0%</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-blue"
+                                     th:if="${modulo1Habilitado}"
+                                     th:style="'width:' + ${progresoModulo1} + '%'"></div>
+                            </div>
+                        </article>
+
+                        <article class="progress-module">
+                            <div class="progress-module-top">
+                                <span class="progress-module-icon purple-icon">02</span>
+                                <span th:if="${modulo2Habilitado}" class="mini-status">Disponible</span>
+                                <span th:unless="${modulo2Habilitado}" class="mini-status mini-locked">Bloqueado</span>
+                            </div>
+                            <h3>Estadística descriptiva</h3>
+                            <div class="progress-values">
+                                <span>Tu avance</span>
+                                <strong th:text="${modulo2Habilitado ? progresoModulo2 + '%' : '—'}">0%</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-purple"
+                                     th:if="${modulo2Habilitado}"
+                                     th:style="'width:' + ${progresoModulo2} + '%'"></div>
+                            </div>
+                        </article>
+
+                        <article class="progress-module">
+                            <div class="progress-module-top">
+                                <span class="progress-module-icon teal-icon">03</span>
+                                <span th:if="${modulo3Habilitado}" class="mini-status">Disponible</span>
+                                <span th:unless="${modulo3Habilitado}" class="mini-status mini-locked">Bloqueado</span>
+                            </div>
+                            <h3>Fundamentos de probabilidad</h3>
+                            <div class="progress-values">
+                                <span>Tu avance</span>
+                                <strong th:text="${modulo3Habilitado ? progresoModulo3 + '%' : '—'}">0%</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-teal"
+                                     th:if="${modulo3Habilitado}"
+                                     th:style="'width:' + ${progresoModulo3} + '%'"></div>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <a th:href="@{/mi-progreso}" class="progress-detail-link">
+                        Consultar mi progreso detallado <span>→</span>
+                    </a>
+
+                </div>
+            </section>
+
+
+            <!-- INVITACIONES -->
+            <a th:href="@{/dashboard/invitaciones}" class="invitation-banner">
+                <span class="invitation-icon">✉</span>
+                <span class="invitation-copy">
+                    <strong>¿Tienes una invitación pendiente?</strong>
+                    <small>Consulta las invitaciones que tus docentes te han enviado para unirte a sus grupos.</small>
+                </span>
+                <span class="invitation-action">Ver invitaciones →</span>
+            </a>
+
+
+            <!-- CERTIFICADOS -->
+            <section class="content-panel certificates-section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">TUS LOGROS</span>
+                        <h2>Mis certificados</h2>
+                        <p>Consulta y descarga los certificados que has obtenido.</p>
+                    </div>
+                    <span class="trophy-mark">♕</span>
+                </div>
+
+                <div th:if="${mensajeCertificado != null}"
+                     class="system-alert alert-success"
+                     th:text="${mensajeCertificado}"></div>
+
+                <div th:if="${errorCertificado != null}"
+                     class="system-alert alert-error"
+                     th:text="${errorCertificado}"></div>
+
+                <div th:if="${puedeSolicitarCertificado and grupo != null}"
+                     class="certificate-ready">
+
+                    <div class="certificate-ready-icon">🏆</div>
+                    <div class="certificate-ready-copy">
+                        <strong>¡Has completado el curso!</strong>
+                        <p>
+                            Has alcanzado los requisitos para obtener tu
+                            certificado de Estadística para Ingenieros.
+                        </p>
+                    </div>
+
+                    <form th:action="@{/certificados/emitir/{grupoId}(grupoId=${grupo.id})}"
+                          method="post">
+                        <button type="submit" class="btn-certificate">
+                            Obtener certificado <span>→</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="certificate-list"
+                     th:if="${misCertificados != null and !misCertificados.isEmpty()}">
+
+                    <article class="certificate-item"
+                             th:each="certificado : ${misCertificados}">
+
+                        <span class="certificate-file-icon">PDF</span>
+
+                        <div class="certificate-details">
+                            <strong th:text="${certificado.nombreCurso}">
+                                Estadística para Ingenieros
+                            </strong>
+                            <small>
+                                Grupo:
+                                <b th:text="${certificado.codigoGrupo}">GRUPO</b>
+                            </small>
+                            <small>
+                                Docente:
+                                <span th:text="${certificado.docenteNombre}">Docente</span>
+                            </small>
+                            <small>
+                                Emitido:
+                                <span th:text="${#temporals.format(certificado.fechaEmision, 'dd/MM/yyyy')}">
+                                    23/11/2026
+                                </span>
+                                · Resultado:
+                                <b th:text="${certificado.porcentajeFinal + '%'}">100%</b>
+                            </small>
+                        </div>
+
+                        <a th:href="@{/certificados/descargar/{id}(id=${certificado.id})}"
+                           class="btn-download">
+                            ↓ Descargar PDF
+                        </a>
+                    </article>
+                </div>
+
+                <div th:if="${misCertificados == null or misCertificados.isEmpty()}"
+                     class="empty-certificates">
+                    <span>▤</span>
+                    <strong>Aún no tienes certificados emitidos.</strong>
+                    <p>
+                        Completa las actividades y sesiones de los módulos
+                        para obtener tu primer certificado.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- NOVEDADES E INFORMACIÓN -->
+            <section class="bottom-grid">
+
+                <article class="content-panel news-panel">
+                    <div class="panel-heading">
+                        <span class="panel-heading-icon">◉</span>
+                        <div>
+                            <h2>Novedades</h2>
+                            <p>Información y anuncios de la plataforma.</p>
+                        </div>
+                    </div>
+
+                    <div class="news-message">
+                        <span class="news-indicator"></span>
+                        <div>
+                            <strong>Información de la plataforma</strong>
+                            <p>
+                                Por ahora no hay novedades publicadas.
+                                Aquí aparecerán noticias, documentos y
+                                actualizaciones de interés académico.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="content-panel student-info">
+                    <div class="panel-heading">
+                        <span class="panel-heading-icon">♙</span>
+                        <div>
+                            <h2>Tu información</h2>
+                            <p>Datos de tu cuenta.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Correo electrónico</span>
+                        <strong th:text="${correoUsuario}">correo@ejemplo.com</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Rol</span>
+                        <strong>Estudiante</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Plataforma</span>
+                        <strong>Estadística para Ingenieros</strong>
+                    </div>
+                </article>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <span>Estadística para Ingenieros</span>
+                <span>Un espacio para aprender y crecer.</span>
+            </footer>
+
+        </main>
+    </div>
+</div>
+
+
+<!-- MODAL DE PERFIL -->
+<div class="profile-modal" id="modalPerfil"
+     role="dialog" aria-modal="true"
+     aria-labelledby="tituloModalPerfil"
+     onclick="cerrarModalDesdeFondo(event)">
+
+    <section class="profile-modal-card">
+
+        <div class="modal-header">
+            <div>
+                <span class="section-kicker">CONFIGURACIÓN DE CUENTA</span>
+                <h2 id="tituloModalPerfil">Mi perfil</h2>
+                <p>Consulta y administra tu información personal.</p>
+            </div>
+
+            <button type="button" class="modal-close"
+                    aria-label="Cerrar" onclick="cerrarModalPerfil()">×</button>
+        </div>
+
+        <form th:action="@{/perfil/actualizar-dashboard}"
+              method="post" id="formPerfilEstudiante">
+
+            <div class="profile-avatar-large"
+                 th:text="${correoUsuario != null and !correoUsuario.isEmpty() ? #strings.substring(correoUsuario, 0, 1).toUpperCase() : 'E'}">E</div>
+
+            <div class="profile-form-grid">
+
+                <div class="profile-field full">
+                    <label for="perfilNombre">Nombre completo</label>
+                    <input id="perfilNombre" name="nombre" type="text"
+                           maxlength="100"
+                           th:value="${perfilUsuario.nombre}"
+                           th:disabled="${mensajeModal == null}" required>
+                </div>
+
+                <div class="profile-field full">
+                    <label for="perfilCorreo">Correo electrónico</label>
+                    <input id="perfilCorreo" type="email"
+                           th:value="${correoUsuario}" disabled>
+                    <small>El correo es tu usuario de acceso y no se puede modificar.</small>
+                </div>
+
+                <div class="profile-field">
+                    <label for="perfilTelefono">Teléfono</label>
+                    <input id="perfilTelefono" name="telefono" type="tel"
+                           maxlength="20"
+                           th:value="${perfilUsuario.telefono}"
+                           th:disabled="${mensajeModal == null}">
+                </div>
+
+                <div class="profile-field">
+                    <label for="perfilSemestre">Semestre</label>
+                    <input id="perfilSemestre" type="text"
+                           th:value="${perfilUsuario.semestre}" disabled>
+                </div>
+
+                <div class="profile-field full">
+                    <label for="perfilPrograma">Programa académico</label>
+                    <input id="perfilPrograma" type="text"
+                           th:value="${perfilUsuario.programaAcademico}" disabled>
+                </div>
+
+                <div class="form-divider"></div>
+                <h3 class="security-title">Seguridad de la cuenta</h3>
+
+                <div class="profile-field full">
+                    <label for="perfilClaveActual">Contraseña actual</label>
+                    <input id="perfilClaveActual" name="passwordActual"
+                           type="password" autocomplete="current-password"
+                           placeholder="Ingresa tu contraseña actual"
+                           th:disabled="${mensajeModal == null}">
+                </div>
+
+                <div class="profile-field">
+                    <label for="perfilClaveNueva">Nueva contraseña</label>
+                    <input id="perfilClaveNueva" name="passwordNueva"
+                           type="password" minlength="8"
+                           autocomplete="new-password"
+                           placeholder="Mínimo 8 caracteres"
+                           th:disabled="${mensajeModal == null}">
+                </div>
+
+                <div class="profile-field">
+                    <label for="perfilClaveConfirmar">Confirmar contraseña</label>
+                    <input id="perfilClaveConfirmar" name="passwordConfirmar"
+                           type="password" minlength="8"
+                           autocomplete="new-password"
+                           placeholder="Repite la nueva contraseña"
+                           th:disabled="${mensajeModal == null}">
+                </div>
+
+                <small class="profile-help full">
+                    Para cambiar la contraseña debes ingresar la contraseña actual.
+                    Si dejas estos campos vacíos, se conservará la contraseña actual.
+                </small>
+
+            </div>
+
+            <div id="mensajePerfil"
+                 role="alert"
+                 th:class="${mensajeModal != null ? 'profile-message visible ' + tipoMensajeModal : 'profile-message'}"
+                 th:text="${mensajeModal != null ? mensajeModal : ''}">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel"
+                        onclick="cerrarModalPerfil()">Cerrar</button>
+
+                <button type="button" class="btn-edit"
+                        id="btnEditarPerfil"
+                        onclick="activarEdicionPerfil()"
+                        th:style="${mensajeModal != null ? 'display:none' : 'display:inline-block'}">
+                    Editar perfil
+                </button>
+
+                <button type="submit" class="btn-save"
+                        id="btnGuardarPerfil"
+                        th:style="${mensajeModal != null ? 'display:inline-block' : 'display:none'}">
+                    Guardar cambios
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+
+<script th:inline="javascript">
+
+    // MENÚ DE PERFIL
+    function alternarMenuPerfil(event) {
+        event.stopPropagation();
+
+        const menu = document.getElementById('opcionesPerfil');
+        const boton = document.getElementById('botonPerfil');
+
+        const abierto = menu.classList.toggle('mostrar');
+        boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+    }
+
+    document.addEventListener('click', function(event) {
+        const contenedor = document.querySelector('.profile-menu');
+        const menu = document.getElementById('opcionesPerfil');
+
+        if (contenedor && menu && !contenedor.contains(event.target)) {
+            menu.classList.remove('mostrar');
+            document.getElementById('botonPerfil').setAttribute('aria-expanded', 'false');
+        }
+    });
+
+
+    // SIDEBAR RESPONSIVE
+    function alternarSidebar() {
+        document.getElementById('sidebar').classList.toggle('sidebar-open');
+        document.getElementById('sidebarOverlay').classList.toggle('visible');
+    }
+
+    function cerrarSidebar() {
+        document.getElementById('sidebar').classList.remove('sidebar-open');
+        document.getElementById('sidebarOverlay').classList.remove('visible');
+    }
+
+
+    // PERFIL
+    function abrirModalPerfil() {
+        document.getElementById('opcionesPerfil').classList.remove('mostrar');
+        document.getElementById('botonPerfil').setAttribute('aria-expanded', 'false');
+        document.getElementById('modalPerfil').classList.add('abierto');
+        document.body.style.overflow = 'hidden';
+        cerrarSidebar();
+    }
+
+    function cerrarModalPerfil() {
+        document.getElementById('modalPerfil').classList.remove('abierto');
+        document.body.style.overflow = '';
+        restaurarVistaPerfil();
+    }
+
+    function cerrarModalDesdeFondo(event) {
+        if (event.target.id === 'modalPerfil') {
+            cerrarModalPerfil();
+        }
+    }
+
+    function activarEdicionPerfil() {
+        [
+            'perfilNombre',
+            'perfilTelefono',
+            'perfilClaveActual',
+            'perfilClaveNueva',
+            'perfilClaveConfirmar'
+        ].forEach(id => document.getElementById(id).disabled = false);
+
+        document.getElementById('btnEditarPerfil').style.display = 'none';
+        document.getElementById('btnGuardarPerfil').style.display = 'inline-block';
+        document.getElementById('perfilNombre').focus();
+    }
+
+    function restaurarVistaPerfil() {
+        document.getElementById('formPerfilEstudiante').reset();
+
+        [
+            'perfilNombre',
+            'perfilTelefono',
+            'perfilClaveActual',
+            'perfilClaveNueva',
+            'perfilClaveConfirmar'
+        ].forEach(id => document.getElementById(id).disabled = true);
+
+        document.getElementById('btnEditarPerfil').style.display = 'inline-block';
+        document.getElementById('btnGuardarPerfil').style.display = 'none';
+
+        const mensaje = document.getElementById('mensajePerfil');
+        mensaje.className = 'profile-message';
+        mensaje.textContent = '';
+    }
+
+
+    // VALIDACIÓN DE CONTRASEÑA
+    document.getElementById('formPerfilEstudiante')
+        .addEventListener('submit', function(event) {
+
+            const nueva = document.getElementById('perfilClaveNueva').value;
+            const confirmar = document.getElementById('perfilClaveConfirmar').value;
+            const actual = document.getElementById('perfilClaveActual').value;
+            const mensaje = document.getElementById('mensajePerfil');
+
+            if ((nueva || confirmar || actual) &&
+                (!actual || nueva.length < 8 || nueva !== confirmar)) {
+
+                event.preventDefault();
+                mensaje.className = 'profile-message visible error';
+
+                if (!actual) {
+                    mensaje.textContent = 'Ingresa tu contraseña actual.';
+                } else if (nueva.length < 8) {
+                    mensaje.textContent = 'La nueva contraseña debe tener al menos 8 caracteres.';
+                } else {
+                    mensaje.textContent = 'La confirmación no coincide con la nueva contraseña.';
+                }
+            }
+        });
+
+
+    // REABRIR MODAL SI EL SERVIDOR DEVUELVE UN MENSAJE
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const abrirModal = /*[[${abrirModalPerfil != null ? abrirModalPerfil : false}]]*/ false;
+
+        if (abrirModal) {
+            document.getElementById('modalPerfil').classList.add('abierto');
+            document.body.style.overflow = 'hidden';
+        }
+
+    });
+
+
+    // ESCAPE
+    document.addEventListener('keydown', function(event) {
+        const modal = document.getElementById('modalPerfil');
+
+        if (event.key === 'Escape' && modal.classList.contains('abierto')) {
+            cerrarModalPerfil();
+        }
+
+        if (event.key === 'Escape') {
+            cerrarSidebar();
+        }
+    });
+
+</script>
+
+</body>
+</html>

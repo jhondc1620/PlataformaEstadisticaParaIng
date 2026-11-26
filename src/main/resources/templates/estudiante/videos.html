@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Videoteca académica | Estudiante</title>
+    <link rel="stylesheet" th:href="@{/css/videos-academicos.css}">
+</head>
+<body class="va-body">
+<div class="va-page">
+    <header class="va-topbar">
+        <a th:href="@{/dashboard}" class="va-back-link">
+            <span aria-hidden="true">←</span> Volver al inicio
+        </a>
+        <a th:href="@{/dashboard}" class="va-brand" aria-label="Plataforma Estadística para Ingenieros">
+            <span class="va-brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Estadística <small>para Ingenieros</small></span>
+        </a>
+    </header>
+
+    <main class="va-main">
+        <section class="va-hero">
+            <div class="va-hero-copy">
+                <span class="va-kicker"><span class="va-kicker-dot"></span> APRENDE A TU RITMO</span>
+                <h1>Tu espacio para <span>aprender en video.</span></h1>
+                <p>Explora las explicaciones de tus docentes, repasa los conceptos clave y fortalece tus conocimientos de Estadística para Ingenieros.</p>
+                <div class="va-hero-points">
+                    <span><b aria-hidden="true">▶</b> Clases en video</span>
+                    <span><b aria-hidden="true">✓</b> Contenido de tus docentes</span>
+                </div>
+            </div>
+            <div class="va-hero-art" aria-hidden="true">
+                <div class="va-art-orbit va-art-orbit-one"></div>
+                <div class="va-art-orbit va-art-orbit-two"></div>
+                <div class="va-play-tile"><span>▶</span></div>
+                <div class="va-art-dot va-art-dot-one"></div>
+                <div class="va-art-dot va-art-dot-two"></div>
+            </div>
+        </section>
+
+        <section class="va-library">
+            <div class="va-library-heading">
+                <div>
+                    <span class="va-section-label">BIBLIOTECA AUDIOVISUAL</span>
+                    <h2>Explora tus videos</h2>
+                    <p>Encuentra una explicación y continúa aprendiendo.</p>
+                </div>
+                <div class="va-library-count" th:if="${!#lists.isEmpty(videos)}">
+                    <span class="va-count-icon" aria-hidden="true">▶</span>
+                    <span><strong id="va-total" th:text="${#lists.size(videos)}">0</strong> recursos disponibles</span>
+                </div>
+            </div>
+
+            <div class="va-toolbar" th:if="${!#lists.isEmpty(videos)}">
+                <label class="va-search">
+                    <span class="va-search-icon" aria-hidden="true">⌕</span>
+                    <input type="search" id="buscarVideo"
+                           placeholder="Buscar por título, tema o descripción..."
+                           autocomplete="off" aria-label="Buscar videos">
+                    <kbd>⌕</kbd>
+                </label>
+                <div class="va-toolbar-note">
+                    <span class="va-live-dot"></span>
+                    <span id="va-result-count">Todos los videos</span>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(videos)}" class="va-empty">
+                <div class="va-empty-art" aria-hidden="true">
+                    <span class="va-empty-play">▶</span>
+                    <span class="va-empty-spark va-spark-one">✦</span>
+                    <span class="va-empty-spark va-spark-two">✧</span>
+                </div>
+                <span class="va-section-label">PRÓXIMAMENTE</span>
+                <h2>Tu próxima clase está por llegar</h2>
+                <p>Cuando tus docentes publiquen videos académicos, los encontrarás aquí para verlos y repasar los temas a tu propio ritmo.</p>
+                <a th:href="@{/dashboard}" class="va-button va-button-secondary">Volver al inicio</a>
+            </div>
+
+            <section class="va-video-grid" id="va-video-grid"
+                     th:unless="${#lists.isEmpty(videos)}">
+                <article class="va-video-card" th:each="video : ${videos}"
+                         th:attr="data-busqueda=${(video.titulo ?: '') + ' ' + (video.descripcion ?: '') + ' ' + (video.docenteNombre ?: '')}">
+                    <div class="va-player-wrap">
+                        <iframe
+                            th:src="'https://www.youtube-nocookie.com/embed/' + ${video.videoId}"
+                            title="Video académico"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen>
+                        </iframe>
+                        <span class="va-player-tag"><span aria-hidden="true">▶</span> CLASE EN VIDEO</span>
+                    </div>
+                    <div class="va-video-info">
+                        <div class="va-video-heading">
+                            <span class="va-video-category">RECURSO ACADÉMICO</span>
+                        </div>
+                        <h3 class="va-video-title" th:text="${video.titulo}">Título del video</h3>
+                        <p class="va-video-description"
+                           th:text="${video.descripcion != null and !#strings.isEmpty(video.descripcion) ? video.descripcion : 'Video académico compartido por tu docente.'}">
+                            Descripción del video
+                        </p>
+                        <div class="va-publisher">
+                            <span class="va-avatar"
+                                  th:text="${video.docenteNombre != null and !#strings.isEmpty(video.docenteNombre) ? #strings.substring(video.docenteNombre, 0, 1).toUpperCase() : 'D'}">D</span>
+                            <span class="va-publisher-text">
+                                <small>COMPARTIDO POR</small>
+                                <strong th:text="${video.docenteNombre != null ? video.docenteNombre : 'Docente'}">Docente</strong>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <nav class="va-pagination" id="va-pagination"
+                 th:unless="${#lists.isEmpty(videos)}"
+                 aria-label="Paginación de videos">
+                <div class="va-pagination-summary" id="va-pagination-summary">
+                    Mostrando <strong id="va-showing-from">1</strong>–<strong id="va-showing-to">8</strong>
+                    de <strong id="va-showing-total" th:text="${#lists.size(videos)}">0</strong> videos
+                </div>
+                <div class="va-pagination-controls">
+                    <label class="va-page-size">
+                        <span>Mostrar</span>
+                        <select id="va-page-size" aria-label="Videos por página">
+                            <option value="8" selected>8</option>
+                            <option value="12">12</option>
+                            <option value="16">16</option>
+                        </select>
+                        <span>por página</span>
+                    </label>
+                    <div class="va-page-buttons">
+                        <button type="button" class="va-page-btn va-page-arrow" id="va-prev-page" aria-label="Página anterior">‹</button>
+                        <div class="va-page-numbers" id="va-page-numbers"></div>
+                        <button type="button" class="va-page-btn va-page-arrow" id="va-next-page" aria-label="Página siguiente">›</button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="va-no-results" id="va-no-results" hidden>
+                <span aria-hidden="true">⌕</span>
+                <h3>No encontramos ese video</h3>
+                <p>Prueba con otro título, tema o nombre del docente.</p>
+                <button type="button" id="va-clear-search" class="va-button va-button-secondary">Limpiar búsqueda</button>
+            </div>
+        </section>
+
+        <footer class="va-footer">
+            <span class="va-footer-mark" aria-hidden="true">▥</span>
+            <span>Plataforma Estadística para Ingenieros</span>
+            <span class="va-footer-divider">·</span>
+            <span>Aprender, practicar y avanzar</span>
+        </footer>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const search = document.getElementById('buscarVideo');
+    const cards = Array.from(document.querySelectorAll('.va-video-card'));
+    const noResults = document.getElementById('va-no-results');
+    const resultCount = document.getElementById('va-result-count');
+    const clearButton = document.getElementById('va-clear-search');
+    const pagination = document.getElementById('va-pagination');
+    const pageSizeSelect = document.getElementById('va-page-size');
+    const pageNumbers = document.getElementById('va-page-numbers');
+    const prevButton = document.getElementById('va-prev-page');
+    const nextButton = document.getElementById('va-next-page');
+    const showingFrom = document.getElementById('va-showing-from');
+    const showingTo = document.getElementById('va-showing-to');
+    const showingTotal = document.getElementById('va-showing-total');
+
+    let currentPage = 1;
+    let pageSize = 8;
+    let filteredCards = cards.slice();
+
+    function renderPagination() {
+        const total = filteredCards.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        currentPage = Math.min(currentPage, totalPages);
+
+        cards.forEach(card => { card.hidden = true; });
+
+        const firstIndex = (currentPage - 1) * pageSize;
+        const pageCards = filteredCards.slice(firstIndex, firstIndex + pageSize);
+        pageCards.forEach(card => { card.hidden = false; });
+
+        if (showingFrom) showingFrom.textContent = total ? String(firstIndex + 1) : '0';
+        if (showingTo) showingTo.textContent = String(Math.min(firstIndex + pageCards.length, total));
+        if (showingTotal) showingTotal.textContent = String(total);
+
+        if (prevButton) prevButton.disabled = currentPage === 1 || total === 0;
+        if (nextButton) nextButton.disabled = currentPage === totalPages || total === 0;
+
+        if (pageNumbers) {
+            pageNumbers.replaceChildren();
+            const maxVisible = 5;
+            let firstPage = Math.max(1, currentPage - 2);
+            let lastPage = Math.min(totalPages, firstPage + maxVisible - 1);
+            firstPage = Math.max(1, lastPage - maxVisible + 1);
+
+            for (let page = firstPage; page <= lastPage; page++) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'va-page-btn' + (page === currentPage ? ' is-active' : '');
+                button.textContent = String(page);
+                button.setAttribute('aria-label', 'Ir a la página ' + page);
+                if (page === currentPage) button.setAttribute('aria-current', 'page');
+                button.addEventListener('click', function () {
+                    currentPage = page;
+                    renderPagination();
+                    scrollToGrid();
+                });
+                pageNumbers.appendChild(button);
+            }
+        }
+
+        if (pagination) pagination.hidden = total === 0;
+        if (noResults) noResults.hidden = total !== 0;
+    }
+
+    function scrollToGrid() {
+        const grid = document.getElementById('va-video-grid');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function filterVideos() {
+        const term = (search ? search.value : '').trim().toLocaleLowerCase('es');
+        filteredCards = cards.filter(function (card) {
+            return (card.dataset.busqueda || '').toLocaleLowerCase('es').includes(term);
+        });
+        currentPage = 1;
+
+        if (resultCount) {
+            resultCount.textContent = term
+                ? filteredCards.length + (filteredCards.length === 1 ? ' video encontrado' : ' videos encontrados')
+                : 'Todos los videos';
+        }
+        renderPagination();
+    }
+
+    if (search) search.addEventListener('input', filterVideos);
+    if (pageSizeSelect) {
+        pageSizeSelect.addEventListener('change', function () {
+            pageSize = Number(this.value) || 8;
+            currentPage = 1;
+            renderPagination();
+        });
+    }
+    if (prevButton) {
+        prevButton.addEventListener('click', function () {
+            if (currentPage > 1) {
+                currentPage--;
+                renderPagination();
+                scrollToGrid();
+            }
+        });
+    }
+    if (nextButton) {
+        nextButton.addEventListener('click', function () {
+            const totalPages = Math.ceil(filteredCards.length / pageSize);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderPagination();
+                scrollToGrid();
+            }
+        });
+    }
+    if (clearButton && search) {
+        clearButton.addEventListener('click', function () {
+            search.value = '';
+            filterVideos();
+            search.focus();
+        });
+    }
+
+    filterVideos();
+});
+</script>
+</body>
+</html>

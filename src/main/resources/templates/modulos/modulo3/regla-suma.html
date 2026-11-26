@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regla de la suma | Estadística para Ingenieros</title>
+<meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+<link rel="stylesheet" th:href="@{/css/estilos.css}"><style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263b53}
+.top-header{height:82px;background:#fff;border-bottom:1px solid #e0e7f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;width:100%;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:14px;color:#153b70;font-size:21px;font-weight:800}
+.brand-symbol{font-family:Georgia,serif;font-size:36px;font-weight:400;color:#1559ae}
+.header-caption{font-size:13px;color:#71829a}
+.curso-layout{display:grid;grid-template-columns:356px minmax(0,1fr);width:100%;min-height:calc(100vh - 82px);align-items:stretch}
+.barra-lateral{width:100%;min-width:0;background:#fff;border-right:1px solid #dfe7f1;padding:28px 22px;display:flex;flex-direction:column;align-self:stretch}
+.marca{padding:0 12px 22px;border-bottom:1px solid #e7edf5;margin-bottom:24px}
+.marca h2{font-size:17px;line-height:1.35;color:#153b70;margin:0 0 7px}
+.marca p{font-size:12px;color:#8291a5;margin:0}
+.modulo-label{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1764c5;margin:0 12px 10px}
+.nombre-curso{font-size:21px;font-weight:700;line-height:1.35;color:#153b70;margin:0 12px 22px}
+.progreso-contenedor{padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;margin-bottom:26px}
+.progreso-textos{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;color:#526681}
+.porcentaje{color:#1764c5;font-size:15px}
+.progreso-fondo{height:9px;background:#e0e8f2;border-radius:20px;overflow:hidden}
+.progreso-relleno{height:100%;width:0;background:#1764c5;border-radius:20px;transition:width .25s}
+.progreso-detalle{font-size:12px;color:#8291a5;margin-top:10px}
+.titulo-navegacion{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8493a8;margin:0 12px 14px}
+.lista-secciones{display:flex;flex-direction:column;gap:5px}
+.item-seccion{width:100%;border:0;background:transparent;color:#53677f;padding:11px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-size:13px;min-width:0}
+.item-seccion:hover{background:#f3f7fc;color:#1559ae}
+.item-seccion.activa{background:#eaf3ff;color:#1559ae;font-weight:700}
+.item-seccion.completada{color:#16845b}
+.numero-seccion{width:28px;height:28px;min-width:28px;border-radius:8px;background:#edf1f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.item-seccion.activa .numero-seccion{background:#1559ae;color:#fff}
+.item-seccion.completada .numero-seccion{background:#e3f6ed;color:#16845b}
+.estado-check{margin-left:auto;font-weight:800;color:#16845b}
+.material-pdf{margin-top:22px;padding-top:18px;border-top:1px solid #e1e8f1}
+.boton-pdf{display:block;width:100%;padding:14px 12px;border:0;border-radius:9px;background:#168b60;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.boton-pdf:hover{background:#11754f}
+.volver-modulo{display:block;margin:20px 12px 0;padding-top:18px;border-top:1px solid #e1e8f1;color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.contenido-principal{min-width:0;width:100%;max-width:100%;padding:28px 30px 40px;overflow-x:hidden}
+.barra-superior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-width:0}
+.barra-superior a{color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.identificador-curso{font-size:12px;color:#8291a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.encabezado-contenido{width:100%;max-width:100%;background:linear-gradient(120deg,#e5f0ff,#f0f6ff);padding:28px 30px;border:1px solid #dce9fa;border-radius:15px;margin-bottom:22px}
+.etiqueta{color:#1764c5;font-size:11px;font-weight:800;letter-spacing:.8px}
+.encabezado-contenido h1{color:#153b70;font-size:29px;margin:10px 0}
+.encabezado-contenido p{color:#526b8c;font-size:14px;line-height:1.75;max-width:850px;margin:0}
+.seccion-contenido{display:none;min-width:0;width:100%;max-width:100%}
+.seccion-contenido.activa{display:block}
+.tarjeta-contenido{width:100%;max-width:100%;background:#fff;border:1px solid #e2e9f2;border-radius:14px;padding:26px;margin-bottom:18px;box-shadow:0 3px 12px rgba(30,64,110,.03);overflow-wrap:anywhere}
+.titulo-seccion{color:#153b70;font-size:21px;margin:0 0 15px}
+.subtitulo{color:#214c7d;font-size:16px;margin:22px 0 10px}
+.texto{color:#526681;font-size:14px;line-height:1.85}
+.lista-contenido{color:#526681;font-size:14px;line-height:1.9;padding-left:22px}
+.recuadro-info{background:#edf5ff;border-left:4px solid #1764c5;padding:16px 18px;border-radius:8px;margin:18px 0}
+.recuadro-info p{color:#365778;font-size:13px;line-height:1.7;margin:0}
+.recuadro-ejemplo{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:10px;padding:18px;margin:18px 0}
+.recuadro-ejemplo h4{color:#1559ae;margin:0 0 10px;font-size:14px}
+.formula{max-width:100%;background:#f3f7fc;border:1px solid #e0e9f5;border-radius:10px;padding:18px;margin:16px 0;text-align:center;color:#153b70;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.formula small{display:block;color:#687991;font-size:12px;font-weight:400;margin-top:9px}
+.tabla-contenedor{width:100%;max-width:100%;overflow-x:auto;margin:18px 0}
+.tabla-curso{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;text-align:center}
+.tabla-curso th{background:#edf4fc;color:#214c7d;padding:12px;border:1px solid #dfe8f2}
+.tabla-curso td{color:#526681;padding:11px;border:1px solid #e5ebf3}
+.simulador{background:#f8fafd;border:1px solid #dfe8f3;border-radius:12px;padding:20px;margin-top:18px}
+.simulador label{display:block;color:#315174;font-size:13px;font-weight:700;margin-bottom:9px}
+.simulador input{width:100%;max-width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;font-size:14px;margin-bottom:12px}
+.boton-accion,.boton-secundario{border-radius:8px;padding:11px 17px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-accion{border:0;background:#1559ae;color:#fff}
+.boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+.resultado-simulador{display:none;margin-top:18px;background:#eaf5ff;border:1px solid #d4e7fb;border-radius:10px;padding:18px}
+.resultado-simulador.visible{display:block}
+.resultado-simulador h4{color:#1559ae;margin:0 0 12px}
+.resultado-dato{display:inline-block;margin:5px 15px 5px 0;color:#526681;font-size:13px}
+.resultado-dato strong{color:#153b70}
+.pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;break-inside:avoid}
+.pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+.opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+.opcion input{margin-top:2px;accent-color:#1559ae}
+.resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+.resultado-evaluacion.visible{display:block}
+.resultado-evaluacion h3{color:#1559ae;margin-top:0}
+.retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px}
+.navegacion-inferior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+.boton-anterior,.boton-siguiente,.boton-completar{padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-anterior{border:1px solid #d7e1ed;background:#fff;color:#315174}
+.boton-siguiente{border:0;background:#1559ae;color:#fff}
+.boton-completar{border:1px solid #16845b;background:#e7f7ef;color:#16845b}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mensaje-guardado{color:#16845b;font-size:12px;min-height:18px;margin-top:8px}
+@media(max-width:900px){.curso-layout{grid-template-columns:300px minmax(0,1fr)}.contenido-principal{padding:22px 18px}}
+@media(max-width:700px){.top-header{height:auto;min-height:68px;padding:12px 16px}.brand{font-size:16px}.brand-symbol{font-size:28px}.header-caption{display:none}.curso-layout{display:block}.barra-lateral{border-right:0;border-bottom:1px solid #dfe7f1;padding:20px 16px}.lista-secciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contenido-principal{padding:20px 14px}.encabezado-contenido{padding:22px}.encabezado-contenido h1{font-size:24px}.tarjeta-contenido{padding:19px}.navegacion-inferior{flex-wrap:wrap}.navegacion-inferior button{flex:1}.identificador-curso{display:none}}
+@media print{
+@page{size:A4;margin:1.7cm}
+html,body{width:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;color:#222!important;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+.curso-layout{display:block!important;min-height:0!important;width:100%!important}
+.contenido-principal{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+.encabezado-contenido{display:block!important;background:#fff!important;border:0!important;border-bottom:2px solid #1559ae!important;border-radius:0!important;padding:0 0 16px!important;margin-bottom:22px!important}
+.encabezado-contenido h1{font-size:24pt!important;color:#153b70!important}
+.encabezado-contenido p,.texto,.lista-contenido{color:#333!important}
+.seccion-contenido,.seccion-contenido.activa{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;width:100%!important;max-width:none!important;margin-bottom:22px!important}
+.tarjeta-contenido{display:block!important;width:100%!important;max-width:none!important;background:#fff!important;box-shadow:none!important;border:1px solid #ddd!important;padding:17px!important;margin-bottom:16px!important;overflow:visible!important}
+.titulo-seccion,.subtitulo,h1,h2,h3,h4{break-after:avoid}
+.formula,.recuadro-info,.recuadro-ejemplo,.pregunta{break-inside:avoid}
+.formula{background:#f4f7fb!important;color:#153b70!important;border:1px solid #d5dfeb!important}
+.recuadro-info{background:#f0f5fb!important;border-left:4px solid #1559ae!important}
+.tabla-contenedor{overflow:visible!important}
+.tabla-curso{min-width:0!important;width:100%!important}
+.tabla-curso th{background:#eaf1fa!important;color:#153b70!important}
+.tabla-curso td{color:#333!important}
+.simulador input,.simulador button,.simulador #errorMedia,.boton-accion,.boton-secundario{display:none!important}
+.resultado-simulador:not(.visible){display:none!important}
+.pregunta input{display:none!important}
+.opcion{display:block!important;color:#333!important}
+.resultado-evaluacion{display:block!important}
+button,a{display:none!important}
+}
+
+/* Ajustes específicos del curso de mediana */
+.ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.dato-ordenado{padding:9px 12px;background:#edf4fc;border:1px solid #dce8f5;border-radius:8px;color:#214c7d;font-weight:700;font-size:13px}
+.dato-ordenado.centro{background:#dcecff;border-color:#7fb1ef;color:#1559ae}
+
+/* Prevención de desbordamientos y superposición de contenido */
+.tarjeta-contenido,.seccion-contenido,.recuadro-ejemplo,.recuadro-info,.simulador{min-width:0;max-width:100%}
+.texto,.lista-contenido,.recuadro-info p,.recuadro-ejemplo p{overflow-wrap:anywhere}
+.formula{white-space:normal;line-height:1.55}
+.tabla-contenedor{max-width:100%;overflow-x:auto}
+.navegacion-inferior{flex-wrap:wrap}
+@media(max-width:700px){.navegacion-inferior button{min-width:0}.simulador>div{max-width:100%}}
+
+/* Componentes didácticos de cuartiles: diseño fluido y sin solapamientos */
+.cuartil-esquema{background:#f3f7fd;border:1px solid #dce7f5;border-radius:12px;padding:22px;margin:18px 0;min-width:0}
+.cuartil-linea{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:18px;border-radius:20px;overflow:hidden}
+.cuartil-linea .tramo{background:#cfe2ff;border-right:2px solid #fff;text-align:center;font-size:10px;color:#174d8e;line-height:18px}
+.cuartil-linea .tramo:nth-child(2){background:#b9d5fa}.cuartil-linea .tramo:nth-child(3){background:#a5c8f5}.cuartil-linea .tramo:nth-child(4){background:#8eb9ef}
+.cuartil-etiquetas{display:flex;justify-content:space-between;gap:6px;margin-top:10px;color:#526681;font-size:12px;flex-wrap:wrap}
+.boxplot-demo{display:flex;align-items:center;justify-content:center;min-height:58px;position:relative}
+.boxplot-demo:before{content:"";height:2px;background:#1764c5;position:absolute;left:10%;right:10%;top:50%}
+.caja-demo{height:38px;width:38%;border:2px solid #1764c5;background:#dceaff;border-radius:5px;position:relative;z-index:1}
+.caja-demo i{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#0f4e9e}
+.bigote{height:24px;width:2px;background:#1764c5;z-index:2}
+.cuartil-resultados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.cuartil-metrica{background:#f1f6fd;border:1px solid #dce7f5;border-radius:10px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px}
+.cuartil-metrica span{font-size:12px;color:#61758f;overflow-wrap:anywhere}.cuartil-metrica strong{font-size:20px;color:#1559ae;overflow-wrap:anywhere}
+.selector-cuartil{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.boton-cuartil{border:1px solid #d7e3f2;background:#fff;color:#174b83;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+.boton-cuartil.seleccionado{background:#1559ae;color:#fff;border-color:#1559ae}
+.detalle-cuartil{background:#edf5ff;border-left:4px solid #1764c5;padding:14px;border-radius:8px;line-height:1.65;color:#294b70;overflow-wrap:anywhere}
+.datos-cuartil-ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dato-cuartil{padding:9px 11px;border:1px solid #dce7f5;background:#f7f9fc;border-radius:8px;color:#35516f;font-weight:600;font-size:13px}
+.dato-cuartil.dato-punto-cuartil{border:2px solid #1764c5;background:#dceaff;color:#104b91}
+.dato-cuartil.destacado{background:#1559ae;color:#fff;border-color:#1559ae;box-shadow:0 0 0 3px #cfe2ff}
+.grafico-cuartiles{width:100%;overflow:hidden;background:#f7faff;border:1px solid #e0eaf6;border-radius:10px;padding:10px}
+@media(max-width:720px){.cuartil-resultados{grid-template-columns:repeat(2,minmax(0,1fr))}.cuartil-esquema{padding:14px}.cuartil-etiquetas{font-size:10px}}
+@media(max-width:420px){.cuartil-resultados{grid-template-columns:1fr 1fr}.boton-cuartil{flex:1;padding:9px 10px}}
+
+
+@media print{
+  body{background:#fff!important;color:#111!important;overflow:visible!important}
+  .top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+  .curso-layout,.contenido-principal{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+  .encabezado-contenido{break-after:avoid}
+  .seccion-contenido{display:block!important;page-break-inside:avoid;margin:0 0 18px!important}
+  .seccion-contenido .tarjeta-contenido{box-shadow:none!important;border:0!important;padding:0!important}
+  .resultado-simulador{display:none!important}
+  .recuadro-ejemplo,.recuadro-info,.tabla-contenedor{break-inside:avoid}
+}
+
+.perm-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.perm-kpi{background:#fff;border:1px solid #dce7f4;border-radius:10px;padding:14px;text-align:center}
+.perm-kpi span{display:block;color:#71829a;font-size:12px;margin-bottom:7px}
+.perm-kpi strong{display:block;color:#1559ae;font-size:22px}
+.perm-tokens{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.perm-token{background:#eaf3ff;border:1px solid #cfe0f5;color:#174b83;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:700}
+.perm-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.perm-item{padding:9px;background:#fff;border:1px solid #dce7f4;border-radius:8px;color:#315174;font-size:12px;text-align:center}
+@media(max-width:600px){.perm-resumen{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="top-header"><div class="brand"><span class="brand-symbol">∑</span><span>Estadística para Ingenieros</span></div><span class="header-caption">Plataforma educativa</span></header>
+<div class="curso-layout"><aside class="barra-lateral">
+<div class="marca"><h2>Estadística para Ingenieros</h2><p>Plataforma educativa</p></div>
+<div class="modulo-label">MÓDULO 3 · FUNDAMENTOS DE PROBABILIDAD</div><div class="nombre-curso">Regla de la suma</div>
+<div class="progreso-contenedor"><div class="progreso-textos"><span>Progreso del curso</span><span class="porcentaje" id="porcentaje">0%</span></div><div class="progreso-fondo"><div class="progreso-relleno" id="barraProgreso"></div></div><div class="progreso-detalle" id="detalleProgreso">0 de 10 secciones completadas</div></div>
+<div class="titulo-navegacion">CONTENIDO DEL CURSO</div><nav class="lista-secciones"><button class="item-seccion" type="button" data-ir="0"><span class="numero-seccion">01</span><span>Introducción a la regla de la suma</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="1"><span class="numero-seccion">02</span><span>Conceptos básicos: eventos y unión</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="2"><span class="numero-seccion">03</span><span>Regla general de la suma</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="3"><span class="numero-seccion">04</span><span>Eventos mutuamente excluyentes</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="4"><span class="numero-seccion">05</span><span>Eventos compatibles o no excluyentes</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="5"><span class="numero-seccion">06</span><span>Regla de la suma para tres o más eventos</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="6"><span class="numero-seccion">07</span><span>Diagramas de Venn y aplicaciones</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="7"><span class="numero-seccion">08</span><span>Ejemplos resueltos</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="8"><span class="numero-seccion">09</span><span>Laboratorio interactivo</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="9"><span class="numero-seccion">10</span><span>Evaluación de aprendizaje</span><span class="estado-check"></span></button></nav>
+<div class="material-pdf"><button class="boton-pdf" type="button" onclick="window.print()">↓ Descargar material PDF</button></div>
+<a class="volver-modulo" th:href="@{/modulos/3}">← Volver al Módulo 3</a></aside>
+<main class="contenido-principal"><div class="barra-superior"><a th:href="@{/modulos/3}">← Volver al Módulo 3</a><span class="identificador-curso">Módulo 3 · Técnicas de conteo</span></div>
+<section class="encabezado-contenido"><span class="etiqueta">UNIDAD DE APRENDIZAJE · 04</span><h1>Regla de la suma</h1><p>Aprende a calcular la probabilidad de que ocurra uno o varios eventos mediante la unión, considerando si pueden ocurrir simultáneamente.</p></section>
+<section class="seccion-contenido activa" id="seccion-introduccion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">1. Introducción a la regla de la suma</h2><p class="texto">En probabilidad, a menudo interesa conocer la posibilidad de que ocurra un evento u otro. Por ejemplo, que un producto presente una falla eléctrica o mecánica, que un estudiante apruebe Matemáticas o Estadística, o que una pieza seleccionada pertenezca a una categoría determinada.</p>
+<div class="recuadro-info"><p><strong>Propósito de aprendizaje:</strong> comprender la unión de eventos y aplicar la regla de la suma en situaciones donde los eventos pueden ser mutuamente excluyentes o tener resultados en común.</p></div>
+<h3 class="subtitulo">¿Para qué sirve?</h3><ul class="lista-contenido"><li>Calcular la probabilidad de que ocurra al menos uno de varios eventos.</li><li>Evitar contar dos veces los resultados que pertenecen a ambos eventos.</li><li>Analizar situaciones de calidad, educación, producción y toma de decisiones.</li></ul>
+<div class="recuadro-ejemplo"><h4>Situación inicial</h4><p class="texto">En un grupo de estudiantes se desea conocer la probabilidad de seleccionar a alguien que estudie Inglés o Francés. Si algunos estudiantes estudian ambos idiomas, deben contarse una sola vez. La regla de la suma permite resolverlo.</p></div></div></section><section class="seccion-contenido" id="seccion-concepto"><div class="tarjeta-contenido"><h2 class="titulo-seccion">2. Conceptos básicos: eventos y unión</h2><p class="texto">Un <strong>evento</strong> es un conjunto de resultados de un experimento aleatorio. La <strong>unión</strong> de A y B, escrita A ∪ B, representa el evento en el que ocurre A, ocurre B o ocurren ambos.</p>
+<div class="formula">P(A ∪ B) = probabilidad de que ocurra A o B, o ambos.</div>
+<h3 class="subtitulo">Símbolos importantes</h3><ul class="lista-contenido"><li><strong>P(A):</strong> probabilidad del evento A.</li><li><strong>P(B):</strong> probabilidad del evento B.</li><li><strong>A ∪ B:</strong> unión; ocurre A o B o ambos.</li><li><strong>A ∩ B:</strong> intersección; ocurren A y B simultáneamente.</li><li><strong>Aᶜ:</strong> complemento de A; A no ocurre.</li></ul>
+<div class="recuadro-info"><p><strong>Importante:</strong> en probabilidad, la palabra “o” normalmente se interpreta de forma inclusiva: puede ocurrir A, B o ambos, salvo que el enunciado indique lo contrario.</p></div></div></section><section class="seccion-contenido" id="seccion-principios"><div class="tarjeta-contenido"><h2 class="titulo-seccion">3. Regla general de la suma</h2><p class="texto">La regla general de la suma permite calcular la probabilidad de la unión de dos eventos, restando la intersección para no contar dos veces los resultados compartidos.</p>
+<div class="formula">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)<small>Regla general de la suma para dos eventos.</small></div>
+<h3 class="subtitulo">¿Por qué se resta la intersección?</h3><p class="texto">Al sumar P(A) y P(B), los resultados que pertenecen a ambos eventos se incluyen dos veces. Restar P(A ∩ B) corrige ese doble conteo.</p>
+<div class="recuadro-ejemplo"><h4>Ejemplo guiado</h4><p class="texto">Supongamos que P(A)=0,40, P(B)=0,30 y P(A∩B)=0,10.</p><p class="texto">P(A∪B)=0,40+0,30−0,10=<strong>0,60</strong>. La probabilidad de que ocurra A o B o ambos es 60 %.</p></div>
+<div class="recuadro-info"><p><strong>Comprobación:</strong> el resultado de una probabilidad debe estar entre 0 y 1 (o entre 0 % y 100 %).</p></div></div></section><section class="seccion-contenido" id="seccion-todos-elementos"><div class="tarjeta-contenido"><h2 class="titulo-seccion">4. Eventos mutuamente excluyentes</h2><p class="texto">Dos eventos son <strong>mutuamente excluyentes</strong> cuando no pueden ocurrir al mismo tiempo en un mismo ensayo. Por tanto, su intersección es vacía y P(A∩B)=0.</p>
+<div class="formula">P(A ∪ B) = P(A) + P(B)<small>Solo cuando A y B son mutuamente excluyentes.</small></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo: resultado de un dado</h4><p class="texto">Al lanzar un dado justo, A = “obtener 2” y B = “obtener 5”. No pueden ocurrir simultáneamente en un único lanzamiento.</p><p class="texto">P(A∪B)=1/6+1/6=<strong>2/6=1/3≈0,3333</strong>.</p></div>
+<div class="recuadro-info"><p><strong>No confundas:</strong> eventos mutuamente excluyentes no significa que sean independientes. Si dos eventos tienen probabilidad positiva y son excluyentes, no pueden ser independientes.</p></div></div></section><section class="seccion-contenido" id="seccion-parte-elementos"><div class="tarjeta-contenido"><h2 class="titulo-seccion">5. Eventos compatibles o no excluyentes</h2><p class="texto">Dos eventos son <strong>compatibles o no excluyentes</strong> cuando pueden ocurrir simultáneamente. En este caso, su intersección tiene probabilidad mayor que cero y debe restarse al sumar las probabilidades individuales.</p>
+<div class="formula">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</div>
+<div class="recuadro-ejemplo"><h4>Ejemplo: estudiantes y asignaturas</h4><p class="texto">En un grupo, 50 % estudia Inglés, 35 % estudia Francés y 15 % estudia ambos idiomas.</p><p class="texto">P(Inglés ∪ Francés)=0,50+0,35−0,15=<strong>0,70</strong>.</p><p class="texto">El 70 % estudia al menos uno de los dos idiomas.</p></div>
+<h3 class="subtitulo">Cómo reconocerlos</h3><ul class="lista-contenido"><li>Si el enunciado permite que una persona o elemento pertenezca a ambos eventos, pueden ser compatibles.</li><li>Si la intersección es cero, son mutuamente excluyentes.</li><li>Si no se conoce la intersección, no se debe asumir que vale cero.</li></ul></div></section><section class="seccion-contenido" id="seccion-repeticion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">6. Regla de la suma para tres o más eventos</h2><p class="texto">Para tres eventos A, B y C, se suman las probabilidades individuales, se restan las intersecciones por parejas y finalmente se suma la intersección triple. Esto corrige el conteo repetido de los resultados compartidos.</p>
+<div class="formula">P(A∪B∪C) = P(A)+P(B)+P(C)<br>− P(A∩B) − P(A∩C) − P(B∩C)<br>+ P(A∩B∩C)</div>
+<div class="recuadro-info"><p><strong>Lectura de la fórmula:</strong> primero se suman los tres eventos; luego se corrigen las zonas contadas dos veces; finalmente se vuelve a sumar la intersección triple porque se había restado en exceso.</p></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo breve</h4><p class="texto">Si P(A)=0,40, P(B)=0,30, P(C)=0,20; las intersecciones por parejas son 0,10, 0,08 y 0,05; y la intersección triple es 0,02:</p><p class="texto">P(A∪B∪C)=0,40+0,30+0,20−0,10−0,08−0,05+0,02=<strong>0,69</strong>.</p></div></div></section><section class="seccion-contenido" id="seccion-circulares"><div class="tarjeta-contenido"><h2 class="titulo-seccion">7. Diagramas de Venn y aplicaciones</h2><p class="texto">Los diagramas de Venn representan eventos mediante regiones. El rectángulo representa el espacio muestral y los círculos representan eventos. La zona donde los círculos se superponen representa la intersección.</p>
+<div class="recuadro-info"><p><strong>Interpretación visual:</strong> la unión A∪B incluye toda la región de A y toda la región de B; la intersección A∩B es únicamente la zona compartida.</p></div>
+<h3 class="subtitulo">Aplicaciones prácticas</h3><ul class="lista-contenido"><li><strong>Control de calidad:</strong> probabilidad de que un producto presente al menos uno de dos defectos.</li><li><strong>Educación:</strong> probabilidad de que un estudiante apruebe una asignatura u otra.</li><li><strong>Salud pública:</strong> análisis de personas que presentan uno o varios factores.</li><li><strong>Ingeniería:</strong> probabilidad de que un sistema presente una u otra condición de falla.</li></ul>
+<div class="recuadro-ejemplo"><h4>Aplicación en calidad</h4><p class="texto">Si 8 % de los productos presenta defecto A, 6 % defecto B y 2 % ambos, la probabilidad de que un producto tenga al menos uno de esos defectos es 8 % + 6 % − 2 % = <strong>12 %</strong>.</p></div></div></section><section class="seccion-contenido" id="seccion-ejemplos"><div class="tarjeta-contenido"><h2 class="titulo-seccion">8. Ejemplos resueltos</h2><div class="recuadro-ejemplo"><h4>Ejemplo 1. Eventos excluyentes</h4><p class="texto">Al lanzar un dado, obtener 1 o 6: P=1/6+1/6=2/6=<strong>1/3</strong>.</p></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo 2. Eventos compatibles</h4><p class="texto">En un grupo, 40 % practica fútbol, 25 % practica baloncesto y 10 % practica ambos. P(fútbol ∪ baloncesto)=0,40+0,25−0,10=<strong>0,55 o 55 %</strong>.</p></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo 3. Control de componentes</h4><p class="texto">Una pieza tiene 3 % de probabilidad de falla eléctrica, 4 % de falla mecánica y 1 % de ambas. La probabilidad de al menos una falla es 0,03+0,04−0,01=<strong>0,06 o 6 %</strong>.</p></div>
+<div class="recuadro-info"><p><strong>Pasos para resolver:</strong> define los eventos, identifica si pueden ocurrir juntos, registra las probabilidades, selecciona la fórmula adecuada y expresa el resultado en contexto.</p></div></div></section>
+<section class="seccion-contenido" id="seccion-laboratorio"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">9. Laboratorio interactivo: calculadora de la regla de la suma</h2>
+<p class="texto">Ingresa las probabilidades de los eventos y observa cómo cambia la probabilidad de su unión cuando los eventos son excluyentes o comparten resultados.</p>
+<div class="recuadro-info"><p><strong>Cómo utilizarlo:</strong> introduce P(A), P(B) y P(A∩B) como porcentajes entre 0 y 100. Si los eventos son mutuamente excluyentes, deja la intersección en cero. Después pulsa Calcular.</p></div>
+<div class="simulador">
+<label for="sumaA">Probabilidad del evento A (%)</label><input type="number" id="sumaA" min="0" max="100" step="0.1" value="40">
+<label for="sumaB">Probabilidad del evento B (%)</label><input type="number" id="sumaB" min="0" max="100" step="0.1" value="30">
+<label for="sumaAB">Probabilidad de la intersección A ∩ B (%)</label><input type="number" id="sumaAB" min="0" max="100" step="0.1" value="10">
+<div style="display:flex;flex-wrap:wrap;gap:9px"><button class="boton-accion" type="button" id="calcularSuma">Calcular unión</button><button class="boton-secundario" type="button" id="ejemploExcluyentes">Ejemplo excluyentes</button><button class="boton-secundario" type="button" id="ejemploCompatibles">Ejemplo compatibles</button><button class="boton-secundario" type="button" id="limpiarSuma">Limpiar</button></div>
+<p id="errorSuma" style="color:#b42318;font-size:13px"></p>
+<div class="resultado-simulador" id="resultadoSuma"><h4>Resultado del cálculo</h4><div class="perm-resumen"><div class="perm-kpi"><span>P(A)</span><strong id="outA">40%</strong></div><div class="perm-kpi"><span>P(B)</span><strong id="outB">30%</strong></div><div class="perm-kpi"><span>P(A ∪ B)</span><strong id="outUnion">60%</strong></div></div>
+<p class="texto" id="sumaFormula"></p><p class="texto" id="sumaInterpretacion"></p><div class="recuadro-info"><p id="tipoEventos"></p></div></div>
+</div>
+<div class="recuadro-info"><p><strong>Reto:</strong> selecciona valores para dos eventos compatibles y luego establece P(A∩B)=0. Compara ambos resultados y explica por qué la intersección se resta.</p></div>
+</div></section>
+
+<section class="seccion-contenido" id="seccion-evaluacion"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">10. Evaluación de aprendizaje</h2><p class="texto">Responde las cinco preguntas y consulta tu calificación sobre 5 con retroalimentación.</p>
+<form id="formEvaluacion">
+<div class="pregunta"><h4>1. ¿Qué representa la unión A ∪ B?</h4><label class="opcion"><input type="radio" name="p1" value="a"> Que ocurran A y B al mismo tiempo exclusivamente.</label><label class="opcion"><input type="radio" name="p1" value="b"> Que ocurra A, B o ambos.</label><label class="opcion"><input type="radio" name="p1" value="c"> Que no ocurra ninguno.</label></div>
+<div class="pregunta"><h4>2. ¿Cuál es la regla general de la suma para dos eventos?</h4><label class="opcion"><input type="radio" name="p2" value="a"> P(A)+P(B)</label><label class="opcion"><input type="radio" name="p2" value="b"> P(A)×P(B)</label><label class="opcion"><input type="radio" name="p2" value="c"> P(A)+P(B)−P(A∩B)</label></div>
+<div class="pregunta"><h4>3. Si dos eventos son mutuamente excluyentes, ¿cuánto vale P(A∩B)?</h4><label class="opcion"><input type="radio" name="p3" value="a"> 1</label><label class="opcion"><input type="radio" name="p3" value="b"> 0</label><label class="opcion"><input type="radio" name="p3" value="c"> Depende de P(A)</label></div>
+<div class="pregunta"><h4>4. Si P(A)=0,5, P(B)=0,4 y P(A∩B)=0,2, ¿cuánto vale P(A∪B)?</h4><label class="opcion"><input type="radio" name="p4" value="a"> 0,7</label><label class="opcion"><input type="radio" name="p4" value="b"> 0,9</label><label class="opcion"><input type="radio" name="p4" value="c"> 1,1</label></div>
+<div class="pregunta"><h4>5. ¿Por qué se resta la intersección en la regla general?</h4><label class="opcion"><input type="radio" name="p5" value="a"> Para aumentar el resultado.</label><label class="opcion"><input type="radio" name="p5" value="b"> Para evitar contar dos veces los resultados compartidos.</label><label class="opcion"><input type="radio" name="p5" value="c"> Porque los eventos no pueden ocurrir juntos.</label></div>
+<button class="boton-accion" type="submit">Calificar evaluación</button> <button class="boton-secundario" type="button" id="reiniciarEvaluacion">Reiniciar</button>
+</form><div class="resultado-evaluacion" id="resultadoEvaluacion"><h3 id="calificacionTexto"></h3><p class="texto" id="detalleEvaluacion"></p><div class="retroalimentacion" id="retroalimentacion"></div></div>
+</div></section>
+
+<div class="navegacion-inferior"><button class="boton-anterior" id="anterior" type="button">← Anterior</button><button class="boton-completar" id="marcarCompletado" type="button">✓ Marcar como completado</button><button class="boton-siguiente" id="siguiente" type="button">Siguiente →</button></div><div class="mensaje-guardado" id="mensajeGuardado" aria-live="polite"></div>
+</main></div>
+<script>
+(function(){
+"use strict";
+const TEMA="regla-suma", API="/api/progreso/"+TEMA;
+const IDS=["introduccion","conceptos","regla-general","excluyentes","compatibles","varios-eventos","diagramas","ejemplos","laboratorio","evaluacion"];
+const csrf=document.querySelector('meta[name="_csrf"]')?.content||"", csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content||"";
+const botones=[...document.querySelectorAll(".item-seccion")], mensaje=document.getElementById("mensajeGuardado");
+let actual=0,completadas=[],guardando=false;
+function actualizar(){const pct=Math.round(completadas.length/10*100);document.getElementById("porcentaje").textContent=pct+"%";document.getElementById("barraProgreso").style.width=pct+"%";document.getElementById("detalleProgreso").textContent=completadas.length+" de 10 secciones completadas";botones.forEach((b,i)=>{b.classList.toggle("activa",i===actual);b.classList.toggle("completada",completadas.includes(IDS[i]));b.querySelector(".estado-check").textContent=completadas.includes(IDS[i])?"✓":"";});}
+function mostrar(i){actual=Math.max(0,Math.min(9,i));document.querySelectorAll(".seccion-contenido").forEach((s,j)=>s.classList.toggle("activa",j===actual));document.getElementById("anterior").disabled=actual===0;document.getElementById("siguiente").disabled=actual===9;let b=document.getElementById("marcarCompletado"),done=completadas.includes(IDS[actual]);b.disabled=done;b.textContent=done?"✓ Sección completada":"✓ Marcar como completado";mensaje.textContent="";actualizar();window.scrollTo({top:0,behavior:"smooth"});}
+async function guardar(){let h={"Content-Type":"application/json"};if(csrf&&csrfHeader)h[csrfHeader]=csrf;let r=await fetch(API,{method:"PUT",headers:h,credentials:"same-origin",body:JSON.stringify({activa:IDS[actual],completadas})});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
+async function completar(){if(guardando)return;if(completadas.includes(IDS[actual])){if(actual<9)mostrar(actual+1);return;}guardando=true;let prev=[...completadas],old=actual;document.getElementById("marcarCompletado").disabled=true;document.getElementById("siguiente").disabled=true;mensaje.textContent="Guardando progreso...";completadas.push(IDS[actual]);actual=Math.min(actual+1,9);actualizar();try{await guardar();mostrar(actual);mensaje.textContent="Progreso guardado correctamente.";}catch(e){completadas=prev;mostrar(old);mensaje.textContent="No fue posible guardar el progreso. Intenta nuevamente.";console.error(e);}finally{guardando=false;}}
+botones.forEach(b=>b.addEventListener("click",()=>mostrar(Number(b.dataset.ir))));document.getElementById("anterior").addEventListener("click",()=>mostrar(actual-1));document.getElementById("siguiente").addEventListener("click",completar);document.getElementById("marcarCompletado").addEventListener("click",completar);
+async function cargar(){try{let r=await fetch(API,{credentials:"same-origin"});if(!r.ok)throw Error("GET "+r.status);let d=await r.json();completadas=Array.isArray(d.completadas)?[...new Set(d.completadas.filter(x=>IDS.includes(x)))]:[];let i=IDS.indexOf(d.activa);if(i>=0)actual=i;}catch(e){console.error(e);mensaje.textContent="No se pudo consultar el progreso guardado.";}actualizar();mostrar(actual);}
+
+
+function calcularSuma(){let a=Number(document.getElementById("sumaA").value),b=Number(document.getElementById("sumaB").value),ab=Number(document.getElementById("sumaAB").value),err=document.getElementById("errorSuma"),box=document.getElementById("resultadoSuma");err.textContent="";box.classList.remove("visible");if(![a,b,ab].every(Number.isFinite)||[a,b,ab].some(x=>x<0||x>100)){err.textContent="Ingresa probabilidades entre 0 y 100 %.";return;}if(ab>Math.min(a,b)){err.textContent="La intersección no puede ser mayor que P(A) ni que P(B).";return;}let union=a+b-ab;if(union>100+1e-9){err.textContent="Los valores ingresados producen una unión superior al 100 %. Revisa las probabilidades.";return;}document.getElementById("outA").textContent=a.toFixed(1)+"%";document.getElementById("outB").textContent=b.toFixed(1)+"%";document.getElementById("outUnion").textContent=union.toFixed(1)+"%";document.getElementById("sumaFormula").textContent="P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = "+a.toFixed(1)+"% + "+b.toFixed(1)+"% − "+ab.toFixed(1)+"% = "+union.toFixed(1)+"%.";document.getElementById("sumaInterpretacion").textContent="La probabilidad de que ocurra A o B o ambos es "+union.toFixed(1)+"%.";let tipo=ab===0?"La intersección es cero: los eventos son mutuamente excluyentes (si los datos describen eventos válidos).":"La intersección es mayor que cero: los eventos comparten resultados y son compatibles.";document.getElementById("tipoEventos").textContent=tipo;box.classList.add("visible");}
+document.getElementById("calcularSuma").addEventListener("click",calcularSuma);
+document.getElementById("ejemploExcluyentes").addEventListener("click",()=>{document.getElementById("sumaA").value=20;document.getElementById("sumaB").value=15;document.getElementById("sumaAB").value=0;calcularSuma();});
+document.getElementById("ejemploCompatibles").addEventListener("click",()=>{document.getElementById("sumaA").value=50;document.getElementById("sumaB").value=35;document.getElementById("sumaAB").value=15;calcularSuma();});
+document.getElementById("limpiarSuma").addEventListener("click",()=>{["sumaA","sumaB","sumaAB"].forEach(id=>document.getElementById(id).value="");document.getElementById("errorSuma").textContent="";document.getElementById("resultadoSuma").classList.remove("visible");});
+const correctas={p1:"b",p2:"c",p3:"b",p4:"a",p5:"b"},exp=["La unión incluye los resultados de A, de B y los que pertenecen a ambos.","La regla general suma las probabilidades individuales y resta la intersección.","Si son mutuamente excluyentes, no comparten resultados y la intersección vale cero.","0,5 + 0,4 − 0,2 = 0,7.","La intersección se había incluido una vez en P(A) y otra en P(B), por eso se resta una vez."];
+document.getElementById("formEvaluacion").addEventListener("submit",e=>{e.preventDefault();let puntos=0,retro="";for(let i=1;i<=5;i++){let s=document.querySelector('input[name="p'+i+'"]:checked');if(!s){document.getElementById("calificacionTexto").textContent="Evaluación incompleta";document.getElementById("detalleEvaluacion").textContent="Responde las cinco preguntas antes de calificar.";document.getElementById("retroalimentacion").innerHTML="";document.getElementById("resultadoEvaluacion").classList.add("visible");return;}let ok=s.value===correctas["p"+i];if(ok)puntos++;retro+='<p><strong>Pregunta '+i+':</strong> '+(ok?"Correcta. ":"Incorrecta. ")+exp[i-1]+'</p>';}document.getElementById("calificacionTexto").textContent="Calificación: "+puntos.toFixed(1)+" / 5.0";document.getElementById("detalleEvaluacion").textContent="Respuestas correctas: "+puntos+" de 5.";document.getElementById("retroalimentacion").innerHTML=retro;document.getElementById("resultadoEvaluacion").classList.add("visible");});
+document.getElementById("reiniciarEvaluacion").addEventListener("click",()=>{document.getElementById("formEvaluacion").reset();document.getElementById("resultadoEvaluacion").classList.remove("visible");});
+cargar();
+})();
+</script></body></html>

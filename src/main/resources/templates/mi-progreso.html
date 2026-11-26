@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi progreso | Estadística para Ingenieros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/mi-progreso.css}">
+</head>
+<body>
+<header class="mp-topbar">
+  <a th:href="@{/dashboard}" class="mp-brand">
+    <span class="mp-logo"><svg viewBox="0 0 32 32" fill="none"><path d="M4 26h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 24v-8h5v8M14 24V10h5v14M22 24V5h5v19" fill="currentColor"/></svg></span>
+    <span class="mp-brand-name">Estadística para Ingenieros<small>PLATAFORMA EDUCATIVA</small></span>
+  </a>
+  <div class="mp-top-right"><span>Espacio del estudiante</span><a class="mp-home" th:href="@{/dashboard}">⌂ <b>Volver al inicio</b></a></div>
+</header>
+
+<main class="mp-container">
+  <nav class="mp-breadcrumb"><a th:href="@{/dashboard}">Inicio</a><span>/</span><b>Mi progreso</b></nav>
+
+  <section class="mp-heading">
+    <div><span class="mp-eyebrow">● SEGUIMIENTO DE APRENDIZAJE</span><h1>Mi progreso</h1>
+      <p>Consulta lo que has aprendido, revisa tus sesiones y descubre cuánto te falta para completar cada módulo.</p>
+    </div>
+    <div class="mp-heading-icon" aria-hidden="true">▥</div>
+  </section>
+
+  <section class="mp-overview">
+    <div><span class="mp-label">TU AVANCE GENERAL</span>
+      <div class="mp-big-number" th:text="${progresoGeneral + '%'}">0%</div>
+      <p>Has completado <strong th:text="${sesionesCompletadasGeneral}">0</strong> de <strong th:text="${sesionesDisponiblesGeneral}">0</strong> sesiones disponibles.</p>
+      <span class="mp-motivation">✦ Cada sesión que completas suma a tu aprendizaje.</span>
+    </div>
+    <div class="mp-ring-wrap">
+      <div class="mp-ring" th:style="'--avance:' + ${progresoGeneral} + '%'"><div><strong th:text="${progresoGeneral + '%'}">0%</strong><small>DEL CURSO</small></div></div>
+      <span>Tu recorrido hasta ahora</span>
+    </div>
+  </section>
+
+  <section class="mp-stats">
+    <article><span class="mp-stat-icon blue">✓</span><div><small>SESIONES COMPLETADAS</small><strong th:text="${sesionesCompletadasGeneral}">0</strong></div></article>
+    <article><span class="mp-stat-icon teal">◎</span><div><small>SESIONES DISPONIBLES</small><strong th:text="${sesionesDisponiblesGeneral}">0</strong></div></article>
+    <article><span class="mp-stat-icon purple">▥</span><div><small>AVANCE DEL CURSO</small><strong th:text="${progresoGeneral + '%'}">0%</strong></div></article>
+  </section>
+
+  <section class="mp-section-head">
+    <div><span class="mp-eyebrow">TU RUTA DE APRENDIZAJE</span><h2>Avance por módulos</h2>
+      <p>Selecciona un módulo para consultar sus temáticas y el detalle de tu avance.</p></div>
+    <span class="mp-count">3 MÓDULOS</span>
+  </section>
+
+  <section class="mp-tools">
+    <label class="mp-search"><span>⌕</span><input id="mpSearch" type="search" placeholder="Buscar módulo o temática..."><button id="mpClear" type="button" hidden aria-label="Limpiar">×</button></label>
+    <div class="mp-filters">
+      <button type="button" class="mp-filter active" data-filter="all">Todos</button>
+      <button type="button" class="mp-filter" data-filter="available">Disponibles</button>
+      <button type="button" class="mp-filter" data-filter="locked">Bloqueados</button>
+    </div>
+  </section>
+  <div id="mpFeedback" class="mp-feedback" aria-live="polite"></div>
+  <div id="mpNoResults" class="mp-no-results" hidden><strong>No encontramos coincidencias</strong><span>Prueba con otro nombre o cambia el filtro.</span></div>
+
+  <div id="mpModules">
+    <section th:each="modulo : ${modulos}"
+      th:class="'mp-module mp-module-' + ${modulo.numero}"
+      th:classappend="${!modulo.habilitado} ? ' locked' : ''"
+      th:attr="data-status=${modulo.habilitado ? 'available' : 'locked'}">
+
+      <button class="mp-module-button" type="button" aria-expanded="false">
+        <span class="mp-module-number" th:text="'0' + ${modulo.numero}">01</span>
+        <span class="mp-module-title">
+          <small th:text="'MÓDULO 0' + ${modulo.numero}">MÓDULO 01</small>
+          <strong th:text="${modulo.numero == 1 ? 'Introducción a la estadística descriptiva' : (modulo.numero == 2 ? 'Estadística descriptiva' : modulo.nombre)}">Nombre del módulo</strong>
+          <em th:text="${modulo.descripcion}">Descripción</em>
+        </span>
+        <span class="mp-module-status">
+          <span th:if="${modulo.habilitado}" class="status-open">● Disponible</span>
+          <span th:unless="${modulo.habilitado}" class="status-locked">🔒 Bloqueado</span>
+          <span class="mp-chevron">⌄</span>
+        </span>
+      </button>
+
+      <div class="mp-panel" hidden>
+        <div th:if="${modulo.habilitado}">
+          <div class="mp-module-progress">
+            <div class="mp-progress-head"><div><small>AVANCE DEL MÓDULO</small><strong th:text="${modulo.porcentaje + '%'}">0%</strong></div>
+              <span th:text="${modulo.sesionesCompletadas + ' de ' + modulo.sesionesDisponibles + ' sesiones completadas'}">0 de 0 sesiones</span></div>
+            <div class="mp-track"><span class="mp-fill" th:style="'--width:' + ${modulo.porcentaje} + '%'"></span></div>
+            <div class="mp-progress-foot"><span>Tu avance en este módulo</span>
+              <b th:if="${modulo.porcentaje == 100}">¡Módulo completado!</b>
+              <b th:if="${modulo.porcentaje > 0 and modulo.porcentaje < 100}">Vas por buen camino</b>
+              <b th:if="${modulo.porcentaje == 0}">Empieza con tu primera sesión</b>
+            </div>
+          </div>
+
+          <div class="mp-topics">
+            <div class="mp-topics-head"><div><h3>Temáticas del módulo</h3><p>Revisa el porcentaje y las sesiones de cada tema.</p></div>
+              <span th:text="${#lists.size(modulo.temas) + ' temáticas'}">0 temáticas</span></div>
+            <div class="mp-topic-grid">
+              <article th:each="tema : ${modulo.temas}" class="mp-topic"
+                th:classappend="${!tema.habilitado} ? ' topic-locked' : ''"
+                th:attr="data-topic-status=${tema.habilitado ? 'available' : 'locked'}">
+                <div class="mp-topic-top"><span class="mp-topic-icon">▥</span>
+                  <strong th:if="${tema.habilitado}" class="mp-topic-percent" th:text="${tema.porcentaje + '%'}">0%</strong>
+                  <span th:unless="${tema.habilitado}" class="mp-topic-lock">🔒 Bloqueada</span></div>
+                <h4 th:text="${tema.nombre}">Nombre de la temática</h4>
+                <div th:if="${tema.habilitado}">
+                  <div class="mp-topic-track"><span class="mp-topic-fill" th:style="'--width:' + ${tema.porcentaje} + '%'"></span></div>
+                  <div class="mp-topic-sessions"><span>Sesiones realizadas</span><b th:text="${tema.completadas + ' / ' + tema.totalSesiones}">0 / 10</b></div>
+                  <div class="mp-topic-state">
+                    <span th:if="${tema.porcentaje == 100}" class="done">✓ Temática completada</span>
+                    <span th:if="${tema.porcentaje > 0 and tema.porcentaje < 100}" class="ongoing">En progreso</span>
+                    <span th:if="${tema.porcentaje == 0}" class="not-started">Aún por comenzar</span>
+                  </div>
+                </div>
+                <p th:unless="${tema.habilitado}" class="mp-topic-locked-info">Tu docente habilitará esta temática cuando corresponda.</p>
+              </article>
+            </div>
+            <div th:if="${#lists.isEmpty(modulo.temas)}" class="mp-empty">Este módulo todavía no tiene temáticas disponibles.</div>
+          </div>
+        </div>
+        <div th:unless="${modulo.habilitado}" class="mp-locked-panel">
+          <span>🔒</span><div><strong>Este módulo aún no está habilitado</strong><p>Cuando tu docente lo desbloquee, podrás consultar aquí las temáticas, las sesiones y tu avance.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="mp-help"><span>✦</span><div><strong>Tu progreso se actualiza con tu aprendizaje</strong>
+    <p>Los porcentajes reflejan las sesiones que has completado. Si una temática está bloqueada, consulta con tu docente para conocer cuándo estará disponible.</p></div></aside>
+  <footer class="mp-footer"><a th:href="@{/dashboard}">← Volver al panel principal</a><span>Estadística para Ingenieros · Plataforma educativa</span></footer>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const modules = [...document.querySelectorAll('.mp-module')];
+  const search = document.getElementById('mpSearch');
+  const clear = document.getElementById('mpClear');
+  const filters = [...document.querySelectorAll('.mp-filter')];
+  const noResults = document.getElementById('mpNoResults');
+  const feedback = document.getElementById('mpFeedback');
+  let filter = 'all';
+
+  // Todos comienzan cerrados; abrir uno cierra el anterior.
+  function closeModule(module) {
+    module.querySelector('.mp-module-button').setAttribute('aria-expanded', 'false');
+    module.querySelector('.mp-panel').hidden = true;
+    module.classList.remove('expanded');
+  }
+  function openModule(module) {
+    modules.forEach(item => { if (item !== module) closeModule(item); });
+    module.querySelector('.mp-module-button').setAttribute('aria-expanded', 'true');
+    module.querySelector('.mp-panel').hidden = false;
+    module.classList.add('expanded');
+    animateBars(module);
+  }
+  modules.forEach(module => module.querySelector('.mp-module-button').addEventListener('click', () => {
+    const button = module.querySelector('.mp-module-button');
+    button.getAttribute('aria-expanded') === 'true' ? closeModule(module) : openModule(module);
+  }));
+
+  function animateBars(scope) {
+    scope.querySelectorAll('.mp-fill, .mp-topic-fill').forEach(bar => {
+      bar.classList.remove('animate');
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add('animate')));
+    });
+  }
+
+  function applyFilters() {
+    const query = search.value.trim().toLocaleLowerCase('es');
+    let visible = 0;
+    clear.hidden = !query;
+    modules.forEach(module => {
+      const statusMatch = filter === 'all' || module.dataset.status === filter;
+      const title = module.querySelector('.mp-module-title strong')?.textContent.toLocaleLowerCase('es') || '';
+      const description = module.querySelector('.mp-module-title em')?.textContent.toLocaleLowerCase('es') || '';
+      const moduleMatch = title.includes(query) || description.includes(query);
+      const topics = [...module.querySelectorAll('.mp-topic')];
+      let topicMatches = 0;
+      topics.forEach(topic => {
+        const name = topic.querySelector('h4')?.textContent.toLocaleLowerCase('es') || '';
+        const topicStatus = topic.dataset.topicStatus;
+        const match = name.includes(query) && (filter === 'all' || topicStatus === filter);
+        topic.hidden = query.length > 0 && !match;
+        if (match) topicMatches++;
+      });
+      const show = statusMatch && (!query || moduleMatch || topicMatches > 0);
+      module.hidden = !show;
+      if (show) {
+        visible++;
+        if (query && topicMatches > 0) openModule(module);
+      }
+    });
+    noResults.hidden = visible !== 0;
+    feedback.textContent = query ? `${visible} módulo(s) encontrado(s)` : '';
+  }
+  filters.forEach(button => button.addEventListener('click', () => {
+    filters.forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    filter = button.dataset.filter;
+    applyFilters();
+  }));
+  search.addEventListener('input', applyFilters);
+  clear.addEventListener('click', () => { search.value = ''; applyFilters(); search.focus(); });
+
+  const ring = document.querySelector('.mp-ring');
+  if (ring) {
+    const progress = getComputedStyle(ring).getPropertyValue('--avance').trim();
+    ring.style.setProperty('--avance', '0%');
+    requestAnimationFrame(() => requestAnimationFrame(() => ring.style.setProperty('--avance', progress)));
+  }
+});
+</script>
+</body>
+</html>

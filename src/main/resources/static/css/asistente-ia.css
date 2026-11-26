@@ -1,0 +1,394 @@
+/* ==========================================================
+   ASISTENTE MARIO IA
+   Hoja independiente. Mantiene intactos los selectores y
+   contenedores que utiliza /js/mario.js para el chat.
+   ========================================================== */
+:root {
+    --ia-navy: #173d68;
+    --ia-navy-deep: #102f52;
+    --ia-blue: #2879b8;
+    --ia-blue-soft: #eaf4fb;
+    --ia-cyan: #51b8f2;
+    --ia-teal: #25b7ad;
+    --ia-ink: #243d55;
+    --ia-muted: #8193a5;
+    --ia-line: #e5edf3;
+    --ia-surface: #ffffff;
+    --ia-page: #f4f8fc;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body.ia-body {
+    overflow: hidden;
+    color: var(--ia-ink);
+    background:
+        radial-gradient(ellipse at 88% 10%, rgba(91,177,213,.10), transparent 29rem),
+        var(--ia-page);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+.ia-page { width: 100%; height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+/* Barra superior e identidade */
+.ia-header {
+    height: 70px; flex: 0 0 70px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 clamp(18px, 4vw, 58px); background: rgba(255,255,255,.96);
+    border-bottom: 1px solid var(--ia-line); position: relative; z-index: 2;
+}
+.ia-brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ia-navy); text-decoration: none; }
+.ia-brand-symbol {
+    width: 39px; height: 39px; display: grid; place-items: center; border-radius: 11px;
+    color: #fff; background: linear-gradient(145deg, #1b5484, #153b70);
+    box-shadow: 0 5px 12px rgba(21,59,112,.16);
+}
+.ia-brand-symbol svg { width: 27px; height: 27px; }
+.ia-brand-copy { display: flex; flex-direction: column; gap: 1px; font-size: 13px; font-weight: 800; letter-spacing: -.15px; }
+.ia-brand-copy strong { color: #8194a8; font-size: 10px; font-weight: 650; letter-spacing: .35px; }
+.ia-header-right { display: flex; align-items: center; gap: 25px; }
+.ia-header-status { display: inline-flex; align-items: center; gap: 7px; color: #8395a7; font-size: 11px; font-weight: 600; }
+.ia-header-status i, .ia-online i, .estado i { width: 7px; height: 7px; border-radius: 50%; background: #37b58e; box-shadow: 0 0 0 4px rgba(55,181,142,.11); }
+.ia-back-link { display: inline-flex; align-items: center; gap: 8px; color: #426783; font-size: 12px; font-weight: 700; text-decoration: none; transition: color .2s, transform .2s; }
+.ia-back-link:hover { color: var(--ia-blue); transform: translateX(-2px); }
+.ia-back-link span { font-size: 19px; }
+
+/* Distribución principal */
+.ia-workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.ia-sidebar {
+    width: 268px; flex: 0 0 268px; min-height: 0; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 24px 17px 17px; background: rgba(255,255,255,.94); border-right: 1px solid var(--ia-line);
+}
+.ia-sidebar-caption { color: #91a2b2; font-size: 9px; font-weight: 850; letter-spacing: 1.25px; }
+.ia-sidebar-top { display: flex; flex-direction: column; min-height: 0; }
+.mario-btn-nueva {
+    width: 100%; min-height: 45px; margin-top: 16px; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 9px;
+    border: 0; border-radius: 9px; color: #fff; background: linear-gradient(110deg, #1b4c79, #236b9e);
+    box-shadow: 0 5px 12px rgba(31,91,139,.13); font: inherit; font-size: 12px; font-weight: 750; cursor: pointer;
+    transition: transform .2s, box-shadow .2s, filter .2s;
+}
+.mario-btn-nueva:hover { transform: translateY(-2px); box-shadow: 0 8px 17px rgba(31,91,139,.19); filter: brightness(1.05); }
+.ia-new-icon { width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; font-size: 17px; line-height: 1; }
+.ia-history-heading { margin: 30px 7px 11px; display: flex; align-items: center; justify-content: space-between; }
+.ia-history-mark { color: #9aabba; font-size: 16px; }
+.mario-historial { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; overflow-y: auto; overflow-x: hidden; padding: 2px 1px 8px; scrollbar-width: thin; scrollbar-color: #d4e0e9 transparent; }
+.mario-conversacion-item {
+    width: 100%; min-height: 39px; padding: 10px 11px; border: 1px solid transparent; border-radius: 8px;
+    color: #60778c; background: transparent; text-align: left; font: inherit; font-size: 11px; cursor: pointer;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background .18s, color .18s, border-color .18s;
+}
+.mario-conversacion-item:hover { color: var(--ia-navy); background: #f3f7fa; }
+.mario-conversacion-item.activa { color: #1e5d8d; background: #edf6fc; border-color: #dcecf6; font-weight: 750; }
+.mario-historial-vacio { margin: 0; padding: 11px; color: #9aabba; font-size: 11px; line-height: 1.6; }
+.ia-sidebar-bottom { padding: 15px 6px 0; border-top: 1px solid #edf1f5; }
+.ia-mini-brand { display: flex; align-items: center; gap: 9px; }
+.ia-mini-symbol { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 8px; color: #fff; background: var(--ia-navy); }
+.ia-mini-symbol svg { width: 22px; height: 22px; }
+.ia-mini-brand > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.ia-mini-brand strong { color: #385a75; font-size: 11px; }
+.ia-mini-brand small { color: #91a1b0; font-size: 9px; }
+.ia-sidebar-footnote { margin: 11px 0 0 40px; color: #9aa9b7; font-size: 9px; line-height: 1.5; }
+
+/* Panel central */
+.ia-main { flex: 1; min-width: 0; min-height: 0; padding: 22px clamp(16px, 3vw, 42px) 13px; display: flex; justify-content: center; overflow: hidden; }
+.ia-chat-shell { width: 100%; max-width: 1050px; min-height: 0; display: flex; flex-direction: column; }
+.ia-chat-topline {
+    flex: 0 0 auto; min-height: 57px; padding: 0 4px 14px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #e7eef4;
+}
+.ia-chat-identity { display: flex; align-items: center; gap: 10px; }
+.ia-mario-avatar { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 11px; color: white; background: linear-gradient(145deg, #1b5484, #153b70); box-shadow: 0 4px 10px rgba(21,59,112,.13); }
+.ia-mario-avatar svg { width: 25px; height: 25px; }
+.ia-chat-identity-copy { display: flex; flex-direction: column; gap: 3px; }
+.ia-chat-identity-copy strong { color: #294c68; font-size: 12px; }
+.ia-chat-identity-copy strong span { margin-left: 3px; padding: 2px 5px; border-radius: 4px; color: #2b81ad; background: #eaf5fa; font-size: 8px; letter-spacing: .5px; }
+.ia-chat-identity-copy small { color: #92a2b1; font-size: 9px; }
+.ia-online { display: inline-flex; align-items: center; gap: 8px; color: #6e8c86; font-size: 10px; font-weight: 700; }
+.ia-online i { width: 6px; height: 6px; }
+
+/* Presentación de Mario: se conserva el selector .presentacion y .avatar */
+.presentacion { flex: 0 0 auto; margin: 17px 0 15px; text-align: center; }
+.avatar {
+    width: 43px; height: 43px; margin: 0 auto 7px; display: grid; place-items: center;
+    border: 1px solid #d9edf5; border-radius: 14px; color: white;
+    background: linear-gradient(145deg, #1b5484, #153b70); box-shadow: 0 6px 15px rgba(21,59,112,.14);
+}
+.avatar svg { width: 29px; height: 29px; }
+.ia-welcome-eyebrow { display: block; color: #4796b8; font-size: 8px; font-weight: 850; letter-spacing: 1.5px; }
+.presentacion h1 { margin: 5px 0 4px; color: #244661; font-size: 21px; line-height: 1.25; letter-spacing: -.45px; }
+.presentacion p { max-width: 520px; margin: 0 auto; color: #8294a5; font-size: 11px; line-height: 1.6; }
+.estado { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 5px 10px; border: 1px solid #dcefe8; border-radius: 20px; color: #438a75; background: #f0faf6; font-size: 9px; font-weight: 750; }
+.estado i { width: 6px; height: 6px; }
+
+/* Ventana de conversación: IDs/clases usados por mario.js permanecen */
+.chat {
+    flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; overflow: hidden;
+    border: 1px solid #e2eaf1; border-radius: 15px; background: #fff;
+    box-shadow: 0 8px 28px rgba(30,69,102,.055);
+}
+.mensajes {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 15px;
+    padding: 23px clamp(15px, 3vw, 34px); overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth;
+    scrollbar-width: thin; scrollbar-color: #d4e0e9 transparent;
+}
+.bienvenida { max-width: 590px; margin: auto; padding: 16px 10px; color: #72869a; text-align: center; line-height: 1.7; }
+.ia-welcome-icon { width: 39px; height: 39px; margin: 0 auto 12px; display: grid; place-items: center; border: 1px solid #d9edf5; border-radius: 13px; color: #3288b4; background: #f0f8fc; font-size: 21px; }
+.ia-welcome-label { color: #4a98b9; font-size: 8px; font-weight: 850; letter-spacing: 1.5px; }
+.bienvenida h3 { margin: 8px 0 7px; color: #2c506c; font-size: 17px; line-height: 1.4; }
+.bienvenida p { margin: 0 auto; max-width: 500px; font-size: 11px; line-height: 1.7; }
+.ia-suggestion-list { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.ia-suggestion-list span { padding: 7px 10px; border: 1px solid #e2edf4; border-radius: 20px; color: #63849c; background: #f8fbfd; font-size: 9px; font-weight: 650; }
+
+/* Burbujas creadas por el JavaScript */
+.mario-mensaje { flex: 0 0 auto; width: fit-content; max-width: 85%; min-width: 0; padding: 13px 16px; border-radius: 13px; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.mario-usuario { align-self: flex-end; border: 1px solid #1c5786; border-bottom-right-radius: 4px; color: #fff; background: linear-gradient(135deg, #1c4c78, #245f8e); box-shadow: 0 3px 8px rgba(29,82,125,.09); }
+.mario-ia { align-self: flex-start; max-width: 92%; border: 1px solid #e7edf2; border-bottom-left-radius: 4px; color: #354e63; background: #f7fafc; }
+.markdown-contenido { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.markdown-contenido p { margin: 8px 0; line-height: 1.75; }
+.markdown-contenido h1, .markdown-contenido h2, .markdown-contenido h3 { margin: 15px 0 8px; color: #244f70; line-height: 1.4; }
+.markdown-contenido h1 { font-size: 19px; }
+.markdown-contenido h2 { font-size: 16px; }
+.markdown-contenido h3 { font-size: 14px; }
+.markdown-contenido ul, .markdown-contenido ol { padding-left: 22px; }
+.markdown-contenido li { margin: 5px 0; }
+.markdown-contenido strong { color: #244f70; }
+.tabla-contenedor { width: 100%; max-width: 100%; margin: 12px 0; overflow-x: auto; overflow-y: hidden; border: 1px solid #dce7ef; border-radius: 8px; }
+.mario-ia table { width: 100%; min-width: 380px; border-collapse: collapse; background: #fff; font-size: 11px; }
+.mario-ia th { color: #fff; background: #244f70; text-align: left; font-weight: 700; }
+.mario-ia th, .mario-ia td { padding: 9px 11px; border: 1px solid #e1e9ef; }
+.mario-ia tr:nth-child(even) td { background: #f5f9fc; }
+.mario-ia pre { max-width: 100%; overflow-x: auto; padding: 12px; border: 1px solid #e0e9f0; border-radius: 8px; background: #edf3f8; }
+.mario-ia code { overflow-wrap: anywhere; }
+.mario-ia .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 5px 0; }
+
+/* Caja de escritura */
+.formulario { flex: 0 0 auto; padding: 12px 16px 10px; border-top: 1px solid #edf1f5; background: #fff; }
+.ia-composer { min-height: 48px; display: flex; align-items: center; gap: 9px; padding: 5px 6px 5px 14px; border: 1px solid #dce7ef; border-radius: 11px; background: #fbfdfe; transition: border-color .2s, box-shadow .2s, background .2s; }
+.ia-composer:focus-within { border-color: #8bbbd6; background: #fff; box-shadow: 0 0 0 3px rgba(52,139,184,.09); }
+.formulario input { flex: 1; min-width: 0; height: 36px; padding: 0 2px; border: 0; outline: 0; color: #34536c; background: transparent; font: inherit; font-size: 12px; }
+.formulario input::placeholder { color: #9aabba; }
+.formulario button { min-width: 94px; height: 36px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 8px; color: #fff; background: linear-gradient(110deg, #1c4c78, #2878a8); font: inherit; font-size: 10px; font-weight: 750; cursor: pointer; transition: filter .2s, transform .2s, opacity .2s; }
+.formulario button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.formulario button:disabled { opacity: .48; cursor: not-allowed; }
+.formulario button svg { width: 14px; height: 14px; }
+.ia-composer-hint { min-height: 20px; padding: 7px 3px 0; display: flex; align-items: center; gap: 5px; color: #9aa9b6; font-size: 8px; }
+.ia-composer-hint > span:first-child { width: 14px; height: 14px; display: grid; place-items: center; border: 1px solid #e3eaf0; border-radius: 3px; color: #7890a3; font-size: 9px; }
+.ia-char-limit { margin-left: auto; }
+.nota { flex: 0 0 auto; margin: 8px 0 0; color: #9aa9b6; text-align: center; font-size: 9px; line-height: 1.5; }
+
+/* Ajustes de accesibilidad y pantallas */
+button:focus-visible, a:focus-visible { outline: 3px solid rgba(53,145,195,.35); outline-offset: 3px; }
+@media (max-width: 900px) {
+    .ia-sidebar { width: 230px; flex-basis: 230px; }
+    .ia-main { padding-left: 17px; padding-right: 17px; }
+}
+@media (max-width: 680px) {
+    .ia-header { height: 59px; flex-basis: 59px; padding: 0 13px; }
+    .ia-brand-symbol { width: 33px; height: 33px; border-radius: 9px; }
+    .ia-brand-symbol svg { width: 23px; height: 23px; }
+    .ia-brand-copy { font-size: 11px; }
+    .ia-brand-copy strong { font-size: 8px; }
+    .ia-header-right { gap: 10px; }
+    .ia-header-status { display: none; }
+    .ia-back-link { font-size: 10px; }
+    .ia-workspace { flex-direction: column; }
+    .ia-sidebar { width: 100%; flex: 0 0 auto; padding: 8px 11px 7px; border-right: 0; border-bottom: 1px solid var(--ia-line); }
+    .ia-sidebar-top { display: grid; grid-template-columns: minmax(145px, .8fr) minmax(0, 1.4fr); align-items: center; gap: 8px 12px; }
+    .ia-sidebar-top > .ia-sidebar-caption { display: none; }
+    .mario-btn-nueva { min-height: 37px; margin: 0; padding: 0 8px; font-size: 10px; }
+    .ia-history-heading { margin: 0; }
+    .ia-history-heading .ia-sidebar-caption { font-size: 8px; }
+    .ia-history-mark { display: none; }
+    .mario-historial { grid-column: 1 / -1; flex: 0 0 auto; flex-direction: row; max-height: 38px; gap: 6px; overflow-x: auto; overflow-y: hidden; }
+    .mario-conversacion-item { width: auto; min-width: 135px; max-width: 190px; min-height: 32px; padding: 8px 10px; background: #f6f9fb; font-size: 9px; }
+    .mario-historial-vacio { padding: 6px 3px; white-space: nowrap; }
+    .ia-sidebar-bottom { display: none; }
+    .ia-main { padding: 10px 10px 7px; }
+    .ia-chat-topline { min-height: 45px; padding-bottom: 8px; }
+    .ia-mario-avatar { width: 31px; height: 31px; border-radius: 9px; }
+    .ia-mario-avatar svg { width: 21px; height: 21px; }
+    .ia-chat-identity-copy strong { font-size: 10px; }
+    .ia-chat-identity-copy small { font-size: 8px; }
+    .ia-online { font-size: 9px; }
+    .presentacion { margin: 10px 0 9px; }
+    .avatar { width: 34px; height: 34px; margin-bottom: 4px; border-radius: 10px; }
+    .avatar svg { width: 23px; height: 23px; }
+    .presentacion h1 { font-size: 17px; }
+    .presentacion p { max-width: 340px; font-size: 9px; }
+    .estado { margin-top: 5px; padding: 4px 8px; font-size: 8px; }
+    .chat { border-radius: 11px; }
+    .mensajes { padding: 13px 10px; gap: 10px; }
+    .bienvenida { padding: 9px 3px; }
+    .bienvenida h3 { font-size: 14px; }
+    .bienvenida p { font-size: 10px; }
+    .ia-suggestion-list { gap: 5px; margin-top: 12px; }
+    .ia-suggestion-list span { padding: 6px 8px; font-size: 8px; }
+    .mario-mensaje, .mario-ia { max-width: 94%; padding: 10px 12px; font-size: 11px; }
+    .formulario { padding: 8px; }
+    .ia-composer { min-height: 43px; padding-left: 10px; }
+    .formulario input { height: 32px; font-size: 11px; }
+    .formulario button { min-width: 75px; height: 32px; padding: 0 9px; font-size: 9px; }
+    .ia-composer-hint { font-size: 7px; }
+    .nota { margin-top: 5px; font-size: 8px; }
+}
+@media (max-width: 390px) {
+    .ia-brand-copy { max-width: 120px; }
+    .ia-back-link { gap: 4px; font-size: 9px; }
+    .ia-sidebar-top { grid-template-columns: 1fr 1fr; gap: 7px; }
+    .mario-btn-nueva { font-size: 9px; }
+    .ia-chat-identity-copy small { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ia-char-limit { display: none; }
+}
+
+
+/* Evita repetir el saludo inicial dentro del panel de mensajes.
+   El saludo principal permanece en la sección superior .presentacion.
+   Se conserva #mario-bienvenida en el DOM por compatibilidad con mario.js. */
+#mario-mensajes > #mario-bienvenida {
+    display: none !important;
+}
+
+
+/* ==========================================================
+   AJUSTE VISUAL DEL ÁREA DE CONVERSACIÓN
+   El saludo principal sigue arriba. El chat deja de verse como
+   un rectángulo blanco vacío y los mensajes tienen más espacio.
+   ========================================================== */
+
+/* Marco del chat más integrado con el fondo general */
+.chat {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid #dce8f1;
+    border-radius: 17px;
+    background: #f8fbfe;
+    box-shadow:
+        0 14px 38px rgba(34, 75, 109, .075),
+        0 2px 7px rgba(34, 75, 109, .025);
+}
+
+/* Superficie interior: tono suave, no blanco plano */
+.mensajes {
+    position: relative;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(220, 238, 249, .38), transparent 62%),
+        linear-gradient(180deg, #f6fafe 0%, #f9fbfd 100%);
+    padding: 28px clamp(22px, 4vw, 52px);
+    gap: 20px;
+}
+
+/* Estado inicial discreto: no repite el saludo de Mario */
+#mario-mensajes:has(> #mario-bienvenida:empty)::after {
+    content: "Aquí aparecerán tus preguntas y las explicaciones de Mario.";
+    align-self: center;
+    margin: auto;
+    max-width: 330px;
+    padding: 12px 19px;
+    border: 1px solid rgba(219, 232, 242, .85);
+    border-radius: 12px;
+    color: #8ba0b2;
+    background: rgba(255, 255, 255, .62);
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.65;
+    letter-spacing: .05px;
+    box-shadow: 0 5px 18px rgba(39, 83, 117, .025);
+}
+
+/* Mensajes: mayor ancho útil y mejor lectura */
+.mario-mensaje {
+    max-width: min(82%, 760px);
+    padding: 15px 19px;
+    border-radius: 15px;
+    font-size: 13px;
+    line-height: 1.78;
+    box-shadow: 0 4px 13px rgba(36, 75, 107, .045);
+}
+.mario-usuario {
+    border: 1px solid #1d5a89;
+    border-bottom-right-radius: 5px;
+    background: linear-gradient(135deg, #1d4f7b 0%, #286f9f 100%);
+    color: #fff;
+}
+.mario-ia {
+    max-width: min(91%, 820px);
+    padding: 18px 22px;
+    border: 1px solid #e1eaf1;
+    border-bottom-left-radius: 5px;
+    background: rgba(255, 255, 255, .94);
+    color: #344f65;
+    box-shadow: 0 5px 17px rgba(34, 75, 109, .045);
+}
+
+/* Tipografía y elementos de las respuestas */
+.markdown-contenido { font-size: 13px; line-height: 1.8; }
+.markdown-contenido p { margin: 9px 0 12px; }
+.markdown-contenido p:last-child { margin-bottom: 0; }
+.markdown-contenido h1 { margin-top: 19px; font-size: 20px; }
+.markdown-contenido h2 { margin-top: 18px; font-size: 17px; }
+.markdown-contenido h3 { margin-top: 15px; font-size: 15px; }
+.markdown-contenido ul, .markdown-contenido ol { margin: 9px 0 13px; }
+.markdown-contenido li { padding-left: 2px; margin: 7px 0; }
+.mario-ia .tabla-contenedor { margin: 15px 0; }
+.mario-ia th, .mario-ia td { padding: 10px 13px; line-height: 1.55; }
+
+/* Caja de escritura más ligera y con mejor presencia */
+.formulario {
+    padding: 15px 19px 11px;
+    background: #fff;
+    border-top: 1px solid #e5edf3;
+    border-radius: 0 0 17px 17px;
+}
+.ia-composer {
+    min-height: 54px;
+    padding: 6px 7px 6px 17px;
+    border-radius: 13px;
+    background: #f9fbfd;
+}
+.formulario input {
+    height: 40px;
+    font-size: 13px;
+}
+.formulario button {
+    min-width: 105px;
+    height: 40px;
+    border-radius: 9px;
+    font-size: 11px;
+}
+.ia-composer-hint {
+    padding: 8px 3px 0;
+    font-size: 9px;
+}
+.nota { color: #8fa1b1; }
+
+/* En pantallas grandes el chat aprovecha mejor el espacio */
+@media (min-width: 1200px) {
+    .ia-main { padding-top: 20px; padding-bottom: 13px; }
+    .ia-chat-shell { max-width: 1140px; }
+    .presentacion { margin: 15px 0 16px; }
+    .mensajes { padding-left: clamp(35px, 5vw, 66px); padding-right: clamp(35px, 5vw, 66px); }
+}
+@media (max-width: 680px) {
+    .mensajes {
+        padding: 16px 12px;
+        gap: 12px;
+    }
+    .mario-mensaje {
+        max-width: 92%;
+        padding: 12px 14px;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+    .mario-ia {
+        max-width: 96%;
+        padding: 13px 15px;
+    }
+    .markdown-contenido { font-size: 12px; }
+    .formulario { padding: 9px 9px 8px; }
+    .ia-composer { min-height: 46px; padding-left: 11px; }
+    .formulario input { height: 34px; font-size: 11px; }
+    .formulario button { min-width: 78px; height: 34px; font-size: 9px; }
+    #mario-mensajes:has(> #mario-bienvenida:empty)::after {
+        max-width: 260px;
+        padding: 10px 13px;
+        font-size: 10px;
+    }
+}

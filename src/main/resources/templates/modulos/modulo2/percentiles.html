@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Percentiles | Estadística para Ingenieros</title>
+
+<meta name="_csrf" th:content="${_csrf.token}">
+
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+<link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+<style>
+
+*{box-sizing:border-box}
+
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263b53}
+
+.top-header{height:82px;background:#fff;border-bottom:1px solid #e0e7f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;width:100%;position:relative;z-index:2}
+
+.brand{display:flex;align-items:center;gap:14px;color:#153b70;font-size:21px;font-weight:800}
+
+.brand-symbol{font-family:Georgia,serif;font-size:36px;font-weight:400;color:#1559ae}
+
+.header-caption{font-size:13px;color:#71829a}
+
+.curso-layout{display:grid;grid-template-columns:356px minmax(0,1fr);width:100%;min-height:calc(100vh - 82px);align-items:stretch}
+
+.barra-lateral{width:100%;min-width:0;background:#fff;border-right:1px solid #dfe7f1;padding:28px 22px;display:flex;flex-direction:column;align-self:stretch}
+
+.marca{padding:0 12px 22px;border-bottom:1px solid #e7edf5;margin-bottom:24px}
+
+.marca h2{font-size:17px;line-height:1.35;color:#153b70;margin:0 0 7px}
+
+.marca p{font-size:12px;color:#8291a5;margin:0}
+
+.modulo-label{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1764c5;margin:0 12px 10px}
+
+.nombre-curso{font-size:21px;font-weight:700;line-height:1.35;color:#153b70;margin:0 12px 22px}
+
+.progreso-contenedor{padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;margin-bottom:26px}
+
+.progreso-textos{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;color:#526681}
+
+.porcentaje{color:#1764c5;font-size:15px}
+
+.progreso-fondo{height:9px;background:#e0e8f2;border-radius:20px;overflow:hidden}
+
+.progreso-relleno{height:100%;width:0;background:#1764c5;border-radius:20px;transition:width .25s}
+
+.progreso-detalle{font-size:12px;color:#8291a5;margin-top:10px}
+
+.titulo-navegacion{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8493a8;margin:0 12px 14px}
+
+.lista-secciones{display:flex;flex-direction:column;gap:5px}
+
+.item-seccion{width:100%;border:0;background:transparent;color:#53677f;padding:11px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-size:13px;min-width:0}
+
+.item-seccion:hover{background:#f3f7fc;color:#1559ae}
+
+.item-seccion.activa{background:#eaf3ff;color:#1559ae;font-weight:700}
+
+.item-seccion.completada{color:#16845b}
+
+.numero-seccion{width:28px;height:28px;min-width:28px;border-radius:8px;background:#edf1f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+
+.item-seccion.activa .numero-seccion{background:#1559ae;color:#fff}
+
+.item-seccion.completada .numero-seccion{background:#e3f6ed;color:#16845b}
+
+.estado-check{margin-left:auto;font-weight:800;color:#16845b}
+
+.material-pdf{margin-top:22px;padding-top:18px;border-top:1px solid #e1e8f1}
+
+.boton-pdf{display:block;width:100%;padding:14px 12px;border:0;border-radius:9px;background:#168b60;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+
+.boton-pdf:hover{background:#11754f}
+
+.volver-modulo{display:block;margin:20px 12px 0;padding-top:18px;border-top:1px solid #e1e8f1;color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+
+.contenido-principal{min-width:0;width:100%;max-width:100%;padding:28px 30px 40px;overflow-x:hidden}
+
+.barra-superior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-width:0}
+
+.barra-superior a{color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+
+.identificador-curso{font-size:12px;color:#8291a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.encabezado-contenido{width:100%;max-width:100%;background:linear-gradient(120deg,#e5f0ff,#f0f6ff);padding:28px 30px;border:1px solid #dce9fa;border-radius:15px;margin-bottom:22px}
+
+.etiqueta{color:#1764c5;font-size:11px;font-weight:800;letter-spacing:.8px}
+
+.encabezado-contenido h1{color:#153b70;font-size:29px;margin:10px 0}
+
+.encabezado-contenido p{color:#526b8c;font-size:14px;line-height:1.75;max-width:850px;margin:0}
+
+.seccion-contenido{display:none;min-width:0;width:100%;max-width:100%}
+
+.seccion-contenido.activa{display:block}
+
+.tarjeta-contenido{width:100%;max-width:100%;background:#fff;border:1px solid #e2e9f2;border-radius:14px;padding:26px;margin-bottom:18px;box-shadow:0 3px 12px rgba(30,64,110,.03);overflow-wrap:anywhere}
+
+.titulo-seccion{color:#153b70;font-size:21px;margin:0 0 15px}
+
+.subtitulo{color:#214c7d;font-size:16px;margin:22px 0 10px}
+
+.texto{color:#526681;font-size:14px;line-height:1.85}
+
+.lista-contenido{color:#526681;font-size:14px;line-height:1.9;padding-left:22px}
+
+.recuadro-info{background:#edf5ff;border-left:4px solid #1764c5;padding:16px 18px;border-radius:8px;margin:18px 0}
+
+.recuadro-info p{color:#365778;font-size:13px;line-height:1.7;margin:0}
+
+.recuadro-ejemplo{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:10px;padding:18px;margin:18px 0}
+
+.recuadro-ejemplo h4{color:#1559ae;margin:0 0 10px;font-size:14px}
+
+.formula{max-width:100%;background:#f3f7fc;border:1px solid #e0e9f5;border-radius:10px;padding:18px;margin:16px 0;text-align:center;color:#153b70;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+
+.formula small{display:block;color:#687991;font-size:12px;font-weight:400;margin-top:9px}
+
+.tabla-contenedor{width:100%;max-width:100%;overflow-x:auto;margin:18px 0}
+
+.tabla-curso{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;text-align:center}
+
+.tabla-curso th{background:#edf4fc;color:#214c7d;padding:12px;border:1px solid #dfe8f2}
+
+.tabla-curso td{color:#526681;padding:11px;border:1px solid #e5ebf3}
+
+.simulador{background:#f8fafd;border:1px solid #dfe8f3;border-radius:12px;padding:20px;margin-top:18px}
+
+.simulador label{display:block;color:#315174;font-size:13px;font-weight:700;margin-bottom:9px}
+
+.simulador input{width:100%;max-width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;font-size:14px;margin-bottom:12px}
+
+.boton-accion,.boton-secundario{border-radius:8px;padding:11px 17px;font-size:13px;font-weight:700;cursor:pointer}
+
+.boton-accion{border:0;background:#1559ae;color:#fff}
+
+.boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+
+.resultado-simulador{display:none;margin-top:18px;background:#eaf5ff;border:1px solid #d4e7fb;border-radius:10px;padding:18px}
+
+.resultado-simulador.visible{display:block}
+
+.resultado-simulador h4{color:#1559ae;margin:0 0 12px}
+
+.resultado-dato{display:inline-block;margin:5px 15px 5px 0;color:#526681;font-size:13px}
+
+.resultado-dato strong{color:#153b70}
+
+.pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;break-inside:avoid}
+
+.pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+
+.opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+
+.opcion input{margin-top:2px;accent-color:#1559ae}
+
+.resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+
+.resultado-evaluacion.visible{display:block}
+
+.resultado-evaluacion h3{color:#1559ae;margin-top:0}
+
+.retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px}
+
+.navegacion-inferior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+
+.boton-anterior,.boton-siguiente,.boton-completar{padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+
+.boton-anterior{border:1px solid #d7e1ed;background:#fff;color:#315174}
+
+.boton-siguiente{border:0;background:#1559ae;color:#fff}
+
+.boton-completar{border:1px solid #16845b;background:#e7f7ef;color:#16845b}
+
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.mensaje-guardado{color:#16845b;font-size:12px;min-height:18px;margin-top:8px}
+
+@media(max-width:900px){.curso-layout{grid-template-columns:300px minmax(0,1fr)}.contenido-principal{padding:22px 18px}}
+
+@media(max-width:700px){.top-header{height:auto;min-height:68px;padding:12px 16px}.brand{font-size:16px}.brand-symbol{font-size:28px}.header-caption{display:none}.curso-layout{display:block}.barra-lateral{border-right:0;border-bottom:1px solid #dfe7f1;padding:20px 16px}.lista-secciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contenido-principal{padding:20px 14px}.encabezado-contenido{padding:22px}.encabezado-contenido h1{font-size:24px}.tarjeta-contenido{padding:19px}.navegacion-inferior{flex-wrap:wrap}.navegacion-inferior button{flex:1}.identificador-curso{display:none}}
+
+@media print{
+
+@page{size:A4;margin:1.7cm}
+
+html,body{width:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;color:#222!important;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+.top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+
+.curso-layout{display:block!important;min-height:0!important;width:100%!important}
+
+.contenido-principal{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+
+.encabezado-contenido{display:block!important;background:#fff!important;border:0!important;border-bottom:2px solid #1559ae!important;border-radius:0!important;padding:0 0 16px!important;margin-bottom:22px!important}
+
+.encabezado-contenido h1{font-size:24pt!important;color:#153b70!important}
+
+.encabezado-contenido p,.texto,.lista-contenido{color:#333!important}
+
+.seccion-contenido,.seccion-contenido.activa{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;width:100%!important;max-width:none!important;margin-bottom:22px!important}
+
+.tarjeta-contenido{display:block!important;width:100%!important;max-width:none!important;background:#fff!important;box-shadow:none!important;border:1px solid #ddd!important;padding:17px!important;margin-bottom:16px!important;overflow:visible!important}
+
+.titulo-seccion,.subtitulo,h1,h2,h3,h4{break-after:avoid}
+
+.formula,.recuadro-info,.recuadro-ejemplo,.pregunta{break-inside:avoid}
+
+.formula{background:#f4f7fb!important;color:#153b70!important;border:1px solid #d5dfeb!important}
+
+.recuadro-info{background:#f0f5fb!important;border-left:4px solid #1559ae!important}
+
+.tabla-contenedor{overflow:visible!important}
+
+.tabla-curso{min-width:0!important;width:100%!important}
+
+.tabla-curso th{background:#eaf1fa!important;color:#153b70!important}
+
+.tabla-curso td{color:#333!important}
+
+.simulador input,.simulador button,.simulador #errorMedia,.boton-accion,.boton-secundario{display:none!important}
+
+.resultado-simulador:not(.visible){display:none!important}
+
+.pregunta input{display:none!important}
+
+.opcion{display:block!important;color:#333!important}
+
+.resultado-evaluacion{display:block!important}
+
+button,a{display:none!important}
+
+}
+
+
+
+/* Ajustes específicos del curso de percentiles */
+
+.ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+
+.dato-ordenado{padding:9px 12px;background:#edf4fc;border:1px solid #dce8f5;border-radius:8px;color:#214c7d;font-weight:700;font-size:13px}
+
+.dato-ordenado.centro{background:#dcecff;border-color:#7fb1ef;color:#1559ae}
+
+
+
+/* Prevención de desbordamientos y superposición de contenido */
+
+.tarjeta-contenido,.seccion-contenido,.recuadro-ejemplo,.recuadro-info,.simulador{min-width:0;max-width:100%}
+
+.texto,.lista-contenido,.recuadro-info p,.recuadro-ejemplo p{overflow-wrap:anywhere}
+
+.formula{white-space:normal;line-height:1.55}
+
+.tabla-contenedor{max-width:100%;overflow-x:auto}
+
+.navegacion-inferior{flex-wrap:wrap}
+
+@media(max-width:700px){.navegacion-inferior button{min-width:0}.simulador>div{max-width:100%}}
+
+
+
+/* Componentes didácticos de cuartiles: diseño fluido y sin solapamientos */
+
+.cuartil-esquema{background:#f3f7fd;border:1px solid #dce7f5;border-radius:12px;padding:22px;margin:18px 0;min-width:0}
+
+.cuartil-linea{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:18px;border-radius:20px;overflow:hidden}
+
+.cuartil-linea .tramo{background:#cfe2ff;border-right:2px solid #fff;text-align:center;font-size:10px;color:#174d8e;line-height:18px}
+
+.cuartil-linea .tramo:nth-child(2){background:#b9d5fa}.cuartil-linea .tramo:nth-child(3){background:#a5c8f5}.cuartil-linea .tramo:nth-child(4){background:#8eb9ef}
+
+.cuartil-etiquetas{display:flex;justify-content:space-between;gap:6px;margin-top:10px;color:#526681;font-size:12px;flex-wrap:wrap}
+
+.boxplot-demo{display:flex;align-items:center;justify-content:center;min-height:58px;position:relative}
+
+.boxplot-demo:before{content:"";height:2px;background:#1764c5;position:absolute;left:10%;right:10%;top:50%}
+
+.caja-demo{height:38px;width:38%;border:2px solid #1764c5;background:#dceaff;border-radius:5px;position:relative;z-index:1}
+
+.caja-demo i{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#0f4e9e}
+
+.bigote{height:24px;width:2px;background:#1764c5;z-index:2}
+
+.cuartil-resultados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+
+.cuartil-metrica{background:#f1f6fd;border:1px solid #dce7f5;border-radius:10px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px}
+
+.cuartil-metrica span{font-size:12px;color:#61758f;overflow-wrap:anywhere}.cuartil-metrica strong{font-size:20px;color:#1559ae;overflow-wrap:anywhere}
+
+.selector-cuartil{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+
+.boton-cuartil{border:1px solid #d7e3f2;background:#fff;color:#174b83;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+
+.boton-cuartil.seleccionado{background:#1559ae;color:#fff;border-color:#1559ae}
+
+.detalle-cuartil{background:#edf5ff;border-left:4px solid #1764c5;padding:14px;border-radius:8px;line-height:1.65;color:#294b70;overflow-wrap:anywhere}
+
+.datos-cuartil-ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+.dato-cuartil{padding:9px 11px;border:1px solid #dce7f5;background:#f7f9fc;border-radius:8px;color:#35516f;font-weight:600;font-size:13px}
+
+.dato-cuartil.dato-punto-cuartil{border:2px solid #1764c5;background:#dceaff;color:#104b91}
+
+.dato-cuartil.destacado{background:#1559ae;color:#fff;border-color:#1559ae;box-shadow:0 0 0 3px #cfe2ff}
+
+.grafico-cuartiles{width:100%;overflow:hidden;background:#f7faff;border:1px solid #e0eaf6;border-radius:10px;padding:10px}
+
+@media(max-width:720px){.cuartil-resultados{grid-template-columns:repeat(2,minmax(0,1fr))}.cuartil-esquema{padding:14px}.cuartil-etiquetas{font-size:10px}}
+
+@media(max-width:420px){.cuartil-resultados{grid-template-columns:1fr 1fr}.boton-cuartil{flex:1;padding:9px 10px}}
+
+
+
+
+
+@media print{
+
+  body{background:#fff!important;color:#111!important;overflow:visible!important}
+
+  .top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+
+  .curso-layout,.contenido-principal{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+
+  .encabezado-contenido{break-after:avoid}
+
+  .seccion-contenido{display:block!important;page-break-inside:avoid;margin:0 0 18px!important}
+
+  .seccion-contenido .tarjeta-contenido{box-shadow:none!important;border:0!important;padding:0!important}
+
+  .resultado-simulador{display:none!important}
+
+  .recuadro-ejemplo,.recuadro-info,.tabla-contenedor{break-inside:avoid}
+
+}
+
+
+
+@media print{
+
+  body{background:#fff!important;color:#111!important;overflow:visible!important}
+
+  .top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+
+  .curso-layout,.contenido-principal{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+
+  .encabezado-contenido{break-after:avoid}
+
+  .seccion-contenido{display:block!important;page-break-inside:avoid;margin:0 0 18px!important}
+
+  .seccion-contenido .tarjeta-contenido{box-shadow:none!important;border:0!important;padding:0!important}
+
+  .resultado-simulador{display:none!important}
+
+  .recuadro-ejemplo,.recuadro-info,.tabla-contenedor{break-inside:avoid}
+
+}
+
+
+
+
+
+/* Diseño responsive para la visualización de percentiles */
+
+.percentil-gradiente{height:18px;border-radius:20px;background:linear-gradient(90deg,#dceaff 0%,#c8ddf8 25%,#a9c9f0 50%,#8eb9ef 75%,#dceaff 100%);border:1px solid #b9d0eb;margin:10px 0}
+
+.percentil-barra{display:flex;justify-content:space-between;gap:5px;font-size:11px;color:#526681;flex-wrap:wrap}
+
+.cuartil-resultados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+
+.cuartil-metrica{background:#f1f6fd;border:1px solid #dce7f5;border-radius:10px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px}
+
+.cuartil-metrica span{font-size:12px;color:#61758f;overflow-wrap:anywhere}.cuartil-metrica strong{font-size:20px;color:#1559ae;overflow-wrap:anywhere}
+
+.datos-cuartil-ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+.dato-cuartil{padding:9px 11px;border:1px solid #dce7f5;background:#f7f9fc;border-radius:8px;color:#35516f;font-weight:600;font-size:13px}
+
+.dato-cuartil.dato-punto-cuartil{border:2px solid #1764c5;background:#dceaff;color:#104b91}
+
+.grafico-cuartiles{width:100%;overflow:hidden;background:#f7faff;border:1px solid #e0eaf6;border-radius:10px;padding:10px}
+
+@media(max-width:720px){.cuartil-resultados{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:420px){.cuartil-resultados{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+
+<body>
+
+<header class="top-header"><div class="brand"><span class="brand-symbol">∑</span><span>Estadística para Ingenieros</span></div><span class="header-caption">Plataforma educativa</span></header>
+
+<div class="curso-layout">
+
+<aside class="barra-lateral">
+
+<div class="marca"><h2>Estadística para Ingenieros</h2><p>Plataforma educativa</p></div>
+
+<div class="modulo-label">MÓDULO 2 · Estadística Descriptiva</div><div class="nombre-curso">Percentiles</div>
+
+<div class="progreso-contenedor"><div class="progreso-textos"><span>Progreso del curso</span><span class="porcentaje" id="porcentaje">0%</span></div><div class="progreso-fondo"><div class="progreso-relleno" id="barraProgreso"></div></div><div class="progreso-detalle" id="detalleProgreso">0 de 10 secciones completadas</div></div>
+
+<div class="titulo-navegacion">CONTENIDO DEL CURSO</div><nav class="lista-secciones" id="listaSecciones"><button class="item-seccion activa" data-ir="0"><span class="numero-seccion">01</span>Introducción<span class="estado-check"></span></button><button class="item-seccion" data-ir="1"><span class="numero-seccion">02</span>Concepto de percentiles<span class="estado-check"></span></button><button class="item-seccion" data-ir="2"><span class="numero-seccion">03</span>Posición y métodos de cálculo<span class="estado-check"></span></button><button class="item-seccion" data-ir="3"><span class="numero-seccion">04</span>Percentiles en datos no agrupados<span class="estado-check"></span></button><button class="item-seccion" data-ir="4"><span class="numero-seccion">05</span>Percentiles en tablas de frecuencia<span class="estado-check"></span></button><button class="item-seccion" data-ir="5"><span class="numero-seccion">06</span>Percentiles en datos agrupados<span class="estado-check"></span></button><button class="item-seccion" data-ir="6"><span class="numero-seccion">07</span>Relación con cuartiles y mediana<span class="estado-check"></span></button><button class="item-seccion" data-ir="7"><span class="numero-seccion">08</span>Ejemplos e interpretación<span class="estado-check"></span></button><button class="item-seccion" data-ir="8"><span class="numero-seccion">09</span>Laboratorio interactivo<span class="estado-check"></span></button><button class="item-seccion" data-ir="9"><span class="numero-seccion">10</span>Evaluación<span class="estado-check"></span></button></nav>
+
+<div class="material-pdf"><button type="button" class="boton-pdf" onclick="window.print()">▤ Descargar material PDF</button></div>
+
+<a th:href="@{/modulos/2}" class="volver-modulo">← Volver al Módulo 2</a>
+
+</aside>
+
+<main class="contenido-principal">
+
+<div class="barra-superior"><a th:href="@{/modulos/2}">← Volver al Módulo 2</a><span class="identificador-curso">Módulo 2 · Estadística Descriptiva</span></div>
+
+<section class="encabezado-contenido"><span class="etiqueta">UNIDAD DE APRENDIZAJE · 06</span><h1>Percentiles</h1><p>Aprende a localizar e interpretar posiciones porcentuales, calcular percentiles en distintos tipos de datos y relacionarlos con cuartiles y mediana.</p></section>
+
+<section class="seccion-contenido activa" data-seccion="introduccion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">1. Introducción a los percentiles</h2>
+
+<p class="texto">En estadística no basta con conocer el promedio de un grupo: también necesitamos saber cómo se ubica una observación frente a las demás. Los <strong>percentiles</strong> son medidas de posición que permiten describir qué porcentaje de los datos se encuentra por debajo o igual a un determinado valor, una vez que las observaciones están ordenadas.</p>
+
+<p class="texto">Se utilizan en educación para interpretar resultados de pruebas, en ingeniería para analizar tiempos de respuesta, en calidad para estudiar mediciones y en muchas otras áreas donde interesa comparar una observación con la distribución completa.</p>
+
+<div class="recuadro-info"><p><strong>Pregunta orientadora:</strong> si un estudiante obtiene un resultado ubicado en el percentil 80, ¿qué significa? En términos generales, su resultado es igual o superior al de aproximadamente el 80 % de las observaciones del grupo de referencia. No significa que haya respondido correctamente el 80 % de las preguntas.</p></div>
+
+<h3 class="subtitulo">Objetivo de aprendizaje</h3><p class="texto">Calcular e interpretar percentiles en datos individuales, tablas de frecuencia y distribuciones agrupadas, comprendiendo su relación con la mediana, los cuartiles y otras medidas de posición.</p>
+
+<h3 class="subtitulo">Al finalizar podrás</h3><ul class="lista-contenido"><li>Explicar el significado de P10, P25, P50, P75 y P90.</li><li>Ordenar datos y localizar percentiles.</li><li>Aplicar un método de interpolación en datos no agrupados.</li><li>Localizar percentiles mediante frecuencias acumuladas.</li><li>Calcular percentiles estimados en datos agrupados por intervalos.</li><li>Relacionar percentiles con cuartiles y mediana.</li><li>Interpretar resultados en contextos reales.</li></ul></div></section><section class="seccion-contenido" data-seccion="concepto"><div class="tarjeta-contenido"><h2 class="titulo-seccion">2. Concepto de percentiles</h2>
+
+<p class="texto">Los percentiles dividen una distribución ordenada en cien partes porcentuales. El percentil k, representado como <strong>Pk</strong>, es un valor que deja aproximadamente el k % de las observaciones por debajo o igual a él, de acuerdo con el método de cálculo utilizado.</p>
+
+<div class="cuartil-esquema"><div class="percentil-barra"><span>0 %</span><span>25 %</span><span>50 %</span><span>75 %</span><span>100 %</span></div><div class="percentil-gradiente"></div><div class="cuartil-etiquetas"><span>Mínimo</span><span>P25</span><span>P50</span><span>P75</span><span>Máximo</span></div></div>
+
+<h3 class="subtitulo">Percentiles frecuentes</h3>
+
+<div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Percentil</th><th>Interpretación aproximada</th></tr></thead><tbody><tr><td><strong>P10</strong></td><td>Deja aproximadamente el 10 % de los datos por debajo o igual.</td></tr><tr><td><strong>P25</strong></td><td>Deja aproximadamente el 25 % por debajo o igual.</td></tr><tr><td><strong>P50</strong></td><td>Deja aproximadamente el 50 % por debajo o igual; corresponde a la mediana.</td></tr><tr><td><strong>P75</strong></td><td>Deja aproximadamente el 75 % por debajo o igual.</td></tr><tr><td><strong>P90</strong></td><td>Deja aproximadamente el 90 % por debajo o igual.</td></tr></tbody></table></div>
+
+<p class="texto">Un percentil no es un porcentaje de aciertos ni una calificación porcentual. Es una posición dentro de un conjunto de referencia. Por ejemplo, P90 de los tiempos de entrega es el valor que deja aproximadamente al 90 % de los tiempos por debajo o igual a ese valor.</p>
+
+<div class="recuadro-info"><p><strong>Importante:</strong> la interpretación depende del grupo de referencia y del método usado para calcular el percentil. Siempre conviene indicar qué población o muestra se está analizando.</p></div></div></section><section class="seccion-contenido" data-seccion="posicion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">3. Posición y métodos de cálculo</h2>
+
+<p class="texto">Antes de calcular un percentil, ordena los datos de menor a mayor e identifica el porcentaje k que deseas estudiar. No existe una única convención universal para todos los programas y libros: algunos métodos seleccionan una observación y otros interpolan entre dos valores.</p>
+
+<h3 class="subtitulo">Método de rango inclusivo con interpolación</h3>
+
+<p class="texto">En este curso, el laboratorio utilizará el método inclusivo de interpolación lineal, equivalente al criterio de percentil inclusivo empleado por varias hojas de cálculo:</p>
+
+<div class="formula">h = 1 + (n − 1) · k/100</div>
+
+<p class="texto">Donde n es la cantidad de datos y k es el percentil solicitado. Si h es entero, se toma el dato de esa posición. Si h tiene parte decimal, se interpola entre los dos datos ordenados que rodean esa posición.</p>
+
+<div class="formula">Pₖ = xⱼ + d · (xⱼ₊₁ − xⱼ)</div>
+
+<p class="texto">Aquí j es la parte entera de h y d es su parte decimal. Las posiciones se cuentan desde 1. Si h es exactamente n, se utiliza el último dato.</p>
+
+<h3 class="subtitulo">Ejemplo breve</h3><p class="texto">Datos ordenados: 10, 20, 30, 40, 50. Para P25: h = 1 + (5 − 1)(0,25) = 2. El valor en la segunda posición es 20; por tanto, P25 = 20.</p>
+
+<div class="recuadro-info"><p><strong>Comparación de métodos:</strong> el método de interpolación inclusiva puede dar resultados diferentes a reglas de posición como k(n+1)/100 o al método de rango más cercano. Las diferencias no necesariamente indican un error: pueden deberse a convenciones distintas. En un ejercicio, utiliza el método solicitado por el docente.</p></div></div></section><section class="seccion-contenido" data-seccion="no-agrupados"><div class="tarjeta-contenido"><h2 class="titulo-seccion">4. Percentiles en datos no agrupados</h2>
+
+<p class="texto">Los datos no agrupados son observaciones presentadas individualmente. Para obtener un percentil, se ordenan y se calcula la posición con el método elegido. Si la posición no es entera, se estima el valor mediante interpolación.</p>
+
+<h3 class="subtitulo">Procedimiento paso a paso</h3><ol class="lista-contenido"><li>Organizar los datos de menor a mayor.</li><li>Contar las observaciones para determinar n.</li><li>Elegir el percentil k que se desea calcular.</li><li>Calcular h = 1 + (n − 1)k/100.</li><li>Tomar el dato correspondiente si h es entero o interpolar si es decimal.</li><li>Interpretar el resultado en las unidades de la variable.</li></ol>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo: tiempos de una actividad</h4><p class="texto">Tiempos en minutos: 12, 8, 15, 10, 9, 20, 14, 11, 18.</p><p class="texto"><strong>Ordenados:</strong> 8, 9, 10, 11, 12, 14, 15, 18, 20. Hay n = 9 observaciones.</p><p class="texto">Calculemos P25: h = 1 + (9 − 1)(0,25) = 3. El tercer dato es 10.</p><div class="formula">P25 = 10 minutos</div><p class="texto">Interpretación: aproximadamente una cuarta parte de los tiempos se encuentra en 10 minutos o menos, según este método.</p></div>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo con interpolación</h4><p class="texto">Con los mismos nueve datos, calculemos P60: h = 1 + 8(0,60) = 5,8. Se interpola entre el quinto dato (12) y el sexto (14):</p><div class="formula">P60 = 12 + 0,8(14 − 12) = 13,6</div><p class="texto">El percentil 60 estimado es 13,6 minutos.</p></div></div></section><section class="seccion-contenido" data-seccion="frecuencias"><div class="tarjeta-contenido"><h2 class="titulo-seccion">5. Percentiles en tablas de frecuencia</h2>
+
+<p class="texto">En una tabla de frecuencia, los percentiles se localizan utilizando la frecuencia acumulada. Esta permite identificar en qué valor se alcanza el porcentaje acumulado que se está buscando.</p>
+
+<h3 class="subtitulo">Posición de referencia</h3><div class="formula">Posición de Pₖ = kN / 100</div>
+
+<p class="texto">N representa el total de observaciones. Se calcula la posición y se busca en la columna de frecuencia acumulada el primer valor que alcance o supere esa posición. En tablas discretas, la regla concreta de selección debe mantenerse consistente con la convención del curso.</p>
+
+<h3 class="subtitulo">Ejemplo resuelto</h3><p class="texto">Número de actividades completadas por 20 estudiantes:</p>
+
+<div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Actividades (x)</th><th>Frecuencia (f)</th><th>Frecuencia acumulada (F)</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>2</td></tr><tr><td>2</td><td>4</td><td>6</td></tr><tr><td>3</td><td>6</td><td>12</td></tr><tr><td>4</td><td>5</td><td>17</td></tr><tr><td>5</td><td>3</td><td>20</td></tr><tr><th>Total</th><th>20</th><th>20</th></tr></tbody></table></div>
+
+<p class="texto">Para P50: posición = 50(20)/100 = 10. La primera frecuencia acumulada que alcanza o supera 10 es 12, correspondiente a x = 3. Por tanto, P50 = 3.</p>
+
+<div class="recuadro-info"><p>Si una posición cae entre dos observaciones o se trabaja con frecuencias acumuladas de datos discretos, pueden existir convenciones alternativas. Explica el criterio que utilizaste para que el resultado sea reproducible.</p></div></div></section><section class="seccion-contenido" data-seccion="agrupados"><div class="tarjeta-contenido"><h2 class="titulo-seccion">6. Percentiles en datos agrupados por intervalos</h2>
+
+<p class="texto">Cuando los datos se presentan en intervalos, los valores individuales no están disponibles. Por ello, el percentil se estima dentro de la clase que contiene la posición kN/100, suponiendo que las observaciones se distribuyen uniformemente dentro del intervalo.</p>
+
+<div class="formula">Pₖ = Li + [((kN/100) − Fa) / fₚ] · h</div>
+
+<h3 class="subtitulo">Significado de los elementos</h3><ul class="lista-contenido"><li><strong>Pₖ:</strong> percentil que se desea estimar.</li><li><strong>Li:</strong> límite inferior real del intervalo percentílico.</li><li><strong>N:</strong> total de observaciones.</li><li><strong>Fa:</strong> frecuencia acumulada anterior al intervalo percentílico.</li><li><strong>fₚ:</strong> frecuencia del intervalo que contiene el percentil.</li><li><strong>h:</strong> amplitud del intervalo.</li></ul>
+
+<h3 class="subtitulo">Procedimiento</h3><ol class="lista-contenido"><li>Sumar las frecuencias para obtener N.</li><li>Calcular la posición kN/100.</li><li>Construir o revisar la frecuencia acumulada.</li><li>Identificar el intervalo donde se alcanza esa posición.</li><li>Reemplazar los datos del intervalo en la fórmula.</li><li>Interpretar el valor estimado en la unidad de la variable.</li></ol>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo de cálculo de P40</h4><p class="texto">Supongamos N = 50, amplitud h = 10 y que P40 está en el intervalo 20–30. Para ese intervalo: Li = 20, Fa = 15 y fₚ = 20.</p><div class="formula">P40 = 20 + [(40·50/100 − 15)/20] · 10</div><div class="formula">P40 = 20 + (5/20) · 10 = 22,5</div><p class="texto">El percentil 40 estimado es 22,5 unidades. Es una aproximación basada en la distribución dentro del intervalo.</p></div></div></section><section class="seccion-contenido" data-seccion="relacion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">7. Relación entre percentiles, cuartiles y mediana</h2>
+
+<p class="texto">Los cuartiles son casos particulares de los percentiles. Mientras los percentiles dividen la distribución en cien partes porcentuales, los cuartiles la dividen en cuatro partes. La mediana divide los datos en dos mitades.</p>
+
+<div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Medida</th><th>Equivalencia</th><th>Interpretación</th></tr></thead><tbody><tr><td>Primer cuartil (Q1)</td><td>P25</td><td>25 % de observaciones por debajo o igual.</td></tr><tr><td>Segundo cuartil (Q2)</td><td>P50</td><td>50 %; corresponde a la mediana.</td></tr><tr><td>Tercer cuartil (Q3)</td><td>P75</td><td>75 % de observaciones por debajo o igual.</td></tr></tbody></table></div>
+
+<h3 class="subtitulo">Relación visual</h3><div class="cuartil-esquema"><div class="percentil-gradiente"></div><div class="cuartil-etiquetas"><span>0 %</span><span>Q1 = P25</span><span>Q2 = P50</span><span>Q3 = P75</span><span>100 %</span></div></div>
+
+<h3 class="subtitulo">¿Para qué sirve cada medida?</h3><ul class="lista-contenido"><li><strong>Mediana:</strong> resume el centro de la distribución.</li><li><strong>Cuartiles:</strong> muestran cómo se distribuyen los datos en cuatro partes y permiten calcular el rango intercuartílico.</li><li><strong>Percentiles:</strong> permiten estudiar posiciones más específicas, como P10, P85 o P95.</li></ul>
+
+<div class="recuadro-info"><p><strong>Precisión importante:</strong> Q1 = P25, Q2 = P50 y Q3 = P75 como equivalencias conceptuales de posición. Los valores numéricos pueden diferir ligeramente entre ejercicios o programas si se utilizan métodos de interpolación distintos.</p></div></div></section><section class="seccion-contenido" data-seccion="ejemplos"><div class="tarjeta-contenido"><h2 class="titulo-seccion">8. Ejemplos e interpretación en contextos reales</h2>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 1. Resultado académico</h4><p class="texto">Un estudiante se ubica en el percentil 85 de una prueba frente a un grupo de referencia. Esto significa que su resultado es igual o superior al de aproximadamente el 85 % del grupo, según la definición de percentil usada. No significa que haya obtenido 85 puntos ni 85 % de respuestas correctas.</p></div>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 2. Tiempo de respuesta de un sistema</h4><p class="texto">El P95 del tiempo de respuesta de una aplicación es 2,4 segundos. Aproximadamente el 95 % de las respuestas tarda 2,4 segundos o menos, y cerca del 5 % tarda más. Este indicador es útil para evaluar el comportamiento de sistemas informáticos.</p></div>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 3. Comparación con cuartiles</h4><p class="texto">Si Q1 = 12, mediana = 18 y Q3 = 25, entonces las equivalencias de posición son P25 = 12, P50 = 18 y P75 = 25, siempre que se haya aplicado el mismo método de cálculo.</p></div>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 4. Percentil alto y valores extremos</h4><p class="texto">Una empresa analiza el P90 de sus tiempos de entrega. Si P90 = 5 días, aproximadamente nueve de cada diez entregas se completan en cinco días o menos. El percentil ayuda a establecer metas de servicio y revisar los casos más lentos.</p></div>
+
+<div class="recuadro-info"><p><strong>Al interpretar:</strong> menciona el percentil, el valor, la unidad de medida y el grupo analizado. Evita afirmar que el percentil es una probabilidad individual o un porcentaje de respuestas correctas.</p></div></div></section><section class="seccion-contenido" data-seccion="laboratorio"><div class="tarjeta-contenido"><h2 class="titulo-seccion">9. Laboratorio interactivo: calcula y señala percentiles</h2>
+
+<p class="texto">Ingresa tus propios datos o genera observaciones aleatorias. El laboratorio ordenará los valores y calculará el percentil que selecciones mediante interpolación inclusiva. También resaltará la posición y mostrará cómo se relaciona con los cuartiles.</p>
+
+<div class="recuadro-info"><p><strong>Instrucciones:</strong> escribe números separados por comas, utilizando punto para los decimales. Luego selecciona un percentil, por ejemplo 10, 25, 50, 75 o 90, y pulsa Calcular. Puedes modificar los datos y volver a realizar el ejercicio.</p></div>
+
+<div class="simulador">
+
+<label for="datosPercentiles">Ingresa los datos:</label>
+
+<input type="text" id="datosPercentiles" value="12, 8, 15, 10, 9, 20, 14, 11, 18" placeholder="Ejemplo: 12, 8, 15, 10, 9">
+
+<label for="valorPercentil" style="display:block;margin-top:14px">Percentil que deseas calcular (1 a 99):</label>
+
+<input type="number" id="valorPercentil" min="1" max="99" step="1" value="60">
+
+<div style="display:flex;flex-wrap:wrap;gap:9px;margin:12px 0"><button type="button" class="boton-accion" id="calcularPercentil">Calcular percentil</button><button type="button" class="boton-secundario" id="generarPercentiles">Generar datos aleatorios</button><button type="button" class="boton-secundario" id="limpiarPercentiles">Limpiar</button></div>
+
+<p id="errorPercentiles" style="color:#c0392b;font-size:12px" role="alert"></p>
+
+<div class="resultado-simulador" id="resultadoPercentiles">
+
+<h4>Resultado del análisis</h4>
+
+<div class="cuartil-resultados"><div class="cuartil-metrica"><span>Percentil seleccionado</span><strong id="resPk">—</strong></div><div class="cuartil-metrica"><span>Valor estimado</span><strong id="resValorPk">—</strong></div><div class="cuartil-metrica"><span>Posición h</span><strong id="resPosicionPk">—</strong></div><div class="cuartil-metrica"><span>Total de datos</span><strong id="resNPk">—</strong></div></div>
+
+<h4 style="margin-top:18px">Datos ordenados y posición percentílica</h4><div class="datos-cuartil-ordenados" id="datosPercentilOrdenados"></div>
+
+<div class="detalle-cuartil" id="detallePercentil" aria-live="polite"></div>
+
+<h4 style="margin-top:18px">Ubicación del percentil en la distribución</h4><div id="graficoPercentil" class="grafico-cuartiles"></div>
+
+<div class="tabla-contenedor" style="margin-top:15px"><table class="tabla-curso"><thead><tr><th>Referencia</th><th>Percentil</th><th>Valor calculado</th></tr></thead><tbody><tr><td>Primer cuartil</td><td>P25</td><td id="refP25">—</td></tr><tr><td>Mediana</td><td>P50</td><td id="refP50">—</td></tr><tr><td>Tercer cuartil</td><td>P75</td><td id="refP75">—</td></tr></tbody></table></div>
+
+<p class="texto" id="interpretacionPercentil"></p>
+
+</div></div>
+
+<div class="recuadro-info"><p><strong>Reto:</strong> calcula P25, P50, P75 y P90 para el mismo conjunto de datos. Compara P25, P50 y P75 con Q1, Q2 y Q3 del curso anterior. ¿Qué diferencias observas si cambias el método de cálculo?</p></div></div></section><section class="seccion-contenido" data-seccion="evaluacion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">10. Evaluación de aprendizaje</h2><p class="texto">Responde las preguntas para comprobar tu comprensión de los percentiles, su cálculo y su relación con otras medidas de posición.</p>
+
+<form id="formEvaluacion">
+
+<div class="pregunta"><h4>1. ¿Qué indica, en términos generales, el percentil 80?</h4><label class="opcion"><input type="radio" name="p1" value="a">Que el 80 % de las observaciones queda por debajo o igual al valor percentílico.</label><label class="opcion"><input type="radio" name="p1" value="b">Que el dato equivale al 80 % del valor máximo.</label><label class="opcion"><input type="radio" name="p1" value="c">Que hay exactamente 80 observaciones.</label></div>
+
+<div class="pregunta"><h4>2. ¿A qué medida corresponde P50?</h4><label class="opcion"><input type="radio" name="p2" value="a">Moda</label><label class="opcion"><input type="radio" name="p2" value="b">Mediana</label><label class="opcion"><input type="radio" name="p2" value="c">Rango</label></div>
+
+<div class="pregunta"><h4>3. ¿Cuál es la equivalencia de Q1?</h4><label class="opcion"><input type="radio" name="p3" value="a">P75</label><label class="opcion"><input type="radio" name="p3" value="b">P50</label><label class="opcion"><input type="radio" name="p3" value="c">P25</label></div>
+
+<div class="pregunta"><h4>4. En el método inclusivo usado en el laboratorio, ¿qué se hace si la posición es decimal?</h4><label class="opcion"><input type="radio" name="p4" value="a">Se interpola entre los dos datos ordenados vecinos.</label><label class="opcion"><input type="radio" name="p4" value="b">Se elimina la parte decimal.</label><label class="opcion"><input type="radio" name="p4" value="c">Se multiplica por cien otra vez.</label></div>
+
+<div class="pregunta"><h4>5. Si el P95 del tiempo de respuesta es 3 segundos, ¿qué interpretación es adecuada?</h4><label class="opcion"><input type="radio" name="p5" value="a">El 95 % de las respuestas tarda exactamente 3 segundos.</label><label class="opcion"><input type="radio" name="p5" value="b">Aproximadamente el 95 % de las respuestas tarda 3 segundos o menos.</label><label class="opcion"><input type="radio" name="p5" value="c">El sistema tiene 95 usuarios.</label></div>
+
+<button type="submit" class="boton-accion">Calificar evaluación</button> <button type="button" class="boton-secundario" id="reiniciarEvaluacion">Reiniciar respuestas</button></form>
+
+<div class="resultado-evaluacion" id="resultadoEvaluacion"><h3 id="calificacionTexto">Resultado</h3><p class="texto" id="detalleEvaluacion"></p><div class="retroalimentacion" id="retroalimentacion"></div></div></div></section>
+
+<div class="navegacion-inferior"><button type="button" class="boton-anterior" id="anterior">← Anterior</button><button type="button" class="boton-completar" id="marcarCompletado">✓ Marcar como completado</button><button type="button" class="boton-siguiente" id="siguiente">Siguiente →</button></div>
+
+<p class="mensaje-guardado" id="mensajeGuardado" role="status" aria-live="polite"></p>
+
+</main></div>
+
+<script th:inline="none">
+
+(function(){
+
+"use strict";
+
+const TEMA="percentiles",API="/api/progreso/"+TEMA;
+
+const IDS=["introduccion","concepto","posicion","no-agrupados","frecuencias","agrupados","relacion","ejemplos","laboratorio","evaluacion"];
+
+let actual=0,completadas=[],guardando=false,analisis=null;
+
+const csrf=document.querySelector('meta[name="_csrf"]')?.content,csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content;
+
+const secciones=[...document.querySelectorAll(".seccion-contenido")],botones=[...document.querySelectorAll(".item-seccion")],mensaje=document.getElementById("mensajeGuardado");
+
+function actualizar(){const n=completadas.length;document.getElementById("porcentaje").textContent=Math.round(n/10*100)+"%";document.getElementById("barraProgreso").style.width=(n/10*100)+"%";document.getElementById("detalleProgreso").textContent=n+" de 10 secciones completadas";botones.forEach((b,i)=>{const ok=completadas.includes(IDS[i]);b.classList.toggle("completada",ok);b.querySelector(".estado-check").textContent=ok?"✓":"";});}
+
+function mostrar(i){if(i<0||i>=10)return;actual=i;secciones.forEach((s,j)=>s.classList.toggle("activa",j===i));botones.forEach((b,j)=>b.classList.toggle("activa",j===i));document.getElementById("anterior").disabled=i===0;document.getElementById("siguiente").disabled=i===9;const done=completadas.includes(IDS[i]),b=document.getElementById("marcarCompletado");b.disabled=done;b.textContent=done?"✓ Sección completada":"✓ Marcar como completado";mensaje.textContent="";actualizar();window.scrollTo({top:0,behavior:"smooth"});}
+
+async function guardar(){const h={"Content-Type":"application/json"};if(csrf&&csrfHeader)h[csrfHeader]=csrf;const r=await fetch(API,{method:"PUT",headers:h,credentials:"same-origin",body:JSON.stringify({activa:IDS[actual],completadas})});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
+
+async function completar(){if(guardando)return;if(completadas.includes(IDS[actual])){if(actual<9)mostrar(actual+1);return;}guardando=true;const prev=[...completadas],old=actual,b=document.getElementById("marcarCompletado"),n=document.getElementById("siguiente");b.disabled=n.disabled=true;mensaje.textContent="Guardando progreso...";completadas=[...completadas,IDS[actual]];actual=Math.min(actual+1,9);actualizar();try{await guardar();mostrar(actual);mensaje.textContent="Progreso guardado correctamente.";}catch(e){completadas=prev;actual=old;actualizar();mostrar(actual);mensaje.textContent="No fue posible guardar el progreso. Intenta nuevamente.";console.error(e);}finally{guardando=false;b.disabled=completadas.includes(IDS[actual]);n.disabled=actual===9;}}
+
+botones.forEach(b=>b.addEventListener("click",()=>mostrar(Number(b.dataset.ir))));document.getElementById("anterior").addEventListener("click",()=>mostrar(actual-1));document.getElementById("siguiente").addEventListener("click",completar);document.getElementById("marcarCompletado").addEventListener("click",completar);
+
+async function cargar(){try{const r=await fetch(API,{credentials:"same-origin"});if(!r.ok)throw Error("GET "+r.status);const d=await r.json();completadas=Array.isArray(d.completadas)?[...new Set(d.completadas.filter(x=>IDS.includes(x)))]:[];const i=IDS.indexOf(d.activa);if(i>=0)actual=i;}catch(e){console.error(e);mensaje.textContent="No se pudo consultar el progreso guardado.";}actualizar();mostrar(actual);}
+
+function fmt(x){return Number(x).toLocaleString("es-CO",{maximumFractionDigits:4});}
+
+function pct(a,k){const n=a.length,h=1+(n-1)*k/100,j=Math.floor(h),d=h-j;if(j>=n)return {value:a[n-1],h,lower:n-1,upper:n-1,d:0};const lo=a[j-1],hi=a[Math.min(j,n-1)];return {value:lo+d*(hi-lo),h,lower:j-1,upper:Math.min(j,n-1),d};}
+
+function calcular(){const error=document.getElementById("errorPercentiles"),box=document.getElementById("resultadoPercentiles");error.textContent="";const raw=document.getElementById("datosPercentiles").value.trim(),k=Number(document.getElementById("valorPercentil").value);if(!raw){error.textContent="Ingresa al menos dos datos.";box.classList.remove("visible");return;}const vals=raw.split(",").map(v=>Number(v.trim()));if(vals.some(v=>!Number.isFinite(v))){error.textContent="Revisa los datos. Ingresa números válidos separados por comas y usa punto para decimales.";box.classList.remove("visible");return;}if(vals.length<2){error.textContent="Se necesitan al menos dos observaciones.";box.classList.remove("visible");return;}if(!Number.isInteger(k)||k<1||k>99){error.textContent="Selecciona un percentil entero entre 1 y 99.";box.classList.remove("visible");return;}const a=[...vals].sort((x,y)=>x-y),r=pct(a,k);analisis={a,k,r};document.getElementById("resPk").textContent="P"+k;document.getElementById("resValorPk").textContent=fmt(r.value);document.getElementById("resPosicionPk").textContent=fmt(r.h);document.getElementById("resNPk").textContent=a.length;document.getElementById("datosPercentilOrdenados").innerHTML=a.map((v,i)=>`<span class="dato-cuartil ${i===r.lower||i===r.upper?"dato-punto-cuartil":""}">${fmt(v)}</span>`).join("");const interp=r.lower===r.upper?"La posición es entera; se toma el dato de esa posición.":"La posición es decimal; se interpola entre "+fmt(a[r.lower])+" y "+fmt(a[r.upper])+".";document.getElementById("detallePercentil").innerHTML="<strong>P"+k+" = "+fmt(r.value)+"</strong><br>Posición inclusiva h = 1 + (n − 1) · "+k+"/100 = "+fmt(r.h)+".<br>"+interp;const min=a[0],max=a[a.length-1],span=max-min||1,left=35,right=665,x=v=>left+(v-min)/span*(right-left),xp=x(r.value);document.getElementById("graficoPercentil").innerHTML=`<svg viewBox="0 0 700 115" role="img" aria-label="Ubicación del percentil ${k} en los datos ordenados" style="display:block;width:100%;height:auto"><line x1="${left}" y1="52" x2="${right}" y2="52" stroke="#9bb5d2" stroke-width="5" stroke-linecap="round"/><line x1="${left}" y1="52" x2="${xp}" y2="52" stroke="#8eb9ef" stroke-width="5" stroke-linecap="round"/><line x1="${xp}" y1="23" x2="${xp}" y2="75" stroke="#1559ae" stroke-width="3"/><circle cx="${xp}" cy="52" r="7" fill="#1559ae"/><text x="${xp}" y="16" text-anchor="middle" font-size="13" font-weight="bold" fill="#1559ae">P${k} = ${fmt(r.value)}</text><text x="${left}" y="94" font-size="12" fill="#64748b">Mínimo: ${fmt(min)}</text><text x="${right}" y="94" text-anchor="end" font-size="12" fill="#64748b">Máximo: ${fmt(max)}</text></svg>`;const q=[25,50,75].map(v=>pct(a,v));document.getElementById("refP25").textContent=fmt(q[0].value);document.getElementById("refP50").textContent=fmt(q[1].value);document.getElementById("refP75").textContent=fmt(q[2].value);document.getElementById("interpretacionPercentil").textContent="Interpretación: P"+k+" = "+fmt(r.value)+". Aproximadamente el "+k+" % de las observaciones queda en este valor o por debajo, de acuerdo con el método inclusivo utilizado. Los percentiles de referencia P25, P50 y P75 permiten compararlo con Q1, Q2 y Q3.";box.classList.add("visible");}
+
+document.getElementById("calcularPercentil").addEventListener("click",calcular);
+
+document.getElementById("generarPercentiles").addEventListener("click",()=>{const n=8+Math.floor(Math.random()*10),a=Array.from({length:n},()=>Math.floor(Math.random()*90)+10);document.getElementById("datosPercentiles").value=a.join(", ");calcular();});
+
+document.getElementById("limpiarPercentiles").addEventListener("click",()=>{document.getElementById("datosPercentiles").value="";document.getElementById("resultadoPercentiles").classList.remove("visible");document.getElementById("errorPercentiles").textContent="";analisis=null;});
+
+const keys={p1:"a",p2:"b",p3:"c",p4:"a",p5:"b"},explain=["P80 indica que aproximadamente el 80 % de las observaciones queda por debajo o igual a ese valor.","P50 corresponde a la mediana de la distribución.","Q1 equivale a P25 en términos de posición.","Si la posición es decimal, se interpola entre los dos datos ordenados que la rodean.","P95 = 3 segundos indica que aproximadamente el 95 % de los tiempos es de 3 segundos o menos."];
+
+document.getElementById("formEvaluacion").addEventListener("submit",e=>{e.preventDefault();let score=0,html="";for(let i=1;i<=5;i++){const s=document.querySelector('input[name="p'+i+'"]:checked');if(!s){document.getElementById("resultadoEvaluacion").classList.add("visible");document.getElementById("calificacionTexto").textContent="Evaluación incompleta";document.getElementById("detalleEvaluacion").textContent="Responde las cinco preguntas antes de calificar.";document.getElementById("retroalimentacion").innerHTML="";return;}const ok=s.value===keys["p"+i];if(ok)score++;html+="<p><strong>Pregunta "+i+":</strong> "+(ok?"Correcta. ":"Incorrecta. ")+explain[i-1]+"</p>";}document.getElementById("calificacionTexto").textContent="Calificación: "+score.toFixed(1)+" / 5.0";document.getElementById("detalleEvaluacion").textContent="Respuestas correctas: "+score+" de 5.";document.getElementById("retroalimentacion").innerHTML=html;document.getElementById("resultadoEvaluacion").classList.add("visible");});
+
+document.getElementById("reiniciarEvaluacion").addEventListener("click",()=>{document.getElementById("formEvaluacion").reset();document.getElementById("resultadoEvaluacion").classList.remove("visible");});
+
+cargar();
+
+})();
+
+</script>
+
+</body></html>

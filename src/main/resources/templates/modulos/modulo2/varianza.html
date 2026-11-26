@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Varianza | Estadística para Ingenieros</title>
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+<link rel="stylesheet" th:href="@{/css/estilos.css}">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263b53}
+.top-header{height:82px;background:#fff;border-bottom:1px solid #e0e7f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;width:100%;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:14px;color:#153b70;font-size:21px;font-weight:800}
+.brand-symbol{font-family:Georgia,serif;font-size:36px;font-weight:400;color:#1559ae}
+.header-caption{font-size:13px;color:#71829a}
+.curso-layout{display:grid;grid-template-columns:356px minmax(0,1fr);width:100%;min-height:calc(100vh - 82px);align-items:stretch}
+.barra-lateral{width:100%;min-width:0;background:#fff;border-right:1px solid #dfe7f1;padding:28px 22px;display:flex;flex-direction:column;align-self:stretch}
+.marca{padding:0 12px 22px;border-bottom:1px solid #e7edf5;margin-bottom:24px}
+.marca h2{font-size:17px;line-height:1.35;color:#153b70;margin:0 0 7px}
+.marca p{font-size:12px;color:#8291a5;margin:0}
+.modulo-label{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1764c5;margin:0 12px 10px}
+.nombre-curso{font-size:21px;font-weight:700;line-height:1.35;color:#153b70;margin:0 12px 22px}
+.progreso-contenedor{padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;margin-bottom:26px}
+.progreso-textos{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;color:#526681}
+.porcentaje{color:#1764c5;font-size:15px}
+.progreso-fondo{height:9px;background:#e0e8f2;border-radius:20px;overflow:hidden}
+.progreso-relleno{height:100%;width:0;background:#1764c5;border-radius:20px;transition:width .25s}
+.progreso-detalle{font-size:12px;color:#8291a5;margin-top:10px}
+.titulo-navegacion{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8493a8;margin:0 12px 14px}
+.lista-secciones{display:flex;flex-direction:column;gap:5px}
+.item-seccion{width:100%;border:0;background:transparent;color:#53677f;padding:11px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-size:13px;min-width:0}
+.item-seccion:hover{background:#f3f7fc;color:#1559ae}
+.item-seccion.activa{background:#eaf3ff;color:#1559ae;font-weight:700}
+.item-seccion.completada{color:#16845b}
+.numero-seccion{width:28px;height:28px;min-width:28px;border-radius:8px;background:#edf1f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.item-seccion.activa .numero-seccion{background:#1559ae;color:#fff}
+.item-seccion.completada .numero-seccion{background:#e3f6ed;color:#16845b}
+.estado-check{margin-left:auto;font-weight:800;color:#16845b}
+.material-pdf{margin-top:22px;padding-top:18px;border-top:1px solid #e1e8f1}
+.boton-pdf{display:block;width:100%;padding:14px 12px;border:0;border-radius:9px;background:#168b60;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.boton-pdf:hover{background:#11754f}
+.volver-modulo{display:block;margin:20px 12px 0;padding-top:18px;border-top:1px solid #e1e8f1;color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.contenido-principal{min-width:0;width:100%;max-width:100%;padding:28px 30px 40px;overflow-x:hidden}
+.barra-superior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-width:0}
+.barra-superior a{color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.identificador-curso{font-size:12px;color:#8291a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.encabezado-contenido{width:100%;max-width:100%;background:linear-gradient(120deg,#e5f0ff,#f0f6ff);padding:28px 30px;border:1px solid #dce9fa;border-radius:15px;margin-bottom:22px}
+.etiqueta{color:#1764c5;font-size:11px;font-weight:800;letter-spacing:.8px}
+.encabezado-contenido h1{color:#153b70;font-size:29px;margin:10px 0}
+.encabezado-contenido p{color:#526b8c;font-size:14px;line-height:1.75;max-width:850px;margin:0}
+.seccion-contenido{display:none;min-width:0;width:100%;max-width:100%}
+.seccion-contenido.activa{display:block}
+.tarjeta-contenido{width:100%;max-width:100%;background:#fff;border:1px solid #e2e9f2;border-radius:14px;padding:26px;margin-bottom:18px;box-shadow:0 3px 12px rgba(30,64,110,.03);overflow-wrap:anywhere}
+.titulo-seccion{color:#153b70;font-size:21px;margin:0 0 15px}
+.subtitulo{color:#214c7d;font-size:16px;margin:22px 0 10px}
+.texto{color:#526681;font-size:14px;line-height:1.85}
+.lista-contenido{color:#526681;font-size:14px;line-height:1.9;padding-left:22px}
+.recuadro-info{background:#edf5ff;border-left:4px solid #1764c5;padding:16px 18px;border-radius:8px;margin:18px 0}
+.recuadro-info p{color:#365778;font-size:13px;line-height:1.7;margin:0}
+.recuadro-ejemplo{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:10px;padding:18px;margin:18px 0}
+.recuadro-ejemplo h4{color:#1559ae;margin:0 0 10px;font-size:14px}
+.formula{max-width:100%;background:#f3f7fc;border:1px solid #e0e9f5;border-radius:10px;padding:18px;margin:16px 0;text-align:center;color:#153b70;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.formula small{display:block;color:#687991;font-size:12px;font-weight:400;margin-top:9px}
+.tabla-contenedor{width:100%;max-width:100%;overflow-x:auto;margin:18px 0}
+.tabla-curso{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;text-align:center}
+.tabla-curso th{background:#edf4fc;color:#214c7d;padding:12px;border:1px solid #dfe8f2}
+.tabla-curso td{color:#526681;padding:11px;border:1px solid #e5ebf3}
+.simulador{background:#f8fafd;border:1px solid #dfe8f3;border-radius:12px;padding:20px;margin-top:18px}
+.simulador label{display:block;color:#315174;font-size:13px;font-weight:700;margin-bottom:9px}
+.simulador input{width:100%;max-width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;font-size:14px;margin-bottom:12px}
+.boton-accion,.boton-secundario{border-radius:8px;padding:11px 17px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-accion{border:0;background:#1559ae;color:#fff}
+.boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+.resultado-simulador{display:none;margin-top:18px;background:#eaf5ff;border:1px solid #d4e7fb;border-radius:10px;padding:18px}
+.resultado-simulador.visible{display:block}
+.resultado-simulador h4{color:#1559ae;margin:0 0 12px}
+.resultado-dato{display:inline-block;margin:5px 15px 5px 0;color:#526681;font-size:13px}
+.resultado-dato strong{color:#153b70}
+.pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;break-inside:avoid}
+.pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+.opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+.opcion input{margin-top:2px;accent-color:#1559ae}
+.resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+.resultado-evaluacion.visible{display:block}
+.resultado-evaluacion h3{color:#1559ae;margin-top:0}
+.retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px}
+.navegacion-inferior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+.boton-anterior,.boton-siguiente,.boton-completar{padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-anterior{border:1px solid #d7e1ed;background:#fff;color:#315174}
+.boton-siguiente{border:0;background:#1559ae;color:#fff}
+.boton-completar{border:1px solid #16845b;background:#e7f7ef;color:#16845b}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mensaje-guardado{color:#16845b;font-size:12px;min-height:18px;margin-top:8px}
+@media(max-width:900px){.curso-layout{grid-template-columns:300px minmax(0,1fr)}.contenido-principal{padding:22px 18px}}
+@media(max-width:700px){.top-header{height:auto;min-height:68px;padding:12px 16px}.brand{font-size:16px}.brand-symbol{font-size:28px}.header-caption{display:none}.curso-layout{display:block}.barra-lateral{border-right:0;border-bottom:1px solid #dfe7f1;padding:20px 16px}.lista-secciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contenido-principal{padding:20px 14px}.encabezado-contenido{padding:22px}.encabezado-contenido h1{font-size:24px}.tarjeta-contenido{padding:19px}.navegacion-inferior{flex-wrap:wrap}.navegacion-inferior button{flex:1}.identificador-curso{display:none}}
+@media print{
+@page{size:A4;margin:1.7cm}
+html,body{width:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;color:#222!important;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+.curso-layout{display:block!important;min-height:0!important;width:100%!important}
+.contenido-principal{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+.encabezado-contenido{display:block!important;background:#fff!important;border:0!important;border-bottom:2px solid #1559ae!important;border-radius:0!important;padding:0 0 16px!important;margin-bottom:22px!important}
+.encabezado-contenido h1{font-size:24pt!important;color:#153b70!important}
+.encabezado-contenido p,.texto,.lista-contenido{color:#333!important}
+.seccion-contenido,.seccion-contenido.activa{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;width:100%!important;max-width:none!important;margin-bottom:22px!important}
+.tarjeta-contenido{display:block!important;width:100%!important;max-width:none!important;background:#fff!important;box-shadow:none!important;border:1px solid #ddd!important;padding:17px!important;margin-bottom:16px!important;overflow:visible!important}
+.titulo-seccion,.subtitulo,h1,h2,h3,h4{break-after:avoid}
+.formula,.recuadro-info,.recuadro-ejemplo,.pregunta{break-inside:avoid}
+.formula{background:#f4f7fb!important;color:#153b70!important;border:1px solid #d5dfeb!important}
+.recuadro-info{background:#f0f5fb!important;border-left:4px solid #1559ae!important}
+.tabla-contenedor{overflow:visible!important}
+.tabla-curso{min-width:0!important;width:100%!important}
+.tabla-curso th{background:#eaf1fa!important;color:#153b70!important}
+.tabla-curso td{color:#333!important}
+.simulador input,.simulador button,.simulador #errorMedia,.boton-accion,.boton-secundario{display:none!important}
+.resultado-simulador:not(.visible){display:none!important}
+.pregunta input{display:none!important}
+.opcion{display:block!important;color:#333!important}
+.resultado-evaluacion{display:block!important}
+button,a{display:none!important}
+}
+
+/* Ajustes específicos del curso de mediana */
+.ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.dato-ordenado{padding:9px 12px;background:#edf4fc;border:1px solid #dce8f5;border-radius:8px;color:#214c7d;font-weight:700;font-size:13px}
+.dato-ordenado.centro{background:#dcecff;border-color:#7fb1ef;color:#1559ae}
+
+/* Prevención de desbordamientos y superposición de contenido */
+.tarjeta-contenido,.seccion-contenido,.recuadro-ejemplo,.recuadro-info,.simulador{min-width:0;max-width:100%}
+.texto,.lista-contenido,.recuadro-info p,.recuadro-ejemplo p{overflow-wrap:anywhere}
+.formula{white-space:normal;line-height:1.55}
+.tabla-contenedor{max-width:100%;overflow-x:auto}
+.navegacion-inferior{flex-wrap:wrap}
+@media(max-width:700px){.navegacion-inferior button{min-width:0}.simulador>div{max-width:100%}}
+
+/* Componentes didácticos de cuartiles: diseño fluido y sin solapamientos */
+.cuartil-esquema{background:#f3f7fd;border:1px solid #dce7f5;border-radius:12px;padding:22px;margin:18px 0;min-width:0}
+.cuartil-linea{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:18px;border-radius:20px;overflow:hidden}
+.cuartil-linea .tramo{background:#cfe2ff;border-right:2px solid #fff;text-align:center;font-size:10px;color:#174d8e;line-height:18px}
+.cuartil-linea .tramo:nth-child(2){background:#b9d5fa}.cuartil-linea .tramo:nth-child(3){background:#a5c8f5}.cuartil-linea .tramo:nth-child(4){background:#8eb9ef}
+.cuartil-etiquetas{display:flex;justify-content:space-between;gap:6px;margin-top:10px;color:#526681;font-size:12px;flex-wrap:wrap}
+.boxplot-demo{display:flex;align-items:center;justify-content:center;min-height:58px;position:relative}
+.boxplot-demo:before{content:"";height:2px;background:#1764c5;position:absolute;left:10%;right:10%;top:50%}
+.caja-demo{height:38px;width:38%;border:2px solid #1764c5;background:#dceaff;border-radius:5px;position:relative;z-index:1}
+.caja-demo i{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#0f4e9e}
+.bigote{height:24px;width:2px;background:#1764c5;z-index:2}
+.cuartil-resultados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.cuartil-metrica{background:#f1f6fd;border:1px solid #dce7f5;border-radius:10px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px}
+.cuartil-metrica span{font-size:12px;color:#61758f;overflow-wrap:anywhere}.cuartil-metrica strong{font-size:20px;color:#1559ae;overflow-wrap:anywhere}
+.selector-cuartil{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.boton-cuartil{border:1px solid #d7e3f2;background:#fff;color:#174b83;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+.boton-cuartil.seleccionado{background:#1559ae;color:#fff;border-color:#1559ae}
+.detalle-cuartil{background:#edf5ff;border-left:4px solid #1764c5;padding:14px;border-radius:8px;line-height:1.65;color:#294b70;overflow-wrap:anywhere}
+.datos-cuartil-ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dato-cuartil{padding:9px 11px;border:1px solid #dce7f5;background:#f7f9fc;border-radius:8px;color:#35516f;font-weight:600;font-size:13px}
+.dato-cuartil.dato-punto-cuartil{border:2px solid #1764c5;background:#dceaff;color:#104b91}
+.dato-cuartil.destacado{background:#1559ae;color:#fff;border-color:#1559ae;box-shadow:0 0 0 3px #cfe2ff}
+.grafico-cuartiles{width:100%;overflow:hidden;background:#f7faff;border:1px solid #e0eaf6;border-radius:10px;padding:10px}
+@media(max-width:720px){.cuartil-resultados{grid-template-columns:repeat(2,minmax(0,1fr))}.cuartil-esquema{padding:14px}.cuartil-etiquetas{font-size:10px}}
+@media(max-width:420px){.cuartil-resultados{grid-template-columns:1fr 1fr}.boton-cuartil{flex:1;padding:9px 10px}}
+
+
+@media print{
+  body{background:#fff!important;color:#111!important;overflow:visible!important}
+  .top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+  .curso-layout,.contenido-principal{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+  .encabezado-contenido{break-after:avoid}
+  .seccion-contenido{display:block!important;page-break-inside:avoid;margin:0 0 18px!important}
+  .seccion-contenido .tarjeta-contenido{box-shadow:none!important;border:0!important;padding:0!important}
+  .resultado-simulador{display:none!important}
+  .recuadro-ejemplo,.recuadro-info,.tabla-contenedor{break-inside:avoid}
+}
+
+@media print{
+  body{background:#fff!important;color:#111!important;overflow:visible!important}
+  .top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+  .curso-layout,.contenido-principal{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+  .encabezado-contenido{break-after:avoid}
+  .seccion-contenido{display:block!important;page-break-inside:avoid;margin:0 0 18px!important}
+  .seccion-contenido .tarjeta-contenido{box-shadow:none!important;border:0!important;padding:0!important}
+  .resultado-simulador{display:none!important}
+  .recuadro-ejemplo,.recuadro-info,.tabla-contenedor{break-inside:avoid}
+}
+
+/* Laboratorio de varianza: identidad visual de los cursos de Estadística Descriptiva */
+#laboratorio .simulador{
+  background:#f8fafd;border:1px solid #dfe8f3;border-radius:14px;
+  padding:22px;margin-top:20px;
+}
+#laboratorio .subtitulo{color:#214c7d;font-size:16px;margin:0 0 14px}
+#laboratorio .campo-lab{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(260px,1.7fr);gap:16px;margin:14px 0 18px}
+#laboratorio .campo-lab label{display:flex;flex-direction:column;gap:8px;color:#315174;font-size:13px;font-weight:700;margin:0}
+#laboratorio .campo-lab input,#laboratorio .campo-lab select{
+  box-sizing:border-box;width:100%;min-height:46px;padding:11px 13px;
+  border:1px solid #d7e1ed;border-radius:9px;background:#fff;color:#294b70;
+  font:inherit;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+#laboratorio .campo-lab input:focus,#laboratorio .campo-lab select:focus{
+  border-color:#1764c5;box-shadow:0 0 0 3px #dceaff;
+}
+#laboratorio .acciones-lab{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+#laboratorio .boton-accion,#laboratorio .boton-secundario{
+  border-radius:9px;padding:12px 18px;font-size:13px;font-weight:700;cursor:pointer;
+  transition:transform .15s,box-shadow .15s,background .15s;
+}
+#laboratorio .boton-accion{border:1px solid #1559ae;background:#1559ae;color:#fff;box-shadow:0 3px 8px #1559ae22}
+#laboratorio .boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+#laboratorio .boton-accion:hover,#laboratorio .boton-secundario:hover{transform:translateY(-1px);box-shadow:0 4px 12px #183b6518}
+#laboratorio .nota-metodo{font-size:12px;color:#71839b;margin:10px 0 0}
+#laboratorio #mensajeLab{margin-top:14px;color:#315174;font-size:13px}
+#laboratorio #salidaLab{margin-top:20px}
+#laboratorio .resultados-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+#laboratorio .resultado-card{
+  display:flex;flex-direction:column;gap:8px;min-width:0;padding:15px;
+  background:#f1f6fd;border:1px solid #dce7f5;border-radius:11px;
+  color:#61758f;font-size:12px;font-weight:700;
+}
+#laboratorio .resultado-card strong{font-size:22px;line-height:1.2;color:#1559ae;overflow-wrap:anywhere}
+#laboratorio .resultado-card:nth-child(3){background:#eaf3ff;border-color:#c8dcf7}
+#laboratorio .resultado-card:nth-child(3) strong{color:#104b91}
+#laboratorio .datos-visual{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+#laboratorio .dato-chip{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:9px 12px;
+  border:1px solid #dce7f5;background:#fff;border-radius:9px;color:#35516f;font-size:13px;font-weight:700}
+#laboratorio #formulaAplicada{padding:13px 15px;background:#edf5ff;border-left:4px solid #1764c5;border-radius:8px;color:#294b70;font-weight:700;overflow-wrap:anywhere}
+#laboratorio .tabla-calculo{width:100%;border-collapse:separate;border-spacing:0;margin:14px 0;background:#fff;border:1px solid #e1e9f3;border-radius:10px;overflow:hidden;font-size:13px}
+#laboratorio .tabla-calculo th{background:#edf4fc;color:#214c7d;padding:12px;border-bottom:1px solid #dfe8f2;text-align:center}
+#laboratorio .tabla-calculo td{color:#526681;padding:11px;border-bottom:1px solid #e8eef5;text-align:center}
+#laboratorio .tabla-calculo tr:last-child td,#laboratorio .tabla-calculo tr:last-child th{border-bottom:0}
+#laboratorio #sumaCuadrados{padding:12px 14px;background:#f7f9fc;border:1px solid #e5ebf3;border-radius:9px;color:#526681;font-size:13px}
+#laboratorio #interpretacionLab{margin-top:12px;background:#edf5ff;border-left:4px solid #1764c5;padding:14px;border-radius:8px;line-height:1.65;color:#294b70}
+#laboratorio #barrasLab{padding:14px;background:#f8fafd;border:1px solid #e1e9f3;border-radius:10px}
+#laboratorio .barra-dispersion{height:12px;background:#e5edf7;border-radius:20px;overflow:hidden;margin:6px 0 12px}
+#laboratorio .barra-dispersion span{display:block;height:100%;background:linear-gradient(90deg,#77a9e8,#1559ae);border-radius:20px}
+@media(max-width:760px){
+ #laboratorio .campo-lab{grid-template-columns:1fr}
+ #laboratorio .resultados-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ #laboratorio .simulador{padding:15px}
+ #laboratorio .resultados-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #laboratorio .resultado-card{padding:11px}
+ #laboratorio .resultado-card strong{font-size:18px}
+ #laboratorio .acciones-lab button{flex:1}
+}
+
+
+/* Corrección de integración visual: mismos componentes que Cuartiles */
+#laboratorio .panel-laboratorio{background:#f8fafd;border:1px solid #dfe8f3;border-radius:14px;padding:22px;margin-top:20px}
+#laboratorio .panel-laboratorio .campo-lab{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(260px,1.7fr);gap:16px;margin:14px 0 18px}
+#laboratorio .panel-laboratorio .campo-lab label{display:flex;flex-direction:column;gap:8px;color:#315174;font-size:13px;font-weight:700}
+#laboratorio .panel-laboratorio .campo-lab input,#laboratorio .panel-laboratorio .campo-lab select{box-sizing:border-box;width:100%;min-height:46px;padding:11px 13px;border:1px solid #d7e1ed;border-radius:9px;background:#fff;color:#294b70;font:inherit;font-size:14px}
+#laboratorio .panel-laboratorio .acciones-lab{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+#laboratorio .panel-laboratorio .boton-accion,#laboratorio .panel-laboratorio .boton-secundario{border-radius:9px;padding:12px 18px;font-size:13px;font-weight:700;cursor:pointer}
+#laboratorio .panel-laboratorio .boton-accion{border:1px solid #1559ae;background:#1559ae;color:#fff}
+#laboratorio .panel-laboratorio .boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+#laboratorio .panel-laboratorio .resultados-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+#laboratorio .panel-laboratorio .resultado-card{display:flex;flex-direction:column;gap:8px;padding:15px;background:#f1f6fd;border:1px solid #dce7f5;border-radius:11px;color:#61758f;font-size:12px;font-weight:700}
+#laboratorio .panel-laboratorio .resultado-card strong{font-size:22px;color:#1559ae}
+#evaluacion .pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;background:#fff}
+#evaluacion .pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+#evaluacion .opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+#evaluacion .opcion input{display:inline-block!important;margin-top:2px;accent-color:#1559ae;width:16px;height:16px}
+#evaluacion .acciones-lab{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#evaluacion .resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+#evaluacion .resultado-evaluacion.visible{display:block}
+#evaluacion .resultado-evaluacion h3{color:#1559ae;margin-top:0}
+#evaluacion .retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px;color:#526681}
+@media(max-width:760px){
+ #laboratorio .panel-laboratorio .campo-lab{grid-template-columns:1fr}
+ #laboratorio .panel-laboratorio .resultados-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+
+
+/* Diseño responsive para la visualización de percentiles */
+.percentil-gradiente{height:18px;border-radius:20px;background:linear-gradient(90deg,#dceaff 0%,#c8ddf8 25%,#a9c9f0 50%,#8eb9ef 75%,#dceaff 100%);border:1px solid #b9d0eb;margin:10px 0}
+.percentil-barra{display:flex;justify-content:space-between;gap:5px;font-size:11px;color:#526681;flex-wrap:wrap}
+.cuartil-resultados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.cuartil-metrica{background:#f1f6fd;border:1px solid #dce7f5;border-radius:10px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px}
+.cuartil-metrica span{font-size:12px;color:#61758f;overflow-wrap:anywhere}.cuartil-metrica strong{font-size:20px;color:#1559ae;overflow-wrap:anywhere}
+.datos-cuartil-ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dato-cuartil{padding:9px 11px;border:1px solid #dce7f5;background:#f7f9fc;border-radius:8px;color:#35516f;font-weight:600;font-size:13px}
+.dato-cuartil.dato-punto-cuartil{border:2px solid #1764c5;background:#dceaff;color:#104b91}
+.grafico-cuartiles{width:100%;overflow:hidden;background:#f7faff;border:1px solid #e0eaf6;border-radius:10px;padding:10px}
+@media(max-width:720px){.cuartil-resultados{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.cuartil-resultados{grid-template-columns:1fr 1fr}}
+
+</style>
+</head>
+<body>
+<header class="top-header"><div class="brand"><span class="brand-symbol">∑</span><span>Estadística para Ingenieros</span></div><span class="header-caption">Plataforma educativa</span></header>
+<div class="curso-layout">
+<aside class="barra-lateral">
+<div class="marca"><h2>Estadística para Ingenieros</h2><p>Plataforma educativa</p></div>
+<div class="modulo-label">MÓDULO 2 · Estadística Descriptiva</div><div class="nombre-curso">Varianza</div>
+<div class="progreso-contenedor"><div class="progreso-textos"><span>Progreso del curso</span><span class="porcentaje" id="porcentaje">0%</span></div><div class="progreso-fondo"><div class="progreso-relleno" id="barraProgreso"></div></div><div class="progreso-detalle" id="detalleProgreso">0 de 10 secciones completadas</div></div>
+<div class="titulo-navegacion">CONTENIDO DEL CURSO</div><nav class="lista-secciones" id="listaSecciones"><button class="item-seccion activa" data-ir="0"><span class="numero-seccion">01</span>Introducción<span class="estado-check"></span></button><button class="item-seccion" data-ir="1"><span class="numero-seccion">02</span>Concepto de varianza<span class="estado-check"></span></button><button class="item-seccion" data-ir="2"><span class="numero-seccion">03</span>Fórmulas y tipos<span class="estado-check"></span></button><button class="item-seccion" data-ir="3"><span class="numero-seccion">04</span>Datos no agrupados<span class="estado-check"></span></button><button class="item-seccion" data-ir="4"><span class="numero-seccion">05</span>Tablas de frecuencia<span class="estado-check"></span></button><button class="item-seccion" data-ir="5"><span class="numero-seccion">06</span>Datos agrupados<span class="estado-check"></span></button><button class="item-seccion" data-ir="6"><span class="numero-seccion">07</span>Interpretación<span class="estado-check"></span></button><button class="item-seccion" data-ir="7"><span class="numero-seccion">08</span>Ejemplos<span class="estado-check"></span></button><button class="item-seccion" data-ir="8"><span class="numero-seccion">09</span>Laboratorio interactivo<span class="estado-check"></span></button><button class="item-seccion" data-ir="9"><span class="numero-seccion">10</span>Evaluación<span class="estado-check"></span></button></nav>
+<div class="material-pdf"><button type="button" class="boton-pdf" onclick="window.print()">▤ Descargar material PDF</button></div>
+<a th:href="@{/modulos/2}" class="volver-modulo">← Volver al Módulo 2</a>
+</aside>
+<main class="contenido-principal">
+<div class="barra-superior"><a th:href="@{/modulos/2}">← Volver al Módulo 2</a><span class="identificador-curso">Módulo 2 · Estadística Descriptiva</span></div>
+<section class="encabezado-contenido"><span class="etiqueta">UNIDAD DE APRENDIZAJE · 06</span><h1>Varianza</h1><p>Aprende a calcular e interpretar la varianza poblacional y muestral, trabajar con datos agrupados y no agrupados y comprender su relación con la desviación estándar.</p></section>
+<section class="seccion-contenido activa" id="introduccion">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">01. Introducción a la varianza</h2>
+        <p class="texto">En estadística no basta con conocer un valor promedio. Dos grupos pueden tener la misma media y, aun así, presentar comportamientos muy diferentes. La <strong>varianza</strong> permite estudiar esa diferencia al medir qué tan alejados se encuentran los datos de su media.</p>
+        <div class="recuadro-info"><strong>Propósito de aprendizaje</strong><p class="texto">Al finalizar este curso podrás calcular la varianza de una población o de una muestra, trabajar con datos agrupados y no agrupados, interpretar el resultado y utilizar un laboratorio para comprobar tus cálculos.</p></div>
+        <h4>¿Por qué es útil?</h3>
+        <ul class="lista-contenido">
+          <li>Compara la variabilidad de dos grupos de datos.</li>
+          <li>Permite reconocer si los valores están concentrados o dispersos.</li>
+          <li>Complementa la información que ofrece la media y otras Estadística Descriptiva.</li>
+          <li>Es la base para calcular la desviación estándar y para numerosos métodos estadísticos.</li>
+        </ul>
+        <div class="recuadro-ejemplo"><strong>Situación inicial</strong><p class="texto">Dos estudiantes obtienen estas calificaciones:</p>
+          <p class="texto">Grupo A: 4, 5, 5, 6. &nbsp; Grupo B: 1, 4, 7, 8.</p>
+          <p class="texto">Ambos grupos tienen media de 5, pero sus calificaciones no están igual de concentradas. La varianza ayuda a cuantificar esa diferencia.</p>
+        </div>
+        <h4>Ruta del curso</h3>
+        <p class="texto">Estudia la teoría, revisa los procedimientos, analiza ejemplos, experimenta con tus propios datos y finaliza con una evaluación.</p>
+      </div>
+    </section>
+
+    <section class="seccion-contenido" id="concepto">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">02. Concepto de varianza</h2>
+        <p class="texto">La <strong>varianza</strong> es una medida de dispersión que calcula el promedio de los cuadrados de las diferencias entre cada dato y la media. En otras palabras, indica cuánto se alejan, en conjunto, los valores respecto al centro de la distribución.</p>
+        <div class="recuadro-info"><strong>Idea clave</strong><p class="texto">Primero se calcula la media; después se resta la media a cada dato; cada diferencia se eleva al cuadrado y finalmente se promedian esos cuadrados, aplicando la fórmula correspondiente a población o muestra.</p></div>
+        <h4>¿Por qué se elevan las diferencias al cuadrado?</h3>
+        <ol class="lista-contenido">
+          <li>Las diferencias positivas y negativas no se cancelan entre sí.</li>
+          <li>Las desviaciones grandes tienen mayor influencia en el resultado.</li>
+          <li>El resultado queda expresado en unidades al cuadrado.</li>
+        </ol>
+        <h4>Representación del proceso</h3>
+        <div class="recuadro-ejemplo">
+          <p class="texto"><strong>Datos:</strong> 2, 4, 6</p>
+          <p class="texto"><strong>Media:</strong> (2 + 4 + 6) / 3 = 4</p>
+          <p class="texto"><strong>Desviaciones:</strong> −2, 0, 2</p>
+          <p class="texto"><strong>Desviaciones al cuadrado:</strong> 4, 0, 4</p>
+          <p class="texto"><strong>Varianza poblacional:</strong> (4 + 0 + 4) / 3 = 2,67</p>
+        </div>
+        <p class="texto">Una varianza igual a cero significa que todos los datos tienen el mismo valor. Cuanto mayor sea la varianza, mayor será la dispersión en relación con la escala de los datos.</p>
+      </div>
+    </section>
+
+    <section class="seccion-contenido" id="formulas">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">03. Fórmulas y tipos de varianza</h2>
+        <p class="texto">La fórmula cambia según se analice a todos los elementos de una población o solamente una muestra.</p>
+        <h4>Varianza poblacional</h3>
+        <div class="formula">σ² = Σ(xᵢ − μ)² / N</div>
+        <p class="texto">Se utiliza cuando se dispone de todos los elementos de la población de interés.</p>
+        <ul class="lista-contenido"><li><strong>σ²:</strong> varianza poblacional.</li><li><strong>xᵢ:</strong> cada dato.</li><li><strong>μ:</strong> media poblacional.</li><li><strong>N:</strong> número total de elementos.</li></ul>
+        <h4>Varianza muestral</h3>
+        <div class="formula">s² = Σ(xᵢ − x̄)² / (n − 1)</div>
+        <p class="texto">Se utiliza cuando los datos corresponden a una muestra y se busca estimar la variabilidad de la población. Se divide entre <strong>n − 1</strong>, corrección conocida como grados de libertad.</p>
+        <ul class="lista-contenido"><li><strong>s²:</strong> varianza muestral.</li><li><strong>x̄:</strong> media de la muestra.</li><li><strong>n:</strong> tamaño de la muestra.</li></ul>
+        <h4>Fórmula abreviada</h3>
+        <p class="texto">Para facilitar los cálculos, también se puede utilizar la identidad:</p>
+        <div class="formula">σ² = (Σxᵢ² / N) − μ²</div>
+        <div class="formula">s² = [Σxᵢ² − (Σxᵢ)²/n] / (n − 1)</div>
+        <p class="texto">La fórmula abreviada produce el mismo resultado, salvo pequeñas diferencias por redondeo.</p>
+        <div class="recuadro-info"><strong>Importante</strong><p class="texto">No confundas varianza poblacional y muestral. Antes de calcular, identifica si tus datos representan a toda la población o solo una muestra.</p></div>
+      </div>
+    </section>
+
+    <section class="seccion-contenido" id="datos-no-agrupados">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">04. Varianza para datos no agrupados</h2>
+        <p class="texto">Los datos no agrupados se presentan individualmente, sin organizarse en intervalos. El procedimiento consiste en calcular la media, obtener las desviaciones, elevarlas al cuadrado y sumar los resultados.</p>
+        <h4>Procedimiento paso a paso</h3>
+        <ol class="lista-contenido">
+          <li>Identificar los datos y contar cuántos valores hay.</li>
+          <li>Calcular la media aritmética.</li>
+          <li>Restar la media a cada dato.</li>
+          <li>Elevar cada diferencia al cuadrado.</li>
+          <li>Sumar los cuadrados de las desviaciones.</li>
+          <li>Dividir entre N si es población o entre n − 1 si es muestra.</li>
+        </ol>
+        <h4>Ejemplo desarrollado</h3>
+        <p class="texto">Se registran las horas de estudio de cuatro estudiantes: 2, 4, 4 y 6 horas. Se considera que son todos los integrantes del grupo analizado.</p>
+        <p class="texto"><strong>Media:</strong> μ = (2 + 4 + 4 + 6) / 4 = 4 horas.</p>
+        <div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Dato (xᵢ)</th><th>xᵢ − μ</th><th>(xᵢ − μ)²</th></tr></thead><tbody>
+          <tr><td>2</td><td>−2</td><td>4</td></tr><tr><td>4</td><td>0</td><td>0</td></tr><tr><td>4</td><td>0</td><td>0</td></tr><tr><td>6</td><td>2</td><td>4</td></tr><tr><th colspan="2">Suma</th><th>8</th></tr>
+        </tbody></table></div>
+        <p class="texto"><strong>Varianza poblacional:</strong> σ² = 8 / 4 = <strong>2 horas²</strong>.</p>
+        <div class="recuadro-info"><strong>Interpretación</strong><p class="texto">La varianza de 2 horas² resume la dispersión de las horas de estudio alrededor de la media de 4 horas. No significa que cada estudiante se aleje exactamente 2 horas del promedio.</p></div>
+      </div>
+    </section>
+
+    <section class="seccion-contenido" id="frecuencias">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">05. Varianza con tablas de frecuencia</h2>
+        <p class="texto">Cuando un mismo valor aparece varias veces, una tabla de frecuencias permite organizar la información. Cada valor se pondera por la cantidad de veces que aparece.</p>
+        <h4>Fórmula para datos discretos con frecuencia</h3>
+        <div class="formula">μ = Σ(fᵢxᵢ) / N</div>
+        <div class="formula">σ² = Σ[fᵢ(xᵢ − μ)²] / N</div>
+        <p class="texto">Para una muestra, si la tabla representa observaciones muestrales, se utiliza:</p>
+        <div class="formula">s² = Σ[fᵢ(xᵢ − x̄)²] / (n − 1)</div>
+        <h4>Ejemplo</h3>
+        <p class="texto">Número de libros leídos por un grupo de estudiantes:</p>
+        <div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Libros (xᵢ)</th><th>Frecuencia (fᵢ)</th><th>fᵢxᵢ</th><th>fᵢ(xᵢ − 2)²</th></tr></thead><tbody>
+          <tr><td>1</td><td>2</td><td>2</td><td>2</td></tr><tr><td>2</td><td>3</td><td>6</td><td>0</td></tr><tr><td>3</td><td>1</td><td>3</td><td>1</td></tr><tr><th>Total</th><th>6</th><th>11</th><th>3</th></tr>
+        </tbody></table></div>
+        <p class="texto">Media: μ = 11/6 ≈ 1,83. Para ilustrar el cálculo exacto, las desviaciones se calculan respecto a 11/6; la suma ponderada de cuadrados es 17/6 ≈ 2,83. Por tanto, σ² = (17/6)/6 = 17/36 ≈ <strong>0,47 libros²</strong>.</p>
+        <p class="nota-metodo">La última columna de la tabla es ilustrativa respecto a μ = 2; para el resultado final se debe usar la media exacta 11/6, no el valor redondeado.</p>
+        <div class="recuadro-info"><strong>Recomendación</strong><p class="texto">Verifica que la suma de las frecuencias sea igual al total de observaciones. Si se utiliza una media redondeada durante el procedimiento, el resultado puede presentar pequeñas diferencias.</p></div>
+      </div>
+    </section>
+
+    <section class="seccion-contenido" id="agrupados">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">06. Varianza para datos agrupados en intervalos</h2>
+        <p class="texto">Cuando los datos se organizan en intervalos, no se conoce cada observación individual. Por ello se utiliza la <strong>marca de clase</strong>, que es el punto medio de cada intervalo, como representante de los valores de esa clase.</p>
+        <h4>Marca de clase</h3>
+        <div class="formula">xᵢ = (Límite inferior + Límite superior) / 2</div>
+        <h4>Fórmulas aproximadas para datos agrupados</h3>
+        <div class="formula">μ ≈ Σ(fᵢxᵢ) / N</div>
+        <div class="formula">σ² ≈ Σ[fᵢ(xᵢ − μ)²] / N</div>
+        <p class="texto">Para una muestra agrupada, se divide la suma ponderada de cuadrados entre n − 1.</p>
+        <h4>Ejemplo guiado</h3>
+        <p class="texto">Se agrupan los tiempos de desplazamiento de 10 personas:</p>
+        <div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Intervalo (min)</th><th>Marca xᵢ</th><th>fᵢ</th><th>fᵢxᵢ</th></tr></thead><tbody>
+          <tr><td>10–20</td><td>15</td><td>2</td><td>30</td></tr><tr><td>20–30</td><td>25</td><td>5</td><td>125</td></tr><tr><td>30–40</td><td>35</td><td>3</td><td>105</td></tr><tr><th>Total</th><th></th><th>10</th><th>260</th></tr>
+        </tbody></table></div>
+        <p class="texto">La media aproximada es μ = 260/10 = 26 minutos.</p>
+        <div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Marca xᵢ</th><th>fᵢ</th><th>(xᵢ − 26)²</th><th>fᵢ(xᵢ − 26)²</th></tr></thead><tbody>
+          <tr><td>15</td><td>2</td><td>121</td><td>242</td></tr><tr><td>25</td><td>5</td><td>1</td><td>5</td></tr><tr><td>35</td><td>3</td><td>81</td><td>243</td></tr><tr><th colspan="3">Total</th><th>490</th></tr>
+        </tbody></table></div>
+        <p class="texto">Varianza poblacional aproximada: σ² ≈ 490/10 = <strong>49 minutos²</strong>.</p>
+        <div class="recuadro-info"><strong>¿Por qué es aproximada?</strong><p class="texto">Se supone que los datos de cada intervalo pueden representarse mediante su marca de clase. El resultado puede diferir de la varianza calculada con los datos originales.</p></div>
+      </div>
+    </section>
+
+    <section class="seccion-contenido" id="interpretacion">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">07. Interpretación y propiedades</h2>
+        <h4>¿Cómo se interpreta?</h3>
+        <ul class="lista-contenido">
+          <li><strong>Varianza pequeña:</strong> los datos tienden a estar más concentrados alrededor de la media.</li>
+          <li><strong>Varianza grande:</strong> los datos presentan mayor dispersión en relación con su media y escala.</li>
+          <li><strong>Varianza igual a cero:</strong> todos los datos son idénticos.</li>
+          <li><strong>La varianza nunca es negativa:</strong> se calcula a partir de cuadrados.</li>
+        </ul>
+        <h4>Propiedades importantes</h3>
+        <ol class="lista-contenido">
+          <li>La varianza es siempre mayor o igual que cero.</li>
+          <li>Si se suma una constante a todos los datos, la varianza no cambia.</li>
+          <li>Si todos los datos se multiplican por una constante a, la varianza se multiplica por a².</li>
+          <li>Es sensible a valores extremos, porque las desviaciones se elevan al cuadrado.</li>
+          <li>Se expresa en unidades cuadradas: si los datos están en centímetros, la varianza queda en cm².</li>
+        </ol>
+        <h4>Varianza y desviación estándar</h3>
+        <div class="formula">Desviación estándar = √Varianza</div>
+        <p class="texto">La desviación estándar es la raíz cuadrada de la varianza y vuelve a expresar la dispersión en las unidades originales. Por ejemplo, si la varianza es 9 cm², la desviación estándar es 3 cm.</p>
+        <h4>Relación con otras Estadística Descriptiva</h3>
+        <p class="texto">La media describe el centro de los datos; la varianza cuantifica la dispersión alrededor de ese centro; la desviación estándar expresa esa dispersión en la unidad original y el rango mide la diferencia entre el valor máximo y el mínimo.</p>
+        <div class="recuadro-info"><strong>Precaución al comparar</strong><p class="texto">Una varianza de 25 no siempre representa más variabilidad que una varianza de 9 si las variables tienen unidades o escalas diferentes. Para comparar escalas distintas pueden ser más apropiadas medidas relativas, como el coeficiente de variación, cuando se cumplen sus condiciones de uso.</p></div>
+      </div>
+    </section>
+
+    <section class="seccion-contenido" id="ejemplos">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">08. Ejemplos resueltos</h2>
+        <h4>Ejemplo 1. Varianza poblacional</h3>
+        <p class="texto">Datos: 3, 5, 7. La media es 5. Las desviaciones son −2, 0 y 2; sus cuadrados son 4, 0 y 4. La suma es 8.</p>
+        <p class="texto">σ² = 8/3 ≈ <strong>2,67</strong>.</p>
+        <h4>Ejemplo 2. Varianza muestral</h3>
+        <p class="texto">Se toma una muestra: 4, 6, 8. La media es 6. La suma de las desviaciones cuadradas es 4 + 0 + 4 = 8. Como n = 3:</p>
+        <p class="texto">s² = 8/(3 − 1) = <strong>4</strong>.</p>
+        <div class="recuadro-info"><strong>Observa la diferencia</strong><p class="texto">Con los mismos datos, la varianza poblacional sería 8/3 ≈ 2,67 y la muestral sería 8/2 = 4. La diferencia se debe al denominador y al propósito de cada cálculo.</p></div>
+        <h4>Ejemplo 3. Comparación de dos grupos</h3>
+        <p class="texto">Grupo A: 4, 5, 5, 6. Grupo B: 1, 4, 6, 9. Ambos tienen media 5.</p>
+        <p class="texto">Para A, la suma de desviaciones cuadradas es 2; su varianza poblacional es 2/4 = <strong>0,5</strong>.</p>
+        <p class="texto">Para B, la suma es 34; su varianza poblacional es 34/4 = <strong>8,5</strong>.</p>
+        <p class="texto">Los dos grupos tienen el mismo promedio, pero el grupo B presenta mucha mayor dispersión.</p>
+        <h4>Errores frecuentes</h3>
+        <ul class="lista-contenido"><li>Dividir entre N cuando se está calculando una varianza muestral.</li><li>Olvidar elevar al cuadrado las desviaciones.</li><li>Calcular las diferencias respecto a un valor distinto de la media.</li><li>Confundir varianza con desviación estándar.</li><li>Interpretar las unidades cuadradas como si fueran las unidades originales.</li></ul>
+      </div>
+    </section>
+
+    <section class="seccion-contenido" id="laboratorio">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">09. Laboratorio interactivo: calcula la varianza</h2>
+        <p class="texto">En este laboratorio puedes ingresar tus propios datos, elegir si representan una población o una muestra y observar el procedimiento de cálculo. También puedes cargar un conjunto de ejemplo.</p>
+        <div class="simulador">
+          <h4>Configuración de los datos</h3>
+          <div class="campo-lab">
+            <label>Tipo de cálculo
+              <select id="tipoCalculo"><option value="poblacion">Población (dividir entre N)</option><option value="muestra">Muestra (dividir entre n − 1)</option></select>
+            </label>
+            <label>Datos separados por coma
+              <input id="entradaDatos" type="text" value="2, 4, 4, 6" aria-label="Datos separados por coma">
+            </label>
+          </div>
+          <div class="campo-lab acciones-lab">
+            <button class="boton-accion" onclick="calcularVarianza()">Calcular varianza</button>
+            <button class="boton-secundario" onclick="cargarEjemplo()">Cargar ejemplo</button>
+            <button class="boton-secundario" onclick="limpiarLaboratorio()">Limpiar</button>
+          </div>
+          <p class="nota-metodo">Escribe al menos dos valores separados por comas. Puedes utilizar punto para indicar decimales. Elige si analizarás una población completa o una muestra.</p>
+          <div id="mensajeLab" role="status" aria-live="polite"></div>
+          <div id="salidaLab" hidden>
+            <div class="resultados-grid">
+              <div class="resultado-card">Cantidad de datos<strong id="rCantidad">—</strong></div>
+              <div class="resultado-card">Media<strong id="rMedia">—</strong></div>
+              <div class="resultado-card">Varianza<strong id="rVarianza">—</strong></div>
+              <div class="resultado-card">Desviación estándar<strong id="rDesviacion">—</strong></div>
+            </div>
+            <h4>Datos ingresados</h3><div class="datos-visual" id="datosVisual"></div>
+            <h4>Desarrollo del cálculo</h3>
+            <p class="texto" id="formulaAplicada"></p>
+            <div style="overflow-x:auto"><table class="tabla-calculo"><thead><tr><th>Dato xᵢ</th><th>Desviación xᵢ − media</th><th>Desviación al cuadrado</th></tr></thead><tbody id="tablaDesarrollo"></tbody></table></div>
+            <p class="texto" id="sumaCuadrados"></p><p id="interpretacionLab" class="recuadro-info"></p>
+            <h4>Representación de dispersión</h3><div id="barrasLab"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion-contenido" id="evaluacion">
+      <div class="tarjeta-contenido">
+        <h2 class="titulo-seccion">10. Evaluación de aprendizaje</h2>
+        <p class="texto">Responde las siguientes preguntas para comprobar tu comprensión. Selecciona una opción en cada pregunta y pulsa “Calificar evaluación” para ver tu resultado y la retroalimentación.</p>
+        <form id="formEvaluacion">
+          <div class="pregunta" data-respuesta="b"><h4>1. ¿Qué mide principalmente la varianza?</h4>
+            <label class="opcion"><input type="radio" name="p1" value="a"> El valor máximo de un conjunto.</label>
+            <label class="opcion"><input type="radio" name="p1" value="b"> La dispersión de los datos respecto a la media.</label>
+            <label class="opcion"><input type="radio" name="p1" value="c"> La cantidad de datos diferentes.</label><p class="retroalimentacion"></p></div>
+          <div class="pregunta" data-respuesta="a"><h4>2. Si se calcula la varianza de una población completa, ¿entre qué valor se divide la suma de cuadrados?</h4>
+            <label class="opcion"><input type="radio" name="p2" value="a"> N, el número total de elementos.</label>
+            <label class="opcion"><input type="radio" name="p2" value="b"> n − 1, siempre.</label>
+            <label class="opcion"><input type="radio" name="p2" value="c"> La media.</label><p class="retroalimentacion"></p></div>
+          <div class="pregunta" data-respuesta="c"><h4>3. ¿Por qué la varianza muestral utiliza n − 1?</h4>
+            <label class="opcion"><input type="radio" name="p3" value="a"> Para convertir los datos en porcentajes.</label>
+            <label class="opcion"><input type="radio" name="p3" value="b"> Porque la varianza nunca puede ser cero.</label>
+            <label class="opcion"><input type="radio" name="p3" value="c"> Para corregir el sesgo al estimar la varianza poblacional a partir de una muestra.</label><p class="retroalimentacion"></p></div>
+          <div class="pregunta" data-respuesta="b"><h4>4. Si todos los datos son iguales, ¿cuál es la varianza?</h4>
+            <label class="opcion"><input type="radio" name="p4" value="a"> 1.</label>
+            <label class="opcion"><input type="radio" name="p4" value="b"> 0.</label>
+            <label class="opcion"><input type="radio" name="p4" value="c"> No se puede calcular.</label><p class="retroalimentacion"></p></div>
+          <div class="pregunta" data-respuesta="a"><h4>5. Si los datos están medidos en metros, ¿en qué unidad se expresa la varianza?</h4>
+            <label class="opcion"><input type="radio" name="p5" value="a"> Metros cuadrados.</label>
+            <label class="opcion"><input type="radio" name="p5" value="b"> Metros.</label>
+            <label class="opcion"><input type="radio" name="p5" value="c"> Porcentaje.</label><p class="retroalimentacion"></p></div>
+          <div class="pregunta" data-respuesta="c"><h4>6. ¿Qué relación existe entre varianza y desviación estándar?</h4>
+            <label class="opcion"><input type="radio" name="p6" value="a"> La desviación estándar es el doble de la varianza.</label>
+            <label class="opcion"><input type="radio" name="p6" value="b"> No tienen relación.</label>
+            <label class="opcion"><input type="radio" name="p6" value="c"> La desviación estándar es la raíz cuadrada de la varianza.</label><p class="retroalimentacion"></p></div>
+          <div class="acciones-lab"><button class="boton-accion" type="submit">Calificar evaluación</button><button class="boton-secundario" type="button" onclick="reiniciarEvaluacion()">Reiniciar</button></div>
+        </form>
+        <div class="resultado-evaluacion" id="resultadoEvaluacion">
+          <h3 id="calificacionTexto">Resultado</h3>
+          <p class="texto" id="detalleEvaluacion"></p>
+          <div class="retroalimentacion" id="retroalimentacion"></div>
+        </div>
+        <div id="resultadoEvaluacion" class="resultado-evaluacion" hidden aria-live="polite"></div>
+      </div>
+    </section>
+<div class="navegacion-inferior"><button type="button" class="boton-anterior" id="anterior">← Anterior</button><button type="button" class="boton-completar" id="marcarCompletado">✓ Marcar como completado</button><button type="button" class="boton-siguiente" id="siguiente">Siguiente →</button></div>
+<p class="mensaje-guardado" id="mensajeGuardado" role="status" aria-live="polite"></p>
+</main></div>
+<script>
+
+const TEMA="varianza", API="/api/progreso/"+TEMA;
+const IDS=["introduccion","concepto","formulas","datos-no-agrupados","frecuencias","agrupados","interpretacion","ejemplos","laboratorio","evaluacion"];
+let actual=0, completadas=[];
+const csrfToken=document.querySelector('meta[name="_csrf"]')?.content;
+const csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content;
+function actualizarProgreso(){
+ const pct=Math.round(completadas.length/IDS.length*100);
+ document.getElementById("porcentaje").textContent=pct+"%";
+ document.getElementById("barraProgreso").style.width=pct+"%";
+ document.getElementById("detalleProgreso").textContent=completadas.length+" de "+IDS.length+" secciones completadas";
+ document.querySelectorAll(".item-seccion").forEach(b=>{
+  const i=Number(b.dataset.ir); b.classList.toggle("activa",i===actual);
+  b.classList.toggle("completada",completadas.includes(IDS[i]));
+  const check=b.querySelector(".estado-check"); if(check) check.textContent=completadas.includes(IDS[i])?"✓":"";
+ });
+}
+function mostrarSeccion(i){
+ actual=Math.max(0,Math.min(IDS.length-1,i));
+ document.querySelectorAll(".seccion-contenido").forEach((x,j)=>x.classList.toggle("activa",j===actual));
+ actualizarProgreso();
+ document.getElementById("anterior").disabled=actual===0;
+ document.getElementById("siguiente").disabled=actual===IDS.length-1;
+ document.getElementById("marcarCompletado").textContent=completadas.includes(IDS[actual])?"Sección completada":"Marcar como completado";
+}
+async function guardarProgreso(){
+ try{
+  const h={"Content-Type":"application/json"}; if(csrfToken&&csrfHeader)h[csrfHeader]=csrfToken;
+  const r=await fetch(API,{method:"PUT",headers:h,credentials:"same-origin",body:JSON.stringify({activa:IDS[actual],completadas})});
+  document.getElementById("mensajeGuardado").textContent=r.ok?"Progreso guardado correctamente.":"No se pudo guardar el progreso.";
+ }catch(e){document.getElementById("mensajeGuardado").textContent="No se pudo guardar el progreso en este momento.";}
+}
+async function cargarProgreso(){
+ try{const r=await fetch(API,{credentials:"same-origin"});if(r.ok){const d=await r.json();completadas=Array.isArray(d.completadas)?d.completadas.filter(x=>IDS.includes(x)):[];const i=IDS.indexOf(d.activa);mostrarSeccion(i>=0?i:0);return;}}catch(e){}
+ mostrarSeccion(0);
+}
+function completarYAvanzar(){const id=IDS[actual];if(!completadas.includes(id))completadas.push(id);if(actual<IDS.length-1)actual++;mostrarSeccion(actual);guardarProgreso();}
+document.querySelectorAll(".item-seccion").forEach(b=>b.addEventListener("click",()=>mostrarSeccion(Number(b.dataset.ir))));
+document.getElementById("anterior").addEventListener("click",()=>mostrarSeccion(actual-1));
+document.getElementById("siguiente").addEventListener("click",completarYAvanzar);
+document.getElementById("marcarCompletado").addEventListener("click",completarYAvanzar);
+function calcularVarianza(){
+  const texto = document.getElementById("entradaDatos").value.trim();
+  const valores = texto.split(",").map(x=>x.trim()).filter(Boolean).map(Number);
+  const mensaje = document.getElementById("mensajeLab");
+  const salida = document.getElementById("salidaLab");
+  if(valores.length < 2 || valores.some(x=>!Number.isFinite(x))){
+    mensaje.textContent = "Ingresa al menos dos valores numéricos válidos separados por comas.";
+    salida.hidden = true; return;
+  }
+  const tipo = document.getElementById("tipoCalculo").value;
+  const n = valores.length;
+  if(tipo === "muestra" && n < 2){mensaje.textContent="Se requieren al menos dos datos para la varianza muestral.";salida.hidden=true;return;}
+  const media = valores.reduce((a,b)=>a+b,0)/n;
+  const filas = valores.map(x=>({x,d:x-media,q:(x-media)**2}));
+  const suma = filas.reduce((a,f)=>a+f.q,0);
+  const divisor = tipo === "poblacion" ? n : n-1;
+  const variance = suma/divisor;
+  const sd = Math.sqrt(variance);
+  document.getElementById("rCantidad").textContent = n;
+  document.getElementById("rMedia").textContent = media.toFixed(4);
+  document.getElementById("rVarianza").textContent = variance.toFixed(4);
+  document.getElementById("rDesviacion").textContent = sd.toFixed(4);
+  document.getElementById("datosVisual").innerHTML = valores.map(x=>`<span class="dato-chip">${x}</span>`).join("");
+  document.getElementById("formulaAplicada").textContent = tipo === "poblacion"
+    ? `σ² = Σ(xᵢ − μ)² / N = ${suma.toFixed(4)} / ${n} = ${variance.toFixed(4)}`
+    : `s² = Σ(xᵢ − x̄)² / (n − 1) = ${suma.toFixed(4)} / ${n-1} = ${variance.toFixed(4)}`;
+  document.getElementById("tablaDesarrollo").innerHTML = filas.map(f=>`<tr><td>${f.x}</td><td>${f.d.toFixed(4)}</td><td>${f.q.toFixed(4)}</td></tr>`).join("") + `<tr><th colspan="2">Suma de cuadrados</th><th>${suma.toFixed(4)}</th></tr>`;
+  document.getElementById("sumaCuadrados").textContent = `Se divide la suma de cuadrados (${suma.toFixed(4)}) entre ${divisor}, correspondiente a ${tipo === "poblacion" ? "N" : "n − 1"}.`;
+  document.getElementById("interpretacionLab").textContent = `La varianza calculada es ${variance.toFixed(4)} unidades². La desviación estándar es ${sd.toFixed(4)} unidades y expresa la dispersión en la unidad original de los datos.`;
+  const maxQ = Math.max(...filas.map(f=>f.q),1);
+  document.getElementById("barrasLab").innerHTML = filas.map((f,i)=>`<div style="margin:7px 0"><small>Dato ${i+1}: ${f.x} (desviación²: ${f.q.toFixed(3)})</small><div class="barra-dispersion"><span style="width:${f.q/maxQ*100}%"></span></div></div>`).join("");
+  salida.hidden = false; mensaje.textContent = "Cálculo realizado. Revisa cada paso del procedimiento.";
+}
+function cargarEjemplo(){document.getElementById("entradaDatos").value="2, 4, 4, 6";document.getElementById("tipoCalculo").value="poblacion";calcularVarianza();}
+function limpiarLaboratorio(){document.getElementById("entradaDatos").value="";document.getElementById("salidaLab").hidden=true;document.getElementById("mensajeLab").textContent="Laboratorio limpio. Ingresa nuevos datos para comenzar.";}
+
+const respuestasVarianza = {p1:"b",p2:"a",p3:"c",p4:"b",p5:"a",p6:"c"};
+const explicacionesVarianza = [
+  "La varianza cuantifica la dispersión de los datos respecto a su media mediante las desviaciones elevadas al cuadrado.",
+  "En una población completa se divide entre N, que representa el número total de elementos.",
+  "La división entre n − 1 corrige el sesgo de la estimación de la varianza poblacional a partir de una muestra.",
+  "Si todos los valores son iguales a la media, todas las desviaciones son cero y la varianza también es cero.",
+  "Al elevar al cuadrado las desviaciones, la unidad original también queda elevada al cuadrado; por eso se expresa en m².",
+  "La desviación estándar se obtiene calculando la raíz cuadrada de la varianza y queda expresada en la unidad original."
+];
+document.getElementById("formEvaluacion").addEventListener("submit",e=>{
+  e.preventDefault();
+  let score=0,html="";
+  for(let i=1;i<=6;i++){
+    const selected=document.querySelector('input[name="p'+i+'"]:checked');
+    if(!selected){
+      document.getElementById("resultadoEvaluacion").classList.add("visible");
+      document.getElementById("calificacionTexto").textContent="Evaluación incompleta";
+      document.getElementById("detalleEvaluacion").textContent="Responde las seis preguntas antes de calificar.";
+      document.getElementById("retroalimentacion").innerHTML="";
+      return;
+    }
+    const ok=selected.value===respuestasVarianza["p"+i];
+    if(ok) score++;
+    html+="<p><strong>Pregunta "+i+":</strong> "+(ok?"Correcta. ":"Incorrecta. ")+explicacionesVarianza[i-1]+"</p>";
+  }
+  const porcentaje=Math.round(score/6*100);
+  document.getElementById("calificacionTexto").textContent="Calificación: "+(score/6*5).toFixed(1)+" / 5.0";
+  document.getElementById("detalleEvaluacion").textContent="Respuestas correctas: "+score+" de 6 ("+porcentaje+"%).";
+  document.getElementById("retroalimentacion").innerHTML=html;
+  document.getElementById("resultadoEvaluacion").classList.add("visible");
+});
+function reiniciarEvaluacion(){
+  document.getElementById("formEvaluacion").reset();
+  document.getElementById("resultadoEvaluacion").classList.remove("visible");
+}
+
+cargarProgreso();
+
+</script>
+</body>
+</html>

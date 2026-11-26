@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 1 | Introducción a la Estadística Descriptiva</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <link rel="stylesheet" th:href="@{/css/modulo-1.css}">
+</head>
+<body class="pagina-aprendizaje">
+
+<header class="barra-superior">
+    <a th:href="@{/dashboard}" class="marca-plataforma" aria-label="Volver al panel principal">
+        <span class="marca-icono" aria-hidden="true">
+            <svg viewBox="0 0 40 40">
+                <rect x="5" y="21" width="7" height="14" rx="2"></rect>
+                <rect x="16" y="13" width="7" height="22" rx="2"></rect>
+                <rect x="27" y="5" width="7" height="30" rx="2"></rect>
+                <path d="M5 16 L16 9 L23 11 L34 2" fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+        </span>
+        <span class="marca-texto"><strong>Estadística</strong> para Ingenieros</span>
+    </a>
+
+    <a th:href="@{/dashboard}" class="enlace-panel">
+        <span aria-hidden="true">←</span>
+        Volver al panel
+    </a>
+</header>
+
+<main class="contenedor-modulo">
+    <section class="hero-modulo">
+        <div class="hero-contenido">
+            <div class="ruta-modulo">
+                <span>RUTA DE APRENDIZAJE</span>
+                <span class="ruta-separador">/</span>
+                <span>MÓDULO 01</span>
+            </div>
+
+            <div class="hero-titulo">
+                
+                <div>
+                    <p class="sobrelinea">FUNDAMENTOS DE ESTADÍSTICA</p>
+                    <h1>Introducción a la Estadística Descriptiva</h1>
+                </div>
+            </div>
+
+            <p class="hero-descripcion">
+                Aprende a organizar, representar y comprender conjuntos de datos
+                mediante herramientas visuales que facilitan su interpretación.
+            </p>
+
+            <div class="hero-etiquetas">
+                <span><i class="punto-etiqueta"></i> Aprendizaje progresivo</span>
+                <span><i class="punto-etiqueta"></i> 3 temáticas</span>
+                <span><i class="punto-etiqueta"></i> Contenido académico</span>
+            </div>
+        </div>
+
+        <div class="hero-ilustracion" aria-hidden="true">
+            <div class="grafico-fondo">
+                <span class="barra barra-uno"></span>
+                <span class="barra barra-dos"></span>
+                <span class="barra barra-tres"></span>
+                <span class="barra barra-cuatro"></span>
+                <span class="linea-grafico"></span>
+                <span class="punto-grafico punto-a"></span>
+                <span class="punto-grafico punto-b"></span>
+                <span class="punto-grafico punto-c"></span>
+            </div>
+            <span class="decoracion-circulo circulo-uno"></span>
+            <span class="decoracion-circulo circulo-dos"></span>
+        </div>
+    </section>
+
+    <section class="introduccion-seccion">
+        <div>
+            <span class="etiqueta-seccion">TU RECORRIDO</span>
+            <h2>Explora las temáticas del módulo</h2>
+            <p>Selecciona una actividad para comenzar. Tu docente habilita los contenidos disponibles.</p>
+        </div>
+        <div class="resumen-tematicas">
+            <span class="resumen-icono" aria-hidden="true">▦</span>
+            <span><strong>03</strong><small>Temáticas</small></span>
+        </div>
+    </section>
+
+    <section class="lista-tematicas" aria-label="Temáticas de aprendizaje">
+
+        <article class="tarjeta-tematica">
+            <div class="tarjeta-cabecera">
+                <span class="indice-tematica">01</span>
+                <span class="icono-tematica icono-puntos" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <path d="M7 38H42" />
+                        <circle cx="11" cy="29" r="3" />
+                        <circle cx="19" cy="20" r="3" />
+                        <circle cx="27" cy="29" r="3" />
+                        <circle cx="35" cy="13" r="3" />
+                        <circle cx="41" cy="25" r="3" />
+                    </svg>
+                </span>
+                <span class="estado-tematica"
+                      th:if="${temasHabilitados.contains('diagrama-puntos')}">
+                    <i></i> Disponible
+                </span>
+                <span class="estado-tematica estado-bloqueado"
+                      th:unless="${temasHabilitados.contains('diagrama-puntos')}">
+                    <i></i> No disponible
+                </span>
+            </div>
+
+            <div class="tarjeta-cuerpo">
+                <span class="categoria-tematica">REPRESENTACIÓN GRÁFICA</span>
+                <h3>Diagrama de puntos</h3>
+                <p>
+                    Representa datos mediante puntos sobre una escala numérica
+                    para identificar concentraciones, frecuencias y patrones.
+                </p>
+            </div>
+
+            <div class="tarjeta-pie">
+                <span class="tipo-contenido">Temática 1 de 3</span>
+                <a th:if="${temasHabilitados.contains('diagrama-puntos')}"
+                   th:href="@{/modulos/1/diagrama-puntos}"
+                   class="boton-tematica">
+                    Comenzar <span aria-hidden="true">→</span>
+                </a>
+                <span th:unless="${temasHabilitados.contains('diagrama-puntos')}"
+                      class="boton-tematica boton-deshabilitado"
+                      aria-disabled="true">
+                    <span aria-hidden="true">🔒</span> Bloqueado
+                </span>
+            </div>
+        </article>
+
+        <article class="tarjeta-tematica">
+            <div class="tarjeta-cabecera">
+                <span class="indice-tematica">02</span>
+                <span class="icono-tematica icono-tallos" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <path d="M8 9V39M8 15H17M8 24H17M8 33H17" />
+                        <path d="M22 15H27M22 24H27M22 33H27" />
+                        <circle cx="34" cy="15" r="2" />
+                        <circle cx="40" cy="15" r="2" />
+                        <circle cx="34" cy="24" r="2" />
+                        <circle cx="40" cy="24" r="2" />
+                        <circle cx="34" cy="33" r="2" />
+                    </svg>
+                </span>
+                <span class="estado-tematica"
+                      th:if="${temasHabilitados.contains('tallos-hojas')}">
+                    <i></i> Disponible
+                </span>
+                <span class="estado-tematica estado-bloqueado"
+                      th:unless="${temasHabilitados.contains('tallos-hojas')}">
+                    <i></i> No disponible
+                </span>
+            </div>
+
+            <div class="tarjeta-cuerpo">
+                <span class="categoria-tematica">ORGANIZACIÓN DE DATOS</span>
+                <h3>Diagrama de tallos y hojas</h3>
+                <p>
+                    Organiza datos numéricos para observar su distribución,
+                    conservando los valores originales de cada observación.
+                </p>
+            </div>
+
+            <div class="tarjeta-pie">
+                <span class="tipo-contenido">Temática 2 de 3</span>
+                <a th:if="${temasHabilitados.contains('tallos-hojas')}"
+                   th:href="@{/modulos/1/tallos-hojas}"
+                   class="boton-tematica">
+                    Comenzar <span aria-hidden="true">→</span>
+                </a>
+                <span th:unless="${temasHabilitados.contains('tallos-hojas')}"
+                      class="boton-tematica boton-deshabilitado"
+                      aria-disabled="true">
+                    <span aria-hidden="true">🔒</span> Bloqueado
+                </span>
+            </div>
+        </article>
+
+        <article class="tarjeta-tematica">
+            <div class="tarjeta-cabecera">
+                <span class="indice-tematica">03</span>
+                <span class="icono-tematica icono-histograma" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <path d="M7 39H42M8 39V9" />
+                        <rect x="12" y="27" width="7" height="12" rx="1" />
+                        <rect x="20" y="17" width="7" height="22" rx="1" />
+                        <rect x="28" y="10" width="7" height="29" rx="1" />
+                        <rect x="36" y="23" width="6" height="16" rx="1" />
+                    </svg>
+                </span>
+                <span class="estado-tematica"
+                      th:if="${temasHabilitados.contains('histograma')}">
+                    <i></i> Disponible
+                </span>
+                <span class="estado-tematica estado-bloqueado"
+                      th:unless="${temasHabilitados.contains('histograma')}">
+                    <i></i> No disponible
+                </span>
+            </div>
+
+            <div class="tarjeta-cuerpo">
+                <span class="categoria-tematica">DISTRIBUCIÓN DE FRECUENCIAS</span>
+                <h3>Histograma</h3>
+                <p>
+                    Interpreta la distribución de datos agrupados en intervalos
+                    mediante barras que permiten comparar sus frecuencias.
+                </p>
+            </div>
+
+            <div class="tarjeta-pie">
+                <span class="tipo-contenido">Temática 3 de 3</span>
+                <a th:if="${temasHabilitados.contains('histograma')}"
+                   th:href="@{/modulos/1/histograma}"
+                   class="boton-tematica">
+                    Comenzar <span aria-hidden="true">→</span>
+                </a>
+                <span th:unless="${temasHabilitados.contains('histograma')}"
+                      class="boton-tematica boton-deshabilitado"
+                      aria-disabled="true">
+                    <span aria-hidden="true">🔒</span> Bloqueado
+                </span>
+            </div>
+        </article>
+
+    </section>
+
+    <aside class="nota-aprendizaje">
+        <span class="nota-icono" aria-hidden="true">✦</span>
+        <div>
+            <strong>Avanza a tu propio ritmo</strong>
+            <p>
+                Revisa cada temática en orden y aprovecha los recursos disponibles
+                para fortalecer tu comprensión de la estadística descriptiva.
+            </p>
+        </div>
+    </aside>
+
+    <footer class="pie-modulo">
+        <span>Estadística para Ingenieros</span>
+        <span>Espacio de aprendizaje</span>
+    </footer>
+</main>
+
+</body>
+</html>

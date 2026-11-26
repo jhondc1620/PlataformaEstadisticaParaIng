@@ -1,0 +1,1024 @@
+:root{
+
+  --azul-950:#102f55;
+
+  --azul-900:#174477;
+
+  --azul-800:#1d5b91;
+
+  --azul-700:#2676b5;
+
+  --azul-600:#3293c7;
+
+  --celeste:#eaf5fc;
+
+  --turquesa:#20a6a1;
+
+  --texto:#20364f;
+
+  --muted:#637b94;
+
+  --borde:#dce8f2;
+
+  --fondo:#f2f7fb;
+
+  --blanco:#fff;
+
+  --sombra:0 10px 28px rgba(20,61,99,.08);
+
+}
+
+
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body.pagina-grupo-docente{
+
+  min-height:100vh;
+
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+
+  background:radial-gradient(ellipse at 8% 0%,rgba(74,157,205,.12),transparent 34rem),var(--fondo);
+
+  color:var(--texto);
+
+  line-height:1.55;
+
+}
+
+
+
+/* ENCABEZADO COMPARTIDO */
+
+.encabezado-docente{
+
+  height:72px;width:100%;background:#fff;display:flex;align-items:center;
+
+  justify-content:space-between;padding:0 clamp(20px,4vw,56px);
+
+  border-bottom:1px solid #e4edf4;position:sticky;top:0;z-index:100;
+
+  box-shadow:0 3px 14px rgba(20,55,90,.04);
+
+}
+
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:#153b70;font-size:19px;font-weight:800}
+
+.logo-icono{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#153b70;color:#fff;border-radius:11px}
+
+.logo-icono svg{width:28px;height:28px}
+
+.logo-secundario{font-weight:450}
+
+.usuario-header{display:flex;align-items:center;gap:13px}
+
+.datos-usuario{display:flex;flex-direction:column;gap:2px;text-align:right}
+
+.datos-usuario strong{font-size:13px;color:#233d5c}
+
+.datos-usuario span{font-size:11px;color:#71869c}
+
+.avatar{width:40px;height:40px;border-radius:50%;background:#e6f1fc;color:#245b96;display:flex;align-items:center;justify-content:center;font-weight:800}
+
+.avatar-estatico{font-size:15px}
+
+
+
+/* CONTENIDO */
+
+.container{width:min(1180px,calc(100% - 44px));max-width:1180px;margin:28px auto 60px}
+
+.btn-volver{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;margin:0 0 19px;
+
+  border:1px solid #d8e5f0;border-radius:11px;background:#fff;color:var(--azul-800);
+
+  text-decoration:none;font-size:13px;font-weight:750;box-shadow:0 3px 10px rgba(24,58,94,.04);transition:.2s}
+
+.btn-volver:hover{background:#eaf4fb;transform:translateY(-1px)}
+
+.card{position:relative;background:#fff;border:1px solid var(--borde);border-radius:19px;padding:27px;
+
+  margin-bottom:21px;box-shadow:var(--sombra)}
+
+/* Tarjeta principal del grupo */
+
+.container > .card:first-of-type{
+
+  overflow:hidden;background:linear-gradient(118deg,#153f70 0%,#216fa5 65%,#2396ad 100%);
+
+  border:0;color:#fff;padding:30px 34px;min-height:178px
+
+}
+
+.container > .card:first-of-type:after{content:"";position:absolute;width:250px;height:250px;right:-45px;top:-125px;
+
+  border:1px solid rgba(255,255,255,.22);border-radius:50%;box-shadow:0 0 0 26px rgba(255,255,255,.05),0 0 0 54px rgba(255,255,255,.035);pointer-events:none}
+
+.grupo-etiqueta{color:rgba(255,255,255,.82);font-size:11px;font-weight:800;letter-spacing:1.7px;margin-bottom:7px}
+
+.grupo-codigo{color:#fff;font-size:clamp(31px,4vw,42px);font-weight:850;line-height:1.15;margin-bottom:8px}
+
+.grupo-descripcion{font-size:14px;color:rgba(255,255,255,.91);margin-bottom:15px}
+
+.estado-grupo{display:inline-block;padding:6px 12px;border-radius:30px;background:rgba(255,255,255,.16);
+
+  border:1px solid rgba(255,255,255,.24);color:#fff;font-size:11px;font-weight:750}
+
+
+
+/* MENSAJES */
+
+.alerta{padding:13px 16px;border-radius:12px;margin-bottom:16px;font-size:13px;font-weight:650}
+
+.alerta-exito{background:#e8f8f0;color:#16734b;border:1px solid #c9ead9}
+
+.alerta-error{background:#fff0f0;color:#b42332;border:1px solid #f2d0d3}
+
+
+
+/* TITULOS Y CONTADORES */
+
+.seccion-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:10px}
+
+.seccion-header h2{font-size:20px;color:var(--azul-950);font-weight:820;letter-spacing:-.3px;line-height:1.3}
+
+.seccion-header h3{font-size:16px;color:var(--azul-900);font-weight:760}
+
+.seccion-header p,.descripcion{color:var(--muted);font-size:13px;line-height:1.7}
+
+.descripcion{margin:8px 0 20px;max-width:790px}
+
+.contador{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:30px;
+
+  background:#edf5fb;border:1px solid #dceaf4;color:#526f89;font-size:11px;font-weight:700;white-space:nowrap}
+
+.contador strong{color:var(--azul-800)}
+
+
+
+/* PROGRESO: TARJETA DESPLEGABLE CERRADA POR DEFECTO */
+
+.progreso-grupo{background:#fff!important;color:var(--texto)!important;border:1px solid #d9e7f1!important;
+
+  padding:0!important;overflow:hidden;min-height:0!important}
+
+.progreso-grupo:after{display:none!important}
+
+.desplegable-progreso{width:100%}
+
+.progreso-resumen{list-style:none;display:flex;align-items:center;gap:14px;padding:21px 24px;cursor:pointer;
+
+  user-select:none;background:linear-gradient(100deg,#f5faff,#edf7fc);transition:background .2s}
+
+.progreso-resumen::-webkit-details-marker{display:none}
+
+.progreso-resumen:hover{background:#e8f4fb}
+
+.progreso-icono{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:13px;
+
+  background:#dceefa;color:#17649c;font-size:25px;font-weight:800}
+
+.progreso-titulo{display:flex;flex-direction:column;gap:2px;min-width:0}
+
+.progreso-titulo strong{font-size:16px;color:#153e68;font-weight:820}
+
+.progreso-titulo small{font-size:12px;color:#637e98}
+
+.progreso-accion{margin-left:auto;display:flex;align-items:center;gap:10px;color:#17699f;font-size:12px;font-weight:800;white-space:nowrap}
+
+.flecha-desplegable{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#dceefa;font-size:19px;transition:transform .2s}
+
+.desplegable-progreso[open] .flecha-desplegable{transform:rotate(180deg)}
+
+.progreso-contenido{padding:0 24px 24px;border-top:1px solid #e7eff5}
+
+.resumen-progreso{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+
+.indicador-progreso{background:#f7fbfe;border:1px solid #dceaf4;border-left:3px solid #2b8fc1;border-radius:13px;padding:17px}
+
+.indicador-progreso span{display:block;color:#58738d;font-size:12px;margin-bottom:7px}
+
+.indicador-progreso strong{font-size:27px;line-height:1.1;color:#175b91;font-weight:850}
+
+.tabla-responsive{width:100%;overflow-x:auto;border:1px solid #dce8f1;border-radius:13px}
+
+.tabla-progreso{width:100%;border-collapse:collapse;min-width:650px;background:#fff}
+
+.tabla-progreso th,.tabla-progreso td{padding:14px;border-bottom:1px solid #e8eff5;text-align:left;font-size:12px}
+
+.tabla-progreso th{background:#edf5fb;color:#315675;font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.35px}
+
+.tabla-progreso td{color:#425d76}
+
+.tabla-progreso td strong{color:#1b4f7d}
+
+.tabla-progreso td small{display:block;color:#71869b;margin-top:4px}
+
+.tabla-progreso tbody tr:last-child td{border-bottom:0}
+
+.barra-progreso{width:125px;height:7px;margin-top:7px;background:#e4edf4;border-radius:20px;overflow:hidden}
+
+.barra-progreso-valor{height:100%;background:linear-gradient(90deg,#2585bd,#20aaa5);border-radius:20px}
+
+
+
+/* LISTAS Y ESTUDIANTES */
+
+.lista-estudiantes{display:flex;flex-direction:column;gap:10px}
+
+.estudiante-item{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:15px 17px;
+
+  background:#fff;border:1px solid #dfe9f1;border-radius:13px;transition:.18s}
+
+.estudiante-item:hover{border-color:#b9d5e8;box-shadow:0 6px 17px rgba(25,75,120,.06);transform:translateY(-1px)}
+
+.estudiante-info{min-width:0}
+
+.estudiante-info h3{color:#173e66;font-size:14px;font-weight:780;margin-bottom:4px;overflow-wrap:anywhere}
+
+.estudiante-info p{color:#647f98;font-size:12px;overflow-wrap:anywhere}
+
+.estado{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;margin-top:7px}
+
+.estado-disponible,.estado-inscrito{background:#e6f7ef;color:#167c58}
+
+.estado-otro-grupo{background:#fff4df;color:#95610e}
+
+.estado-pendiente{background:#eaf3ff;color:#2864a7}
+
+.btn,.btn-tema{border:0;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.18s}
+
+.btn-invitar{background:linear-gradient(135deg,#216db0,#2d91c2);color:#fff}
+
+.btn-invitar:hover{background:#185d98;box-shadow:0 5px 12px rgba(26,86,145,.16);transform:translateY(-1px)}
+
+.btn-retirar{background:#fff0f0;color:#b63842}
+
+.btn-retirar:hover{background:#ffe1e1}
+
+.btn-deshabilitado{background:#eef2f6;color:#718096;cursor:not-allowed}
+
+.buscador{display:block;width:100%;padding:13px 15px;margin:0 0 16px;border:1px solid #d7e5ef;border-radius:11px;
+
+  color:var(--texto);background:#fbfdff;font:inherit;font-size:13px;outline:0}
+
+.buscador:focus{border-color:#69a8d0;box-shadow:0 0 0 4px rgba(45,127,192,.11);background:#fff}
+
+.separador{border:0;border-top:1px solid #e7eef4;margin:25px 0}
+
+.vacio{color:#647e96;background:#f7fafc;border:1px dashed #d7e4ed;border-radius:12px;padding:16px;text-align:center;font-size:12px}
+
+
+
+/* MÓDULOS Y TEMAS */
+
+.modulo-admin{border:1px solid #dce8f1;border-radius:14px;padding:15px;background:#fbfdff}
+
+.modulo-admin+.modulo-admin{margin-top:12px}
+
+.lista-temas{display:flex;flex-direction:column;gap:9px;margin-top:15px;padding:15px;background:#f0f7fc;border:1px solid #dceaf3;border-radius:12px}
+
+.lista-temas h4{color:#1b4f7b;font-size:13px;margin-bottom:3px}
+
+.tema-item{display:flex;justify-content:space-between;align-items:center;gap:13px;padding:12px 13px;background:#fff;border:1px solid #dce8f1;border-radius:10px}
+
+.tema-nombre{color:#314f6b;font-size:12px;font-weight:700}
+
+.estado-tema{display:block;margin-top:4px;font-size:10px;font-weight:800}
+
+.tema-habilitado{color:#16805b}
+
+.tema-bloqueado{color:#b64b52}
+
+.btn-tema{background:#e8f2fa;color:#1e6497}
+
+.btn-tema.btn-retirar{background:#fff0f0;color:#b63842}
+
+.btn-tema.btn-invitar{background:#e5f3fc;color:#17699f}
+
+
+
+/* RESPONSIVE */
+
+@media(max-width:850px){
+
+  .resumen-progreso{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+}
+
+@media(max-width:650px){
+
+  .encabezado-docente{height:64px;padding:0 15px}
+
+  .logo{font-size:15px;gap:8px}
+
+  .logo-icono{width:35px;height:35px}
+
+  .datos-usuario{display:none}
+
+  .container{width:calc(100% - 26px);margin:18px auto 40px}
+
+  .card{padding:19px;border-radius:15px}
+
+  .container > .card:first-of-type{padding:24px 22px;min-height:160px}
+
+  .seccion-header{align-items:flex-start;flex-direction:column}
+
+  .estudiante-item{align-items:flex-start;flex-direction:column}
+
+  .estudiante-item form,.estudiante-item .btn{width:100%}
+
+  .tema-item{align-items:flex-start;flex-direction:column}
+
+  .tema-item form,.btn-tema{width:100%}
+
+  .resumen-progreso{grid-template-columns:1fr;gap:10px}
+
+  .progreso-resumen{padding:16px;gap:10px}
+
+  .progreso-titulo strong{font-size:14px}
+
+  .progreso-titulo small{font-size:11px}
+
+  .progreso-accion{font-size:0;gap:0}
+
+  .progreso-accion .flecha-desplegable{font-size:19px}
+
+  .progreso-contenido{padding:0 14px 16px}
+
+  .indicador-progreso{padding:14px}
+
+  .tabla-progreso th,.tabla-progreso td{padding:11px}
+
+}
+
+/* AJUSTES VISUALES Y COMPONENTES NUEVOS */
+body.pagina-grupo-docente{background:radial-gradient(ellipse at 8% 0%,rgba(58,145,201,.13),transparent 34rem),#f1f6fb;color:#20364f}
+.encabezado-docente{height:72px;width:100%;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,4vw,56px);border-bottom:1px solid #dce8f2;position:sticky;top:0;z-index:100;box-shadow:0 3px 14px rgba(20,55,90,.06)}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:#153b70;font-size:18px;font-weight:800}
+.logo-icono{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#174477;color:#fff;border-radius:11px}
+.logo-icono svg{width:28px;height:28px}
+.logo-secundario{font-weight:500}
+.etiqueta-panel{font-size:13px;font-weight:700;color:#28699b;background:#eaf4fc;padding:9px 14px;border-radius:999px}
+.container{width:min(1180px,calc(100% - 44px));max-width:1180px;margin:28px auto 60px}
+.card{background:#fff;border:1px solid #dce8f2;border-radius:19px;padding:27px;margin-bottom:21px;box-shadow:0 10px 28px rgba(20,61,99,.08)}
+.progreso-grupo{background:#fff!important;color:#20364f!important;overflow:hidden}
+.progreso-grupo h2{color:#153b70!important}
+.progreso-grupo .seccion-header p{color:#617b96!important}
+.progreso-grupo .indicador-progreso{background:linear-gradient(145deg,#f7fbff,#edf6fd)!important;border:1px solid #d8e8f5!important;color:#25496e!important;border-left:4px solid #2697c5!important}
+.progreso-grupo .indicador-progreso span{color:#587590!important}
+.progreso-grupo .indicador-progreso strong{color:#15558c!important}
+.progreso-grupo .tabla-responsive{background:#fff;border:1px solid #dce8f2;border-radius:14px;overflow:auto}
+.progreso-grupo .tabla-progreso{width:100%;border-collapse:collapse;background:#fff;color:#29445f}
+.progreso-grupo .tabla-progreso th{background:#edf5fb;color:#315b7f;font-weight:800}
+.progreso-grupo .tabla-progreso td{background:#fff;color:#49627a;border-top:1px solid #e3edf5}
+.progreso-grupo .tabla-progreso small{display:block;color:#71869b}
+.contenido-progreso[hidden]{display:none!important}
+.progreso-encabezado{align-items:center;gap:18px}
+.btn-desplegar-progreso{display:inline-flex;align-items:center;gap:12px;border:1px solid #cfe1ef;background:#edf6fc;color:#185987;border-radius:11px;padding:11px 15px;font:700 13px inherit;cursor:pointer;transition:background .2s,transform .2s}
+.btn-desplegar-progreso:hover{background:#dceefa;transform:translateY(-1px)}
+.flecha-progreso{font-size:19px;line-height:1;transition:transform .2s}
+.btn-desplegar-progreso[aria-expanded="true"] .flecha-progreso{transform:rotate(180deg)}
+@media(max-width:700px){.encabezado-docente{height:auto;min-height:66px;padding:12px 17px}.logo{font-size:14px}.logo-icono{width:35px;height:35px}.etiqueta-panel{font-size:11px;padding:7px 10px}.container{width:calc(100% - 28px);margin:18px auto 40px}.card{padding:19px}.progreso-encabezado{align-items:flex-start;flex-direction:column}.btn-desplegar-progreso{width:100%;justify-content:center}}
+
+
+/* ACORDEÓN DE MÓDULOS: cerrados por defecto */
+.modulo-desplegable {
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+}
+.modulo-desplegable > .modulo-resumen {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 70px;
+  padding: 17px 20px;
+  list-style: none;
+  cursor: pointer;
+  background: linear-gradient(105deg, #f7fbff, #edf6fc);
+  border-radius: 13px;
+  user-select: none;
+}
+.modulo-desplegable > .modulo-resumen::-webkit-details-marker {
+  display: none;
+}
+.modulo-resumen-titulo {
+  color: #153e68;
+  font-size: 15px;
+  font-weight: 800;
+  flex: 1;
+}
+.modulo-resumen .estado {
+  margin: 0;
+  flex: 0 0 auto;
+}
+.flecha-modulo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #dceefa;
+  color: #17649c;
+  font-size: 20px;
+  transition: transform .2s ease;
+}
+.modulo-desplegable[open] > .modulo-resumen {
+  border-bottom: 1px solid #e2edf5;
+}
+.modulo-desplegable[open] .flecha-modulo {
+  transform: rotate(180deg);
+}
+.modulo-contenido {
+  padding: 16px;
+}
+.modulo-contenido > .estudiante-item {
+  margin-bottom: 12px;
+}
+.modulo-contenido .lista-temas {
+  margin-top: 0;
+}
+@media (max-width: 650px) {
+  .modulo-desplegable > .modulo-resumen {
+    gap: 9px;
+    padding: 14px;
+  }
+  .modulo-resumen-titulo {
+    font-size: 13px;
+  }
+  .modulo-contenido {
+    padding: 12px;
+  }
+}
+
+
+/* Estados de guardado asíncrono */
+#avisoEstadoGuardado,
+#avisoEstadoError {
+  margin: 0 0 14px;
+  padding: 11px 15px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#avisoEstadoGuardado[hidden],
+#avisoEstadoError[hidden] {
+  display: none !important;
+}
+form[action*="/modulos/"][action$="/estado"] button[aria-busy="true"] {
+  opacity: .7;
+  cursor: wait;
+}
+form[action*="/modulos/"][action$="/estado"] button:disabled {
+  cursor: wait;
+}
+
+/* =========================================================
+   REDISEÑO INSTITUCIONAL — GESTIÓN DE GRUPO
+   Hoja de estilos única para grupo-detalle.html
+   ========================================================= */
+:root{
+  --gd-ink:#17324d;
+  --gd-ink-2:#294a67;
+  --gd-muted:#6c8194;
+  --gd-blue:#17679b;
+  --gd-blue-2:#2388b9;
+  --gd-cyan:#31a6b8;
+  --gd-line:#dce6ed;
+  --gd-soft:#f4f8fb;
+  --gd-white:#fff;
+  --gd-green:#16845e;
+  --gd-shadow:0 12px 32px rgba(22,55,82,.065);
+}
+body.pagina-grupo-docente{
+  background:#f3f6f8;
+  color:var(--gd-ink);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  line-height:1.48;
+}
+.encabezado-docente{
+  height:76px;padding:0 clamp(22px,5vw,76px);background:#fff;
+  border-bottom:1px solid #e5ebef;box-shadow:none;
+}
+.logo{font-size:18px;letter-spacing:-.35px;color:#173e62}
+.logo-icono{width:42px;height:42px;border-radius:12px;background:#174b75}
+.etiqueta-panel{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:8px;
+  background:#edf4f8;color:#285d80;font-size:12px;font-weight:750;text-decoration:none;
+}
+.container{width:min(1320px,calc(100% - 64px));max-width:1320px;margin:30px auto 64px}
+.btn-volver{border:0;background:transparent;box-shadow:none;padding:7px 0;margin:0 0 14px;color:#28688f}
+.btn-volver:hover{background:transparent;transform:translateX(-3px)}
+.card{
+  padding:26px 30px;margin-bottom:18px;border:1px solid var(--gd-line);border-radius:14px;
+  background:#fff;box-shadow:0 3px 14px rgba(25,55,78,.025);
+}
+/* Encabezado del aula: menos banner publicitario, más ficha institucional */
+.container > .card:first-of-type{
+  min-height:0;padding:25px 30px 24px;border:1px solid #d6e2ea;border-left:5px solid #287da8;
+  border-radius:13px;background:#fff;color:var(--gd-ink);box-shadow:var(--gd-shadow);overflow:hidden;
+}
+.container > .card:first-of-type:after{display:none}
+.grupo-etiqueta{color:#6e8799;font-size:10px;letter-spacing:1.45px;margin-bottom:5px}
+.grupo-codigo{color:#173e5e;font-size:32px;line-height:1.12;font-weight:800;margin-bottom:5px}
+.grupo-descripcion{color:#708496;font-size:13px;margin-bottom:11px}
+.estado-grupo{background:#edf6f2;border:1px solid #d7ebe2;color:#237557;padding:5px 10px;font-size:10px}
+.seccion-header{align-items:center;margin-bottom:8px}
+.seccion-header h2{font-size:18px;letter-spacing:-.25px;color:#1a3d59;font-weight:780}
+.seccion-header h3{font-size:15px;color:#234b68}
+.descripcion,.seccion-header p{font-size:12px;color:#718596;line-height:1.6}
+.descripcion{margin:6px 0 17px;max-width:850px}
+.contador{padding:6px 10px;border:1px solid #e0e9ef;border-radius:7px;background:#f5f8fa;color:#62798c;font-size:10px}
+.contador strong{color:#286d98}
+.alerta{border-radius:9px;padding:11px 14px;font-size:12px}
+/* Progreso como una franja de acceso, no una tarjeta gigante */
+.progreso-grupo{border-radius:11px!important;margin:16px 0 18px!important;box-shadow:none!important}
+.progreso-encabezado{padding:15px 18px;margin:0!important;align-items:center!important;background:#f7fafc}
+.progreso-encabezado h2{font-size:15px!important}
+.progreso-encabezado p{font-size:11px!important}
+.btn-desplegar-progreso{border:1px solid #d6e3eb;border-radius:7px;background:#fff;color:#28688f;padding:9px 12px;font-size:11px;font-weight:700;cursor:pointer;transition:.18s}
+.btn-desplegar-progreso:hover{background:#edf5f9;border-color:#b8d0df}
+.contenido-progreso{padding:17px 18px 19px;border-top:1px solid #e7edf1}
+.resumen-progreso{gap:10px;margin:0 0 15px}
+.indicador-progreso{padding:13px 15px;border:1px solid #e1e9ee;border-left:3px solid #4b91b5;border-radius:9px;background:#fafcfd}
+.indicador-progreso span{font-size:10px;color:#738697;margin-bottom:5px}
+.indicador-progreso strong{font-size:23px;color:#245d80}
+.tabla-responsive{border-radius:9px;border-color:#e1e9ee}
+.tabla-progreso th{background:#f2f6f8;color:#526e82;font-size:10px;letter-spacing:.3px}
+.tabla-progreso th,.tabla-progreso td{padding:11px 13px;font-size:11px}
+.tabla-progreso tbody tr:hover{background:#f8fbfc}
+.barra-progreso{height:6px;width:110px}
+/* Módulos: acordeón limpio con estados y jerarquía */
+.lista-estudiantes{gap:9px}
+.modulo-admin.modulo-desplegable{
+  overflow:hidden;border:1px solid #dce6ed;border-radius:11px;background:#fff;
+  box-shadow:none;transition:border-color .18s,box-shadow .18s;
+}
+.modulo-admin.modulo-desplegable:hover{border-color:#bfd2df;box-shadow:0 5px 16px rgba(24,62,91,.045)}
+.modulo-resumen{
+  min-height:67px;display:flex;align-items:center;gap:14px;padding:13px 17px;
+  list-style:none;cursor:pointer;background:#fff;transition:background .18s;
+}
+.modulo-resumen::-webkit-details-marker{display:none}
+.modulo-resumen:hover{background:#f7fafc}
+.modulo-resumen-titulo{flex:1;min-width:0;color:#23435e;font-size:13px;font-weight:760;line-height:1.4}
+.modulo-resumen .estado{margin:0;white-space:nowrap}
+.flecha-modulo{width:27px;height:27px;display:grid;place-items:center;border:1px solid #e0e8ed;border-radius:7px;background:#f6f9fb;color:#52748c;font-size:17px;transition:transform .2s}
+.modulo-desplegable[open] .flecha-modulo{transform:rotate(180deg)}
+.modulo-contenido{padding:0 16px 15px;border-top:1px solid #edf1f4;background:#fbfcfd}
+.modulo-contenido > .modulo-admin{padding:13px 0 0;background:transparent;border:0;box-shadow:none}
+.modulo-contenido .estudiante-item{padding:11px 13px;border-radius:8px;background:#fff}
+.modulo-contenido .estudiante-item:hover{transform:none;box-shadow:none}
+.modulo-contenido .tema-item{border-bottom:1px solid #e8eef2;padding:12px 10px}
+.tema-nombre{font-size:12px;color:#2d4e68;font-weight:680}
+.estado,.estado-tema{font-size:9px;letter-spacing:.1px}
+.btn,.btn-tema{border-radius:7px;padding:8px 11px;font-size:10px;font-weight:750}
+.btn-invitar{background:#216f9e;box-shadow:none}
+.btn-invitar:hover{background:#185d86;transform:none;box-shadow:none}
+.btn-retirar{background:#fff1f0;color:#a94a46;border:1px solid #f2d8d5}
+.btn-deshabilitado{border:1px solid #e2e8ed}
+/* Bloques de estudiantes y gestión */
+.container > section.card:not(:first-of-type){padding:23px 26px}
+.container > section.card:not(:first-of-type) .seccion-header{padding-bottom:11px;border-bottom:1px solid #edf1f4}
+.buscador,input.buscador{width:min(100%,430px);min-height:42px;border:1px solid #dce5eb;border-radius:8px;background:#fbfdfe;padding:10px 13px;color:#29485f;font-size:12px;outline:none}
+.buscador:focus{border-color:#78aeca;box-shadow:0 0 0 3px rgba(58,139,178,.11)}
+.estudiante-item{padding:12px 14px;border:1px solid #e2e9ee;border-radius:9px;box-shadow:none;transition:border-color .16s,background .16s}
+.estudiante-item:hover{border-color:#c4d7e2;background:#fbfdfe;box-shadow:none;transform:none}
+.estudiante-info h3{font-size:12px;color:#294a64;margin-bottom:2px}
+.estudiante-info p{font-size:11px;color:#7b8d9b}
+.separador{border:0;border-top:1px solid #e8edf1;margin:22px 0}
+.vacio{padding:17px;border:1px dashed #d9e4eb;border-radius:8px;background:#fafcfd;color:#8293a0;font-size:12px;text-align:center}
+/* Estados sobrios */
+.estado-disponible,.estado-inscrito{background:#eaf5ef;color:#267653}
+.estado-otro-grupo{background:#fff5e7;color:#94631c}
+.estado-pendiente{background:#edf3f8;color:#4c6d86}
+/* Responsive */
+@media(max-width:800px){
+ .container{width:calc(100% - 30px);margin:20px auto 40px}
+ .card,.container > section.card:not(:first-of-type){padding:19px}
+ .container > .card:first-of-type{padding:20px}
+ .resumen-progreso{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .progreso-encabezado{align-items:flex-start!important;flex-direction:column}
+ .btn-desplegar-progreso{width:100%}
+}
+@media(max-width:520px){
+ .encabezado-docente{height:66px;padding:0 15px}
+ .logo{font-size:15px;gap:8px}.logo-icono{width:36px;height:36px}
+ .container{width:calc(100% - 22px)}
+ .grupo-codigo{font-size:27px}
+ .modulo-resumen{gap:8px;padding:12px}
+ .modulo-resumen-titulo{font-size:11px}
+ .modulo-resumen .estado{font-size:8px;padding:4px 6px}
+ .resumen-progreso{grid-template-columns:1fr 1fr}
+ .indicador-progreso{padding:11px}
+ .indicador-progreso strong{font-size:20px}
+ .estudiante-item{align-items:flex-start;flex-wrap:wrap}
+ .estudiante-item form,.estudiante-item button{max-width:100%}
+}
+
+
+/* ================================================================
+   NUEVA EXPERIENCIA DE GESTIÓN DEL AULA — navegación por secciones
+   ================================================================ */
+:root{--aula-ink:#183b58;--aula-muted:#71869a;--aula-line:#dce7ee;--aula-blue:#176b9b;--aula-soft:#f3f8fb}
+body.pagina-grupo-docente{background:#f3f6f8}
+.container{width:min(1440px,calc(100% - 64px));max-width:1440px;margin:24px auto 60px}
+.container > .card:first-of-type{
+  display:flex;flex-direction:column;justify-content:center;min-height:150px!important;
+  padding:24px 30px!important;border:1px solid #dbe6ed!important;border-left:5px solid #267da7!important;
+  border-radius:13px!important;background:#fff!important;color:var(--aula-ink)!important;
+  box-shadow:0 5px 18px rgba(24,57,82,.045)!important
+}
+.container > .card:first-of-type:before{content:"AULA / ESPACIO DE APRENDIZAJE";display:block;margin-bottom:7px;color:#7a91a2;font-size:10px;font-weight:800;letter-spacing:1.35px}
+.grupo-etiqueta{display:none!important}
+.grupo-codigo{color:#173f60!important;font-size:clamp(28px,3vw,36px)!important;margin:0 0 4px!important}
+.grupo-descripcion{color:#71869a!important;margin:0 0 9px!important}
+.estado-grupo{width:max-content;background:#edf6f2!important;color:#267454!important;border:1px solid #d8eae1!important}
+.aula-tabs{
+  position:sticky;top:76px;z-index:80;display:flex;align-items:center;gap:5px;
+  margin:17px 0 19px;padding:7px;background:rgba(255,255,255,.96);
+  border:1px solid #dce6ec;border-radius:12px;box-shadow:0 5px 18px rgba(22,53,77,.055);
+  backdrop-filter:blur(12px)
+}
+.aula-tab{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;
+  padding:0 20px;border:0;border-radius:8px;background:transparent;color:#647d90;font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer;transition:background .18s,color .18s}
+.aula-tab:hover{background:#f1f6f9;color:#285b7d}
+.aula-tab.is-active{background:#eaf3f8;color:#145d89;box-shadow:inset 0 0 0 1px #d8e8f1}
+.aula-tab-icon{display:grid;place-items:center;width:23px;height:23px;border-radius:6px;background:#fff;color:#357da5;font-size:16px}
+.aula-tab.is-active .aula-tab-icon{background:#d9ebf5;color:#155f8d}
+.aula-panels{min-width:0}
+.aula-panel{animation:aulaPanelIn .22s ease both;min-width:0}
+.aula-panel[hidden]{display:none!important}
+@keyframes aulaPanelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.aula-panel-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:4px 2px 16px}
+.aula-kicker{display:block;margin-bottom:5px;color:#63849a;font-size:9px;font-weight:850;letter-spacing:1.45px}
+.aula-panel-heading h2{color:#183e5b;font-size:22px;font-weight:800;letter-spacing:-.55px;line-height:1.2}
+.aula-panel-heading p{margin-top:5px;color:#788b9b;font-size:12px;line-height:1.5}
+.aula-panel-count{flex:0 0 auto;padding:7px 11px;border:1px solid #dce7ed;border-radius:7px;background:#fff;color:#59778d;font-size:10px;font-weight:750}
+.aula-overview-content>.progreso-grupo{margin:0!important;border:1px solid #dce6ec!important;border-radius:12px!important;background:#fff!important}
+.aula-overview-content .progreso-encabezado{padding:20px 22px!important;background:#fff!important}
+.aula-overview-content .progreso-encabezado h2{font-size:16px!important;color:#1b405d!important}
+.aula-overview-content .progreso-encabezado p{font-size:12px!important}
+.aula-course-content>.aula-academic-card{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.aula-academic-card>.lista-estudiantes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:start}
+.aula-academic-card .modulo-admin.modulo-desplegable{border:1px solid #dce6ed;border-radius:12px;background:#fff;overflow:hidden;min-width:0}
+.aula-academic-card .modulo-resumen{min-height:126px;align-items:flex-start;flex-wrap:wrap;align-content:flex-start;gap:10px;padding:17px 16px;background:#fff}
+.aula-academic-card .modulo-resumen:before{content:"";display:block;width:32px;height:4px;border-radius:5px;background:#2e83ad;flex-basis:100%;order:-1}
+.aula-academic-card .modulo-desplegable:nth-child(2) .modulo-resumen:before{background:#259b99}
+.aula-academic-card .modulo-desplegable:nth-child(3) .modulo-resumen:before{background:#6d83b5}
+.aula-academic-card .modulo-resumen-titulo{flex-basis:100%;font-size:14px;line-height:1.45;color:#1d4562}
+.aula-academic-card .modulo-resumen .estado{margin-right:auto}
+.aula-academic-card .flecha-modulo{margin-left:auto}
+.aula-academic-card .modulo-contenido{padding:0 14px 14px;background:#f8fafb}
+.aula-academic-card .modulo-contenido>.modulo-admin{padding-top:12px}
+.aula-academic-card .modulo-contenido .estudiante-item{border:1px solid #e4ebef}
+.aula-people-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.aula-people-content>section.card{margin:0!important;padding:20px!important;border:1px solid #dce6ec!important;border-radius:12px!important;box-shadow:0 3px 12px rgba(24,57,82,.025)!important;min-width:0}
+.aula-people-content>section.card:first-child{grid-column:1/-1}
+.aula-people-content>section.card .seccion-header{padding-bottom:12px;border-bottom:1px solid #edf1f4}
+.aula-people-content>section.card .seccion-header h2{font-size:16px}
+.aula-people-content .lista-estudiantes{gap:8px}
+.aula-people-content .estudiante-item{padding:12px 14px;background:#fff}
+.aula-people-content .descripcion{margin:10px 0 14px}
+.aula-people-content .separador{margin:17px 0}
+.aula-people-content .buscador{max-width:100%;margin-bottom:9px}
+.alerta{position:relative;z-index:2}
+@media(max-width:1050px){.aula-academic-card>.lista-estudiantes{grid-template-columns:1fr}.aula-academic-card .modulo-resumen{min-height:88px}.container{width:min(100% - 38px,1000px)}}
+@media(max-width:760px){.container{width:calc(100% - 28px);margin:17px auto 40px}.aula-tabs{top:66px;overflow-x:auto;justify-content:flex-start}.aula-tab{flex:0 0 auto;padding:0 14px}.aula-panel-heading h2{font-size:19px}.aula-people-content{grid-template-columns:1fr}.aula-people-content>section.card:first-child{grid-column:auto}.aula-panel-heading{align-items:flex-start}.aula-panel-count{display:none}}
+@media(max-width:480px){.aula-tab{font-size:11px;gap:6px;padding:0 11px}.aula-tab-icon{width:20px;height:20px}.container > .card:first-of-type{padding:19px!important}.grupo-codigo{font-size:27px!important}.aula-panel-heading p{max-width:280px}}
+
+
+/* =========================================================
+   REDISEÑO INSTITUCIONAL 2.0 — gestión del aula
+   Distribución por tareas, módulos y sub-secciones.
+   ========================================================= */
+:root {
+  --aula-ink:#173b5d;
+  --aula-muted:#66809a;
+  --aula-line:#dce8f1;
+  --aula-blue:#176da5;
+  --aula-blue-2:#2b91bd;
+  --aula-pale:#f1f7fb;
+  --aula-teal:#13a6a0;
+  --aula-shadow:0 14px 34px rgba(27,75,111,.08);
+}
+body.pagina-grupo-docente {
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(58,151,196,.10),transparent 30rem),
+    linear-gradient(180deg,#f4f8fb 0%,#edf4f8 100%);
+  color:var(--aula-ink);
+}
+.encabezado-docente {
+  min-height:76px;
+  padding:0 clamp(22px,5vw,76px);
+  background:rgba(255,255,255,.96);
+  border-bottom:1px solid #e3edf4;
+  box-shadow:0 4px 18px rgba(28,70,101,.035);
+}
+.encabezado-docente .logo {font-size:17px;letter-spacing:-.35px}
+.encabezado-docente .logo-icono,.logo-icono {
+  width:42px;height:42px;border-radius:13px;
+  background:#e8f4fb;color:#1477ad;
+  box-shadow:inset 0 0 0 1px #d5eaf6;
+}
+.etiqueta-panel {
+  padding:10px 16px;border-radius:999px;
+  color:#176da5;background:#edf6fc;border:1px solid #dcecf6;
+  font-weight:700;transition:.2s ease;
+}
+.etiqueta-panel:hover {background:#dff0fa;transform:translateY(-1px)}
+.container {
+  width:min(1320px,calc(100% - 56px));
+  max-width:1320px;margin:30px auto 64px;
+  display:flex;flex-direction:column;gap:20px;
+}
+.container > section.card:first-child {
+  position:relative;overflow:hidden;
+  min-height:158px;padding:30px 36px;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  border:0;border-radius:22px;
+  color:white;
+  background:linear-gradient(112deg,#123f69 0%,#176b9c 54%,#2199ad 100%);
+  box-shadow:0 18px 36px rgba(21,89,132,.17);
+}
+.container > section.card:first-child:after {
+  content:"";position:absolute;width:310px;height:310px;right:5%;top:-190px;
+  border:1px solid rgba(255,255,255,.22);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 48px rgba(255,255,255,.035);
+}
+.grupo-etiqueta {font-size:10px;letter-spacing:2px;font-weight:800;color:#bde8f7;margin:0 0 8px}
+.grupo-codigo {font-size:clamp(30px,4vw,42px);letter-spacing:-1.3px;margin:0;color:white}
+.grupo-descripcion {margin:5px 0 13px;color:rgba(255,255,255,.82);font-size:14px}
+.estado-grupo {background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:white;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:700}
+.aula-tabs {
+  position:sticky;top:10px;z-index:20;
+  display:flex;gap:7px;align-items:center;
+  padding:8px;width:max-content;max-width:100%;
+  border:1px solid #dce8f1;border-radius:17px;
+  background:rgba(255,255,255,.94);
+  box-shadow:0 10px 26px rgba(29,74,108,.09);
+  backdrop-filter:blur(12px);
+}
+.aula-tab {
+  min-height:46px;padding:0 20px;border:0;border-radius:11px;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  background:transparent;color:#607b93;font-size:13px;font-weight:750;
+  cursor:pointer;transition:background .2s,color .2s,transform .2s;
+}
+.aula-tab:hover {background:#f0f6fa;color:#1c6f9f}
+.aula-tab.is-active {
+  color:white;background:linear-gradient(110deg,#176da5,#2697b6);
+  box-shadow:0 6px 14px rgba(23,109,165,.2);
+}
+.aula-tab-icon {font-size:17px;line-height:1}
+.aula-panels {min-width:0}
+.aula-panel {
+  animation:aulaEnter .28s ease both;
+  padding:28px clamp(20px,3vw,34px) 34px;
+  border:1px solid #e0eaf2;border-radius:22px;
+  background:rgba(255,255,255,.94);
+  box-shadow:var(--aula-shadow);
+}
+.aula-panel[hidden],.personas-subpanel[hidden],.modulo-workspace-card[hidden] {display:none!important}
+@keyframes aulaEnter {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.aula-panel-heading {
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid #eaf0f5;
+}
+.aula-kicker {display:block;margin-bottom:6px;color:#2185ae;font-size:10px;letter-spacing:1.8px;font-weight:850}
+.aula-panel-heading h2 {margin:0;color:#173e60;font-size:25px;letter-spacing:-.7px}
+.aula-panel-heading p {margin:6px 0 0;color:#72889c;font-size:13px;line-height:1.5}
+.aula-panel-count {flex:none;padding:8px 13px;border-radius:999px;background:#eaf5fb;color:#176d9f;font-size:11px;font-weight:800}
+.aula-academic-card {margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.aula-course-content {min-width:0}
+.modulo-workspace {
+  display:grid;grid-template-columns:minmax(235px, .31fr) minmax(0,1fr);
+  gap:20px;align-items:start;
+}
+.modulo-selector {
+  display:flex;flex-direction:column;gap:9px;
+  padding:10px;border:1px solid #e1ebf3;border-radius:17px;
+  background:linear-gradient(180deg,#f7fafc,#f1f6fa);
+}
+.modulo-selector-item {
+  width:100%;min-height:83px;padding:13px 12px;
+  display:grid;grid-template-columns:38px minmax(0,1fr) 15px;gap:11px;align-items:center;
+  text-align:left;border:1px solid transparent;border-radius:12px;
+  background:transparent;color:#315572;cursor:pointer;transition:.2s ease;
+}
+.modulo-selector-item:hover {background:white;border-color:#dce9f2;transform:translateX(2px)}
+.modulo-selector-item.is-active {
+  background:white;border-color:#c8e1f0;
+  box-shadow:0 7px 18px rgba(35,94,133,.09);
+}
+.modulo-selector-numero {
+  width:36px;height:36px;display:grid;place-items:center;
+  border-radius:11px;background:#e4f1f8;color:#1876a8;
+  font-size:12px;font-weight:850;
+}
+.modulo-selector-item.is-active .modulo-selector-numero {background:linear-gradient(145deg,#176da5,#2b9db5);color:white}
+.modulo-selector-copy {min-width:0;display:flex;flex-direction:column;gap:6px}
+.modulo-selector-copy strong {font-size:12px;line-height:1.35;font-weight:800;color:#254a69}
+.modulo-selector-copy small {font-size:10px;color:#8296a8;font-weight:700}
+.modulo-selector-arrow {font-size:23px;color:#8ca7b9}
+.modulo-selector-item.is-active .modulo-selector-arrow {color:#1681ac}
+.modulo-stage {
+  min-width:0;padding:20px;border:1px solid #e0eaf2;border-radius:17px;
+  background:#fff;box-shadow:0 8px 22px rgba(26,70,103,.045);
+}
+.modulo-stage-intro {
+  display:flex;flex-direction:column;align-items:flex-start;
+  margin:0 0 18px;padding:0 0 16px;border-bottom:1px solid #edf2f6;
+}
+.modulo-stage-intro strong {font-size:17px;color:#1d4667;letter-spacing:-.25px}
+.modulo-stage-intro p {margin:5px 0 0;color:#7a8fa2;font-size:12px;line-height:1.5}
+.modulo-workspace-card {
+  margin:0!important;padding:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.modulo-workspace-card > summary {display:none!important}
+.modulo-workspace-card .modulo-contenido {display:block!important}
+.modulo-workspace-card .modulo-admin {
+  display:flex;flex-direction:column;gap:15px;
+  margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+}
+.modulo-workspace-card .estudiante-item:has(form) {
+  display:flex;justify-content:flex-end;align-items:center;
+  padding:0 0 14px!important;border:0!important;border-bottom:1px solid #edf2f6!important;
+  background:transparent!important;
+}
+.modulo-workspace-card .lista-temas {
+  margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+}
+.modulo-workspace-card .lista-temas h4 {
+  display:flex;align-items:center;gap:9px;
+  margin:0 0 12px!important;color:#254e6e;font-size:13px;font-weight:850;
+}
+.modulo-workspace-card .lista-temas h4:before {
+  content:"";width:4px;height:17px;border-radius:5px;background:#20a2a8;
+}
+.modulo-workspace-card .tema-item {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin:0 0 9px!important;padding:13px 15px!important;
+  border:1px solid #e4edf4!important;border-radius:12px!important;
+  background:linear-gradient(110deg,#fff,#fbfdfe)!important;
+  box-shadow:0 3px 9px rgba(31,76,107,.025);
+  transition:border-color .18s,box-shadow .18s,transform .18s;
+}
+.modulo-workspace-card .tema-item:hover {
+  border-color:#c8e0ed!important;box-shadow:0 7px 16px rgba(31,76,107,.07);transform:translateY(-1px);
+}
+.modulo-workspace-card .estudiante-info {min-width:0}
+.modulo-workspace-card .tema-nombre {font-size:13px!important;font-weight:800!important;color:#2c506d!important}
+.modulo-workspace-card .estado-tema {display:block;margin-top:5px;font-size:10px!important;font-weight:750}
+.modulo-workspace-card .btn-tema,.modulo-workspace-card .btn {
+  min-height:34px;padding:0 13px;border-radius:9px;font-size:11px;font-weight:800;
+  white-space:nowrap;transition:.18s ease;
+}
+.modulo-workspace-card .btn-retirar {background:#fff1ef!important;color:#bd4b43!important;border:1px solid #f4d5d1!important}
+.modulo-workspace-card .btn-invitar {background:#e8f4fb!important;color:#176e9e!important;border:1px solid #d5eaf6!important}
+.modulo-workspace-card button:hover {filter:brightness(.97);transform:translateY(-1px)}
+/* Resumen */
+.progreso-grupo {margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.progreso-encabezado {align-items:center;padding:0 0 18px!important;border-bottom:1px solid #eaf0f5}
+.progreso-encabezado h2 {font-size:19px!important;color:#1d4667}
+.progreso-encabezado p {font-size:12px;color:#7a8fa2}
+.btn-desplegar-progreso {border:1px solid #d7e8f2!important;border-radius:10px!important;background:#f0f7fb!important;color:#176e9d!important;font-size:12px!important;font-weight:800!important;padding:11px 15px!important}
+.resumen-progreso {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  margin:18px 0 22px;
+}
+.indicador-progreso {
+  min-height:106px;padding:17px 18px!important;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  border:1px solid #e0ebf3!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#fff,#f5f9fc)!important;
+}
+.indicador-progreso span {font-size:11px;color:#71889b;font-weight:700}
+.indicador-progreso strong {font-size:27px;line-height:1;color:#1a6796;letter-spacing:-.8px}
+.tabla-responsive {border:1px solid #e2ebf2;border-radius:13px;overflow:auto}
+.tabla-progreso {width:100%;border-collapse:collapse;min-width:680px}
+.tabla-progreso th {background:#f1f7fb;color:#5a748b;font-size:10px;letter-spacing:.4px;text-transform:uppercase;padding:13px;text-align:left}
+.tabla-progreso td {padding:13px;border-top:1px solid #edf2f6;color:#3d5b74;font-size:12px}
+.tabla-progreso td small {display:block;margin-top:3px;color:#8296a7}
+.barra-progreso {height:6px;min-width:90px;border-radius:99px;background:#e7eff5;overflow:hidden;margin-top:6px}
+.barra-progreso-valor {height:100%;border-radius:99px;background:linear-gradient(90deg,#1c83b4,#28b0a6)}
+/* Estudiantes: subtareas con selector horizontal */
+.aula-people-content {min-width:0}
+.personas-subnav {
+  display:flex;gap:7px;flex-wrap:wrap;margin:0 0 20px;padding:7px;
+  border:1px solid #e2ebf2;border-radius:13px;background:#f5f8fb;
+}
+.personas-subtab {
+  min-height:39px;padding:0 14px;border:1px solid transparent;border-radius:9px;
+  background:transparent;color:#647f95;font-size:11px;font-weight:800;cursor:pointer;transition:.18s ease;
+}
+.personas-subtab:hover {background:white;color:#1d719e}
+.personas-subtab.is-active {background:white;border-color:#dce9f1;color:#176d9f;box-shadow:0 3px 9px rgba(30,76,107,.07)}
+.personas-stage > .card {
+  margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.personas-stage > .card .seccion-header {
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  padding:0 0 14px!important;margin:0 0 12px!important;border-bottom:1px solid #edf2f6;
+}
+.personas-stage > .card .seccion-header h2 {font-size:17px!important;color:#204b6d}
+.personas-stage > .card > .descripcion {margin:0 0 16px!important;color:#7b90a2;font-size:12px;line-height:1.55}
+.personas-stage .buscador {
+  width:min(440px,100%);min-height:43px;margin:0 0 14px;
+  border:1px solid #dce8f0;border-radius:10px;background:#fbfdfe;padding:0 14px;
+}
+.personas-stage .lista-estudiantes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.personas-stage .estudiante-item {
+  min-width:0;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:15px!important;border:1px solid #e2ebf2!important;border-radius:12px!important;
+  background:linear-gradient(120deg,#fff,#fbfdff)!important;transition:.18s ease;
+}
+.personas-stage .estudiante-item:hover {border-color:#cbdfea!important;box-shadow:0 6px 15px rgba(28,74,105,.055)}
+.personas-stage .estudiante-info {min-width:0}
+.personas-stage .estudiante-info h3 {margin:0 0 4px!important;font-size:13px!important;color:#264c6b}
+.personas-stage .estudiante-info p {margin:0 0 7px!important;font-size:11px!important;color:#7a90a3;overflow-wrap:anywhere}
+.personas-stage .vacio {padding:24px;border:1px dashed #d7e5ee;border-radius:12px;background:#f8fbfd;color:#8195a6;text-align:center;font-size:12px}
+.personas-stage .btn {flex:none}
+@media(max-width:900px) {
+  .modulo-workspace {grid-template-columns:1fr}
+  .modulo-selector {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .modulo-selector-item {grid-template-columns:32px minmax(0,1fr);min-height:78px}
+  .modulo-selector-arrow {display:none}
+  .resumen-progreso {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px) {
+  .container {width:calc(100% - 24px);margin:16px auto 40px;gap:13px}
+  .container > section.card:first-child {padding:24px;min-height:140px;border-radius:17px}
+  .aula-tabs {position:relative;top:auto;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:5px}
+  .aula-tab {padding:0 6px;min-height:43px;font-size:10px;gap:5px}
+  .aula-tab-icon {font-size:14px}
+  .aula-panel {padding:20px 15px 24px;border-radius:16px}
+  .aula-panel-heading {align-items:flex-start}
+  .aula-panel-heading h2 {font-size:21px}
+  .modulo-selector {grid-template-columns:1fr}
+  .modulo-selector-item {min-height:65px;grid-template-columns:36px minmax(0,1fr) 14px}
+  .modulo-selector-arrow {display:block}
+  .modulo-stage {padding:15px}
+  .modulo-workspace-card .tema-item {align-items:flex-start;flex-direction:column}
+  .modulo-workspace-card .tema-item form,.modulo-workspace-card .btn-tema {width:100%}
+  .resumen-progreso {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .indicador-progreso {min-height:90px;padding:13px!important}
+  .indicador-progreso strong {font-size:23px}
+  .personas-subnav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .personas-subtab {padding:8px 7px;min-height:42px;line-height:1.3}
+  .personas-stage .lista-estudiantes {grid-template-columns:1fr}
+  .personas-stage .estudiante-item {align-items:flex-start;flex-direction:column}
+  .personas-stage .estudiante-item form,.personas-stage .estudiante-item button {width:100%}
+}
+
+
+/* Pestañas de gestión: navegación horizontal arriba y contenido a todo el ancho. */
+.aula-people-content { display:block !important; min-width:0; }
+.aula-people-content .personas-subnav {
+  display:flex !important; width:100%; align-items:center; justify-content:flex-start;
+  flex-wrap:wrap; gap:8px; margin:0 0 20px !important; padding:8px !important;
+  border:1px solid #dce8f0; border-radius:14px; background:#f3f7fa;
+}
+.aula-people-content .personas-subtab {
+  min-height:43px; padding:0 17px; border:1px solid transparent; border-radius:10px;
+  background:transparent; color:#56748c; font-size:12px; font-weight:750; white-space:nowrap;
+}
+.aula-people-content .personas-subtab.is-active {
+  color:#fff; border-color:#187ba9; background:linear-gradient(110deg,#176da4,#249db5);
+  box-shadow:0 5px 13px rgba(24,111,155,.18);
+}
+.aula-people-content .personas-stage { display:block !important; width:100%; min-width:0; }
+.aula-people-content .personas-stage > .personas-subpanel[hidden] { display:none !important; }
+.aula-people-content .personas-stage > .personas-subpanel:not([hidden]) {
+  display:block; width:100%; padding:23px 25px !important;
+  border:1px solid #dce8f0 !important; border-radius:16px !important;
+  background:#fff !important; box-shadow:0 8px 22px rgba(25,66,94,.045) !important;
+}
+.aula-people-content .personas-stage > .personas-subpanel .lista-estudiantes {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.aula-people-content .personas-stage > .personas-subpanel .separador { display:none; }
+
+/* Buscador de estudiantes en el resumen académico. */
+.buscador-progreso-wrap { display:grid; gap:6px; max-width:430px; margin:0 0 14px; }
+.buscador-progreso-wrap label { color:#315a78; font-size:12px; font-weight:800; }
+.buscador-progreso {
+  width:100%; min-height:43px; padding:0 14px; border:1px solid #d9e6ef;
+  border-radius:10px; outline:none; background:#fbfdff; color:#234b68;
+  font:inherit; font-size:13px; transition:border-color .18s,box-shadow .18s;
+}
+.buscador-progreso:focus { border-color:#2994bd; box-shadow:0 0 0 3px rgba(41,148,189,.12); }
+.buscador-progreso-ayuda { color:#8295a5; font-size:10px; }
+.sin-resultados-progreso {
+  margin:8px 0 14px; padding:13px 15px; border:1px dashed #d5e2eb;
+  border-radius:10px; color:#6d8497; background:#f8fbfd; font-size:12px;
+}
+.sin-resultados-progreso[hidden], .tabla-progreso tbody tr[hidden] { display:none !important; }
+
+@media(max-width:700px) {
+  .aula-people-content .personas-subnav { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+  .aula-people-content .personas-subtab { flex:0 0 auto; }
+  .aula-people-content .personas-stage > .personas-subpanel:not([hidden]) { padding:17px 14px !important; }
+  .aula-people-content .personas-stage > .personas-subpanel .lista-estudiantes { grid-template-columns:1fr; }
+}

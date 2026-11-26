@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+
+
+
+<html lang="es" xmlns:th="http\://www.thymeleaf.org">
+
+
+
+<head>
+
+
+
+<meta charset="UTF-8">
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+<title>Media geométrica | Estadística para Ingenieros</title>
+
+
+
+<meta name="_csrf" th:content="${_csrf.token}">
+
+
+
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+
+
+<link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+
+
+<style>
+
+
+
+*{box-sizing:border-box}
+
+
+
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+
+
+
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263b53}
+
+
+
+.top-header{height:82px;background:#fff;border-bottom:1px solid #e0e7f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;width:100%;position:relative;z-index:2}
+
+
+
+.brand{display:flex;align-items:center;gap:14px;color:#153b70;font-size:21px;font-weight:800}
+
+
+
+.brand-symbol{font-family:Georgia,serif;font-size:36px;font-weight:400;color:#1559ae}
+
+
+
+.header-caption{font-size:13px;color:#71829a}
+
+
+
+.curso-layout{display:grid;grid-template-columns:356px minmax(0,1fr);width:100%;min-height:calc(100vh - 82px);align-items:stretch}
+
+
+
+.barra-lateral{width:100%;min-width:0;background:#fff;border-right:1px solid #dfe7f1;padding:28px 22px;display:flex;flex-direction:column;align-self:stretch}
+
+
+
+.marca{padding:0 12px 22px;border-bottom:1px solid #e7edf5;margin-bottom:24px}
+
+
+
+.marca h2{font-size:17px;line-height:1.35;color:#153b70;margin:0 0 7px}
+
+
+
+.marca p{font-size:12px;color:#8291a5;margin:0}
+
+
+
+.modulo-label{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1764c5;margin:0 12px 10px}
+
+
+
+.nombre-curso{font-size:21px;font-weight:700;line-height:1.35;color:#153b70;margin:0 12px 22px}
+
+
+
+.progreso-contenedor{padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;margin-bottom:26px}
+
+
+
+.progreso-textos{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;color:#526681}
+
+
+
+.porcentaje{color:#1764c5;font-size:15px}
+
+
+
+.progreso-fondo{height:9px;background:#e0e8f2;border-radius:20px;overflow:hidden}
+
+
+
+.progreso-relleno{height:100%;width:0;background:#1764c5;border-radius:20px;transition:width .25s}
+
+
+
+.progreso-detalle{font-size:12px;color:#8291a5;margin-top:10px}
+
+
+
+.titulo-navegacion{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8493a8;margin:0 12px 14px}
+
+
+
+.lista-secciones{display:flex;flex-direction:column;gap:5px}
+
+
+
+.item-seccion{width:100%;border:0;background:transparent;color:#53677f;padding:11px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-size:13px;min-width:0}
+
+
+
+.item-seccion:hover{background:#f3f7fc;color:#1559ae}
+
+
+
+.item-seccion.activa{background:#eaf3ff;color:#1559ae;font-weight:700}
+
+
+
+.item-seccion.completada{color:#16845b}
+
+
+
+.numero-seccion{width:28px;height:28px;min-width:28px;border-radius:8px;background:#edf1f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+
+
+
+.item-seccion.activa .numero-seccion{background:#1559ae;color:#fff}
+
+
+
+.item-seccion.completada .numero-seccion{background:#e3f6ed;color:#16845b}
+
+
+
+.estado-check{margin-left:auto;font-weight:800;color:#16845b}
+
+
+
+.material-pdf{margin-top:22px;padding-top:18px;border-top:1px solid #e1e8f1}
+
+
+
+.boton-pdf{display:block;width:100%;padding:14px 12px;border:0;border-radius:9px;background:#168b60;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+
+
+
+.boton-pdf:hover{background:#11754f}
+
+
+
+.volver-modulo{display:block;margin:20px 12px 0;padding-top:18px;border-top:1px solid #e1e8f1;color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+
+
+
+.contenido-principal{min-width:0;width:100%;max-width:100%;padding:28px 30px 40px;overflow-x:hidden}
+
+
+
+.barra-superior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-width:0}
+
+
+
+.barra-superior a{color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+
+
+
+.identificador-curso{font-size:12px;color:#8291a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+
+.encabezado-contenido{width:100%;max-width:100%;background:linear-gradient(120deg,#e5f0ff,#f0f6ff);padding:28px 30px;border:1px solid #dce9fa;border-radius:15px;margin-bottom:22px}
+
+
+
+.etiqueta{color:#1764c5;font-size:11px;font-weight:800;letter-spacing:.8px}
+
+
+
+.encabezado-contenido h1{color:#153b70;font-size:29px;margin:10px 0}
+
+
+
+.encabezado-contenido p{color:#526b8c;font-size:14px;line-height:1.75;max-width:850px;margin:0}
+
+
+
+.seccion-contenido{display:none;min-width:0;width:100%;max-width:100%}
+
+
+
+.seccion-contenido.activa{display:block}
+
+
+
+.tarjeta-contenido{width:100%;max-width:100%;background:#fff;border:1px solid #e2e9f2;border-radius:14px;padding:26px;margin-bottom:18px;box-shadow:0 3px 12px rgba(30,64,110,.03);overflow-wrap:anywhere}
+
+
+
+.titulo-seccion{color:#153b70;font-size:21px;margin:0 0 15px}
+
+
+
+.subtitulo{color:#214c7d;font-size:16px;margin:22px 0 10px}
+
+
+
+.texto{color:#526681;font-size:14px;line-height:1.85}
+
+
+
+.lista-contenido{color:#526681;font-size:14px;line-height:1.9;padding-left:22px}
+
+
+
+.recuadro-info{background:#edf5ff;border-left:4px solid #1764c5;padding:16px 18px;border-radius:8px;margin:18px 0}
+
+
+
+.recuadro-info p{color:#365778;font-size:13px;line-height:1.7;margin:0}
+
+
+
+.recuadro-ejemplo{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:10px;padding:18px;margin:18px 0}
+
+
+
+.recuadro-ejemplo h4{color:#1559ae;margin:0 0 10px;font-size:14px}
+
+
+
+.formula{max-width:100%;background:#f3f7fc;border:1px solid #e0e9f5;border-radius:10px;padding:18px;margin:16px 0;text-align:center;color:#153b70;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+
+
+
+.formula small{display:block;color:#687991;font-size:12px;font-weight:400;margin-top:9px}
+
+
+
+.tabla-contenedor{width:100%;max-width:100%;overflow-x:auto;margin:18px 0}
+
+
+
+.tabla-curso{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;text-align:center}
+
+
+
+.tabla-curso th{background:#edf4fc;color:#214c7d;padding:12px;border:1px solid #dfe8f2}
+
+
+
+.tabla-curso td{color:#526681;padding:11px;border:1px solid #e5ebf3}
+
+
+
+.simulador{background:#f8fafd;border:1px solid #dfe8f3;border-radius:12px;padding:20px;margin-top:18px}
+
+
+
+.simulador label{display:block;color:#315174;font-size:13px;font-weight:700;margin-bottom:9px}
+
+
+
+.simulador input{width:100%;max-width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;font-size:14px;margin-bottom:12px}
+
+
+
+.boton-accion,.boton-secundario{border-radius:8px;padding:11px 17px;font-size:13px;font-weight:700;cursor:pointer}
+
+
+
+.boton-accion{border:0;background:#1559ae;color:#fff}
+
+
+
+.boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+
+
+
+.resultado-simulador{display:none;margin-top:18px;background:#eaf5ff;border:1px solid #d4e7fb;border-radius:10px;padding:18px}
+
+
+
+.resultado-simulador.visible{display:block}
+
+
+
+.resultado-simulador h4{color:#1559ae;margin:0 0 12px}
+
+
+
+.resultado-dato{display:inline-block;margin:5px 15px 5px 0;color:#526681;font-size:13px}
+
+
+
+.resultado-dato strong{color:#153b70}
+
+
+
+.pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;break-inside:avoid}
+
+
+
+.pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+
+
+
+.opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+
+
+
+.opcion input{margin-top:2px;accent-color:#1559ae}
+
+
+
+.resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+
+
+
+.resultado-evaluacion.visible{display:block}
+
+
+
+.resultado-evaluacion h3{color:#1559ae;margin-top:0}
+
+
+
+.retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px}
+
+
+
+.navegacion-inferior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+
+
+
+.boton-anterior,.boton-siguiente,.boton-completar{padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+
+
+
+.boton-anterior{border:1px solid #d7e1ed;background:#fff;color:#315174}
+
+
+
+.boton-siguiente{border:0;background:#1559ae;color:#fff}
+
+
+
+.boton-completar{border:1px solid #16845b;background:#e7f7ef;color:#16845b}
+
+
+
+button:disabled{opacity:.45;cursor:not-allowed}
+
+
+
+.mensaje-guardado{color:#16845b;font-size:12px;min-height:18px;margin-top:8px}
+
+
+
+@media(max-width:900px){.curso-layout{grid-template-columns:1fr}.barra-lateral{position:static}.contenido-principal{padding:22px 18px}}
+
+
+
+@media(max-width:700px){.top-header{height:auto;min-height:68px;padding:12px 16px}.brand{font-size:16px}.brand-symbol{font-size:28px}.header-caption{display:none}.curso-layout{display:block}.barra-lateral{border-right:0;border-bottom:1px solid #dfe7f1;padding:20px 16px}.lista-secciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contenido-principal{padding:20px 14px}.encabezado-contenido{padding:22px}.encabezado-contenido h1{font-size:24px}.tarjeta-contenido{padding:19px}.navegacion-inferior{flex-wrap:wrap}.navegacion-inferior button{flex:1}.identificador-curso{display:none}}
+
+
+
+@media print{
+
+
+
+@page{size:A4;margin:1.7cm}
+
+
+
+html,body{width:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;color:#222!important;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+
+
+.top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+
+
+
+.curso-layout{display:block!important;min-height:0!important;width:100%!important}
+
+
+
+.contenido-principal{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+
+
+
+.encabezado-contenido{display:block!important;background:#fff!important;border:0!important;border-bottom:2px solid #1559ae!important;border-radius:0!important;padding:0 0 16px!important;margin-bottom:22px!important}
+
+
+
+.encabezado-contenido h1{font-size:24pt!important;color:#153b70!important}
+
+
+
+.encabezado-contenido p,.texto,.lista-contenido{color:#333!important}
+
+
+
+.seccion-contenido,.seccion-contenido.activa{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;width:100%!important;max-width:none!important;margin-bottom:22px!important}
+
+
+
+.tarjeta-contenido{display:block!important;width:100%!important;max-width:none!important;background:#fff!important;box-shadow:none!important;border:1px solid #ddd!important;padding:17px!important;margin-bottom:16px!important;overflow:visible!important}
+
+
+
+.titulo-seccion,.subtitulo,h1,h2,h3,h4{break-after:avoid}
+
+
+
+.formula,.recuadro-info,.recuadro-ejemplo,.pregunta{break-inside:avoid}
+
+
+
+.formula{background:#f4f7fb!important;color:#153b70!important;border:1px solid #d5dfeb!important}
+
+
+
+.recuadro-info{background:#f0f5fb!important;border-left:4px solid #1559ae!important}
+
+
+
+.tabla-contenedor{overflow:visible!important}
+
+
+
+.tabla-curso{min-width:0!important;width:100%!important}
+
+
+
+.tabla-curso th{background:#eaf1fa!important;color:#153b70!important}
+
+
+
+.tabla-curso td{color:#333!important}
+
+
+
+.simulador input,.simulador button,.simulador #errorGeometrica,.boton-accion,.boton-secundario{display:none!important}
+
+
+
+.resultado-simulador:not(.visible){display:none!important}
+
+
+
+.pregunta input{display:none!important}
+
+
+
+.opcion{display:block!important;color:#333!important}
+
+
+
+.resultado-evaluacion{display:block!important}
+
+
+
+button,a{display:none!important}
+
+
+
+}
+
+
+
+
+
+
+
+/* Ajustes específicos del curso de media geométrica */
+
+
+
+.ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+
+
+
+.dato-ordenado{padding:9px 12px;background:#edf4fc;border:1px solid #dce8f5;border-radius:8px;color:#214c7d;font-weight:700;font-size:13px}
+
+
+
+.dato-ordenado.centro{background:#dcecff;border-color:#7fb1ef;color:#1559ae}
+
+
+
+
+
+
+
+/* Prevención de desbordamientos y superposición de contenido */
+
+
+
+.tarjeta-contenido,.seccion-contenido,.recuadro-ejemplo,.recuadro-info,.simulador{min-width:0;max-width:100%}
+
+
+
+.texto,.lista-contenido,.recuadro-info p,.recuadro-ejemplo p{overflow-wrap:anywhere}
+
+
+
+.formula{white-space:normal;line-height:1.55}
+
+
+
+.tabla-contenedor{max-width:100%;overflow-x:auto}
+
+
+
+.navegacion-inferior{flex-wrap:wrap}
+
+
+
+@media(max-width:700px){.navegacion-inferior button{min-width:0}.simulador>div{max-width:100%}}
+
+
+
+
+
+
+
+</style>
+
+
+
+</head>
+
+
+
+<body>
+
+
+
+<header class="top-header"><div class="brand"><span class="brand-symbol">∑</span><span>Estadística para Ingenieros</span></div><span class="header-caption">Plataforma educativa</span></header>
+
+
+
+<div class="curso-layout">
+
+
+
+<aside class="barra-lateral">
+
+
+
+<div class="marca"><h2>Estadística para Ingenieros</h2><p>Plataforma educativa</p></div>
+
+
+
+<div class="modulo-label">MÓDULO 2 · Estadística Descriptiva</div><div class="nombre-curso">Media geométrica</div>
+
+
+
+<div class="progreso-contenedor"><div class="progreso-textos"><span>Progreso del curso</span><span class="porcentaje" id="porcentaje">0%</span></div><div class="progreso-fondo"><div class="progreso-relleno" id="barraProgreso"></div></div><div class="progreso-detalle" id="detalleProgreso">0 de 10 secciones completadas</div></div>
+
+
+
+<div class="titulo-navegacion">CONTENIDO DEL CURSO</div><nav class="lista-secciones" id="listaSecciones"><button class="item-seccion activa" data-ir="0"><span class="numero-seccion">01</span>Introducción<span class="estado-check"></span></button><button class="item-seccion" data-ir="1"><span class="numero-seccion">02</span>Concepto de media geométrica<span class="estado-check"></span></button><button class="item-seccion" data-ir="2"><span class="numero-seccion">03</span>Fórmulas y propiedades<span class="estado-check"></span></button><button class="item-seccion" data-ir="3"><span class="numero-seccion">04</span>Cálculo paso a paso<span class="estado-check"></span></button><button class="item-seccion" data-ir="4"><span class="numero-seccion">05</span>Datos con frecuencias<span class="estado-check"></span></button><button class="item-seccion" data-ir="5"><span class="numero-seccion">06</span>Crecimiento y tasas<span class="estado-check"></span></button><button class="item-seccion" data-ir="6"><span class="numero-seccion">07</span>Interpretación y aplicaciones<span class="estado-check"></span></button><button class="item-seccion" data-ir="7"><span class="numero-seccion">08</span>Ejemplos resueltos<span class="estado-check"></span></button><button class="item-seccion" data-ir="8"><span class="numero-seccion">09</span>Laboratorio interactivo<span class="estado-check"></span></button><button class="item-seccion" data-ir="9"><span class="numero-seccion">10</span>Evaluación<span class="estado-check"></span></button></nav>
+
+
+
+<div class="material-pdf"><button type="button" class="boton-pdf" onclick="window.print()">▤ Descargar material PDF</button></div>
+
+
+
+<a th:href="@{/modulos/2}" class="volver-modulo">← Volver al Módulo 2</a>
+
+
+
+</aside>
+
+
+
+<main class="contenido-principal">
+
+
+
+<div class="barra-superior"><a th:href="@{/modulos/2}">← Volver al Módulo 2</a><span class="identificador-curso">Módulo 2 · Estadística Descriptiva</span></div>
+
+
+
+<section class="encabezado-contenido"><span class="etiqueta">UNIDAD DE APRENDIZAJE · 04</span><h1>Media geométrica</h1><p>Aprende a calcular e interpretar promedios multiplicativos, factores de crecimiento y tasas compuestas mediante la media geométrica.</p></section>
+
+
+
+<section class="seccion-contenido activa" data-seccion="introduccion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">1. Introducción a la media geométrica</h2>
+
+
+
+<p class="texto">En estadística existen situaciones en las que los datos no se combinan de manera aditiva, sino multiplicativa. Esto ocurre, por ejemplo, cuando analizamos factores de crecimiento, variaciones porcentuales sucesivas, índices o cambios relativos a lo largo del tiempo. En estos casos, el promedio aritmético puede no describir correctamente el comportamiento conjunto.</p>
+
+
+
+<p class="texto">La <strong>media geométrica</strong> es una medida de tendencia central que permite resumir un conjunto de valores positivos considerando su producto. Es especialmente útil cuando los datos representan razones, proporciones o factores de cambio.</p>
+
+
+
+<div class="recuadro-info"><p><strong>Situación orientadora:</strong> una inversión aumenta un 10 % durante un periodo y disminuye un 10 % durante el siguiente. ¿Es correcto decir que el cambio promedio fue cero? Para responder adecuadamente hay que considerar que los cambios porcentuales actúan multiplicativamente.</p></div>
+
+
+
+<h3 class="subtitulo">Objetivo de aprendizaje</h3><p class="texto">Comprender, calcular e interpretar la media geométrica en conjuntos de datos positivos, utilizando sus fórmulas y reconociendo sus aplicaciones en tasas de crecimiento, índices y variaciones relativas.</p>
+
+
+
+<h3 class="subtitulo">Al finalizar podrás</h3><ul class="lista-contenido"><li>Explicar qué representa la media geométrica y en qué se diferencia de la media aritmética.</li><li>Calcular la media geométrica para datos individuales.</li><li>Aplicar la fórmula cuando los datos tienen frecuencias.</li><li>Interpretar factores de crecimiento y tasas promedio.</li><li>Utilizar un simulador para trabajar con datos propios y aleatorios.</li><li>Reconocer las condiciones y limitaciones de esta medida.</li></ul></div></section><section class="seccion-contenido" data-seccion="concepto"><div class="tarjeta-contenido"><h2 class="titulo-seccion">2. Concepto de media geométrica</h2>
+
+
+
+<p class="texto">La <strong>media geométrica (G)</strong> de un conjunto de n valores positivos es la raíz n-ésima del producto de todos esos valores. A diferencia de la media aritmética, que suma las observaciones, la media geométrica las multiplica y luego calcula la raíz correspondiente.</p>
+
+
+
+<div class="formula">G = ⁿ√(x₁ · x₂ · x₃ · … · xₙ)</div>
+
+
+
+<p class="texto">La raíz que se utiliza depende de la cantidad de datos. Si hay dos valores se calcula la raíz cuadrada; si hay tres, la raíz cúbica; y así sucesivamente.</p>
+
+
+
+<h3 class="subtitulo">Ejemplo sencillo</h3><p class="texto">Considera los valores positivos 4 y 9. Se multiplican y se calcula la raíz cuadrada del producto:</p><div class="formula">G = √(4 · 9) = √36 = 6</div>
+
+
+
+<p class="texto">La media geométrica de 4 y 9 es 6. Este resultado se encuentra entre ambos valores y equilibra su producto, porque 6 · 6 = 4 · 9.</p>
+
+
+
+<h3 class="subtitulo">¿Por qué se utiliza?</h3><ul class="lista-contenido"><li>Para promediar factores de crecimiento o decrecimiento.</li><li>Para resumir tasas de variación sucesivas.</li><li>Para trabajar con razones, índices y proporciones positivas.</li><li>Cuando el comportamiento de los datos es multiplicativo o proporcional.</li></ul>
+
+
+
+<div class="recuadro-info"><p><strong>Condición fundamental:</strong> en su uso estadístico habitual, los valores deben ser positivos. La media geométrica no está definida en los números reales para conjuntos que contienen valores negativos; un cero hace que el producto sea cero y la media geométrica resulte cero.</p></div></div></section><section class="seccion-contenido" data-seccion="formulas"><div class="tarjeta-contenido"><h2 class="titulo-seccion">3. Fórmulas y propiedades de la media geométrica</h2>
+
+
+
+<h3 class="subtitulo">Media geométrica para datos no agrupados</h3><p class="texto">Para n observaciones positivas, se multiplica cada valor y se extrae la raíz n-ésima:</p><div class="formula">G = ⁿ√(∏ xᵢ)</div>
+
+
+
+<p class="texto">El símbolo ∏ indica el producto de todos los valores, mientras que n representa la cantidad de observaciones.</p>
+
+
+
+<h3 class="subtitulo">Forma logarítmica</h3><p class="texto">Cuando hay muchos valores o su producto es muy grande, puede ser más práctico trabajar con logaritmos:</p><div class="formula">ln(G) = [Σ ln(xᵢ)] / n</div><div class="formula">G = exp([Σ ln(xᵢ)] / n)</div>
+
+
+
+<p class="texto">Esta expresión es matemáticamente equivalente y evita tener que multiplicar directamente números que podrían producir un resultado demasiado grande o demasiado pequeño.</p>
+
+
+
+<h3 class="subtitulo">Media geométrica con frecuencias</h3><p class="texto">Si cada valor xᵢ aparece fᵢ veces, se utiliza la frecuencia como exponente:</p><div class="formula">G = ⁿ√(∏ xᵢᶠⁱ) &nbsp;&nbsp; donde n = Σfᵢ</div>
+
+
+
+<p class="texto">También puede calcularse mediante logaritmos:</p><div class="formula">G = exp([Σ fᵢ ln(xᵢ)] / Σfᵢ)</div>
+
+
+
+<h3 class="subtitulo">Propiedades importantes</h3><ul class="lista-contenido"><li>Se calcula para valores positivos en su aplicación habitual.</li><li>Es sensible a los valores pequeños, debido a la naturaleza multiplicativa del producto.</li><li>Es adecuada para factores y tasas relativas.</li><li>Para datos positivos, la media geométrica no supera a la media aritmética.</li><li>Si todos los valores son iguales, ambas medias coinciden con ese valor.</li></ul></div></section><section class="seccion-contenido" data-seccion="calculo"><div class="tarjeta-contenido"><h2 class="titulo-seccion">4. Cálculo de la media geométrica paso a paso</h2>
+
+
+
+<p class="texto">Para calcular la media geométrica de datos individuales, identifica la cantidad de observaciones, multiplica los valores positivos y extrae la raíz correspondiente.</p>
+
+
+
+<div class="recuadro-ejemplo"><h4>Ejemplo: rendimiento de un proceso</h4><p class="texto">Un indicador de rendimiento toma los valores 2, 4 y 8. Calcularemos su media geométrica.</p>
+
+
+
+<h3 class="subtitulo">Paso 1. Identificar la cantidad de datos</h3><div class="formula">n = 3</div>
+
+
+
+<h3 class="subtitulo">Paso 2. Multiplicar los valores</h3><div class="formula">2 · 4 · 8 = 64</div>
+
+
+
+<h3 class="subtitulo">Paso 3. Calcular la raíz cúbica</h3><div class="formula">G = ³√64 = 4</div>
+
+
+
+<p class="texto"><strong>Resultado:</strong> la media geométrica es 4.</p></div>
+
+
+
+<h3 class="subtitulo">Comprobación</h3><p class="texto">El resultado debe cumplir que elevarlo a la cantidad de observaciones reproduce el producto original: 4³ = 64. Esta comprobación ayuda a verificar el cálculo.</p>
+
+
+
+<div class="recuadro-info"><p>La raíz n-ésima debe corresponder al número de observaciones, no al valor más alto ni a la cantidad de valores diferentes.</p></div></div></section><section class="seccion-contenido" data-seccion="frecuencias"><div class="tarjeta-contenido"><h2 class="titulo-seccion">5. Media geométrica en tablas de frecuencia</h2>
+
+
+
+<p class="texto">Cuando los datos se presentan en una tabla de frecuencias, cada valor interviene tantas veces como indica su frecuencia. Por eso, la frecuencia se utiliza como exponente en el producto.</p>
+
+
+
+<h3 class="subtitulo">Procedimiento</h3><ol class="lista-contenido"><li>Verificar que todos los valores sean positivos.</li><li>Sumar las frecuencias para obtener el total n.</li><li>Multiplicar cada valor elevado a su frecuencia.</li><li>Calcular la raíz n-ésima del producto, o utilizar la forma logarítmica.</li></ol>
+
+
+
+<h3 class="subtitulo">Ejemplo resuelto</h3><p class="texto">Una variable toma los valores 2, 4 y 8 con las frecuencias indicadas:</p>
+
+
+
+<div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Valor (xᵢ)</th><th>Frecuencia (fᵢ)</th><th>fᵢ · ln(xᵢ)</th></tr></thead><tbody><tr><td>2</td><td>1</td><td>0,6931</td></tr><tr><td>4</td><td>2</td><td>2,7726</td></tr><tr><td>8</td><td>1</td><td>2,0794</td></tr><tr><th>Total</th><th>4</th><th>5,5451</th></tr></tbody></table></div>
+
+
+
+<p class="texto">Aplicando la fórmula logarítmica, el promedio de los logaritmos es aproximadamente 1,3863. Al aplicar la función exponencial:</p><div class="formula">G = exp(5,5451 / 4) ≈ 4</div>
+
+
+
+<p class="texto">La media geométrica es aproximadamente 4. La tabla equivale a los datos 2, 4, 4 y 8.</p>
+
+
+
+<div class="recuadro-info"><p>La frecuencia no se suma al valor ni se multiplica como un factor independiente: indica cuántas veces debe considerarse cada observación.</p></div></div></section><section class="seccion-contenido" data-seccion="crecimiento"><div class="tarjeta-contenido"><h2 class="titulo-seccion">6. Media geométrica y tasas de crecimiento</h2>
+
+
+
+<p class="texto">Una de las aplicaciones más importantes de la media geométrica es calcular una tasa promedio cuando los cambios se producen de manera sucesiva y multiplicativa, como ocurre con el crecimiento de una inversión, una población o las ventas.</p>
+
+
+
+<h3 class="subtitulo">De porcentaje a factor de crecimiento</h3><p class="texto">Para convertir una variación porcentual en un factor:</p><ul class="lista-contenido"><li>Si aumenta r %, el factor es 1 + r/100.</li><li>Si disminuye r %, el factor es 1 − r/100.</li></ul>
+
+
+
+<div class="recuadro-ejemplo"><h4>Ejemplo: crecimiento durante tres años</h4><p class="texto">Una cantidad crece 10 % el primer año, 20 % el segundo y disminuye 10 % el tercero.</p><div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Año</th><th>Variación</th><th>Factor</th></tr></thead><tbody><tr><td>1</td><td>+10 %</td><td>1,10</td></tr><tr><td>2</td><td>+20 %</td><td>1,20</td></tr><tr><td>3</td><td>−10 %</td><td>0,90</td></tr></tbody></table></div>
+
+
+
+<p class="texto">La media geométrica de los factores es:</p><div class="formula">G = ³√(1,10 · 1,20 · 0,90) ≈ 1,059</div>
+
+
+
+<p class="texto">La tasa promedio equivalente es (1,059 − 1) · 100 ≈ 5,9 % por periodo.</p></div>
+
+
+
+<div class="recuadro-info"><p><strong>Precaución:</strong> no se debe promediar directamente los porcentajes cuando se busca una tasa compuesta equivalente. Primero se convierten en factores y luego se calcula la media geométrica de esos factores.</p></div></div></section><section class="seccion-contenido" data-seccion="interpretacion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">7. Interpretación, ventajas y limitaciones</h2>
+
+
+
+<p class="texto">La media geométrica representa un valor promedio multiplicativo. En el análisis de factores de crecimiento, se interpreta como el factor constante que produciría el mismo cambio acumulado durante el mismo número de periodos.</p>
+
+
+
+<h3 class="subtitulo">Ventajas</h3><ul class="lista-contenido"><li>Es apropiada para tasas de crecimiento compuestas.</li><li>Considera el efecto acumulado de cambios multiplicativos.</li><li>Reduce la influencia que los valores muy grandes pueden tener en comparación con la media aritmética, en determinados conjuntos positivos.</li><li>Es útil para índices, razones y variaciones relativas.</li></ul>
+
+
+
+<h3 class="subtitulo">Limitaciones</h3><ul class="lista-contenido"><li>No se aplica directamente a conjuntos con valores negativos en el contexto real habitual.</li><li>Un valor igual a cero hace que el producto y la media geométrica sean cero.</li><li>Puede ser menos intuitiva que la media aritmética.</li><li>No debe elegirse sin considerar qué representan los datos y cómo se relacionan.</li></ul>
+
+
+
+<h3 class="subtitulo">Comparación con la media aritmética</h3><div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Aspecto</th><th>Media aritmética</th><th>Media geométrica</th></tr></thead><tbody><tr><td>Operación principal</td><td>Suma y división</td><td>Producto y raíz</td></tr><tr><td>Uso frecuente</td><td>Promedios aditivos</td><td>Factores y tasas compuestas</td></tr><tr><td>Datos</td><td>Valores numéricos</td><td>Valores positivos</td></tr><tr><td>Ejemplo</td><td>Calificaciones</td><td>Crecimiento anual</td></tr></tbody></table></div>
+
+
+
+<div class="recuadro-info"><p><strong>Regla práctica:</strong> si los datos representan cantidades que se suman, suele tener sentido la media aritmética. Si representan factores que se multiplican entre periodos, considera la media geométrica.</p></div></div></section><section class="seccion-contenido" data-seccion="ejemplos"><div class="tarjeta-contenido"><h2 class="titulo-seccion">8. Ejemplos resueltos</h2>
+
+
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 1. Promedio de dos indicadores</h4><p class="texto">Los indicadores son 5 y 20.</p><div class="formula">G = √(5 · 20) = √100 = 10</div><p class="texto">La media geométrica es 10.</p></div>
+
+
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 2. Crecimiento de ventas</h4><p class="texto">Las ventas de un negocio se multiplican por 1,05 y luego por 1,15 en dos periodos.</p><div class="formula">G = √(1,05 · 1,15) ≈ 1,099</div><p class="texto">El factor promedio es aproximadamente 1,099, equivalente a un crecimiento compuesto cercano al 9,9 % por periodo.</p></div>
+
+
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 3. Índices relativos</h4><p class="texto">Tres índices relativos positivos son 0,8; 1,0 y 1,25.</p><div class="formula">G = ³√(0,8 · 1,0 · 1,25) = ³√1 = 1</div><p class="texto">El factor geométrico promedio es 1, equivalente a un cambio promedio multiplicativo nulo.</p></div>
+
+
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 4. Media geométrica con frecuencias</h4><p class="texto">Los valores 2, 4 y 8 aparecen una, dos y una vez, respectivamente. El conjunto expandido es 2, 4, 4, 8.</p><div class="formula">G = ⁴√(2 · 4 · 4 · 8) = ⁴√256 = 4</div><p class="texto">La media geométrica es 4.</p></div></div></section><section class="seccion-contenido" data-seccion="laboratorio"><div class="tarjeta-contenido"><h2 class="titulo-seccion">9. Laboratorio interactivo: calcula la media geométrica</h2>
+
+
+
+<p class="texto">Ingresa valores positivos o genera un conjunto aleatorio. El simulador calculará el producto mediante logaritmos, mostrará la media geométrica y permitirá compararla con la media aritmética.</p>
+
+
+
+<div class="recuadro-info"><p><strong>Instrucciones:</strong> escribe números positivos separados por comas. Para decimales utiliza punto, por ejemplo: 1.05, 1.10, 0.98. Los valores cero o negativos no son válidos para este laboratorio.</p></div>
+
+
+
+<div class="simulador">
+
+
+
+<label for="datosGeometrica">Ingresa los valores positivos:</label>
+
+
+
+<input type="text" id="datosGeometrica" value="2, 4, 8" placeholder="Ejemplo: 2, 4, 8">
+
+
+
+<div style="display:flex;flex-wrap:wrap;gap:9px"><button type="button" class="boton-accion" id="calcularGeometrica">Calcular media geométrica</button><button type="button" class="boton-secundario" id="generarGeometrica">Generar datos aleatorios</button><button type="button" class="boton-secundario" id="limpiarGeometrica">Limpiar</button></div>
+
+
+
+<p id="errorGeometrica" style="color:#c0392b;font-size:12px;margin-top:12px" role="alert"></p>
+
+
+
+<div class="resultado-simulador" id="resultadoGeometrica">
+
+
+
+<h4>Resultado del análisis</h4>
+
+
+
+<div class="resultado-dato">Cantidad de datos: <strong id="cantidadGeometrica">0</strong></div>
+
+
+
+<div class="resultado-dato">Media geométrica: <strong id="valorGeometrica">—</strong></div>
+
+
+
+<div class="resultado-dato">Media aritmética: <strong id="aritmeticaGeometrica">—</strong></div>
+
+
+
+<div class="resultado-dato">Producto: <strong id="productoGeometrica">—</strong></div>
+
+
+
+<h4 style="margin-top:15px">Representación de los valores</h4>
+
+
+
+<div id="figuraGeometrica" style="width:100%;overflow:hidden"></div>
+
+
+
+<p class="texto" id="procedimientoGeometrica"></p>
+
+
+
+</div></div>
+
+
+
+<div class="recuadro-info"><p><strong>Reto:</strong> introduce 1.10, 1.20 y 0.90. Compara la media geométrica de los factores con el promedio aritmético de los porcentajes 10 %, 20 % y −10 %. ¿Por qué no representan el mismo tipo de promedio?</p></div></div></section><section class="seccion-contenido" data-seccion="evaluacion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">10. Evaluación de aprendizaje</h2><p class="texto">Selecciona una respuesta por pregunta. Al finalizar podrás consultar tu calificación y la explicación de cada respuesta.</p>
+
+
+
+<form id="formEvaluacion">
+
+
+
+<div class="pregunta"><h4>1. ¿Cómo se calcula la media geométrica de n valores positivos?</h4><label class="opcion"><input type="radio" name="p1" value="a">Sumando los valores y dividiendo entre n.</label><label class="opcion"><input type="radio" name="p1" value="b">Multiplicando los valores y calculando la raíz n-ésima.</label><label class="opcion"><input type="radio" name="p1" value="c">Seleccionando el valor central.</label></div>
+
+
+
+<div class="pregunta"><h4>2. ¿Cuál es la media geométrica de 4 y 9?</h4><label class="opcion"><input type="radio" name="p2" value="a">6</label><label class="opcion"><input type="radio" name="p2" value="b">6,5</label><label class="opcion"><input type="radio" name="p2" value="c">13</label></div>
+
+
+
+<div class="pregunta"><h4>3. ¿En qué tipo de situaciones es especialmente útil la media geométrica?</h4><label class="opcion"><input type="radio" name="p3" value="a">Para identificar el dato que más se repite.</label><label class="opcion"><input type="radio" name="p3" value="b">Para calcular la posición central.</label><label class="opcion"><input type="radio" name="p3" value="c">Para resumir factores de crecimiento multiplicativos.</label></div>
+
+
+
+<div class="pregunta"><h4>4. ¿Qué condición se utiliza en el cálculo habitual de la media geométrica?</h4><label class="opcion"><input type="radio" name="p4" value="a">Que todos los valores sean positivos.</label><label class="opcion"><input type="radio" name="p4" value="b">Que todos los valores sean diferentes.</label><label class="opcion"><input type="radio" name="p4" value="c">Que los datos estén ordenados.</label></div>
+
+
+
+<div class="pregunta"><h4>5. Si un factor de crecimiento es 1,08, ¿qué variación representa?</h4><label class="opcion"><input type="radio" name="p5" value="a">Una disminución del 8 %.</label><label class="opcion"><input type="radio" name="p5" value="b">Un crecimiento del 8 %.</label><label class="opcion"><input type="radio" name="p5" value="c">Un crecimiento del 108 %.</label></div>
+
+
+
+<button type="submit" class="boton-accion">Calificar evaluación</button> <button type="button" class="boton-secundario" id="reiniciarEvaluacion">Reiniciar respuestas</button></form>
+
+
+
+<div class="resultado-evaluacion" id="resultadoEvaluacion"><h3 id="calificacionTexto">Resultado</h3><p class="texto" id="detalleEvaluacion"></p><div class="retroalimentacion" id="retroalimentacion"></div></div></div></section>
+
+
+
+<div class="navegacion-inferior"><button type="button" class="boton-anterior" id="anterior">← Anterior</button><button type="button" class="boton-completar" id="marcarCompletado">✓ Marcar como completado</button><button type="button" class="boton-siguiente" id="siguiente">Siguiente →</button></div>
+
+
+
+<p class="mensaje-guardado" id="mensajeGuardado" role="status" aria-live="polite"></p>
+
+
+
+</main></div>
+
+
+
+<script th:inline="none">
+
+
+
+(function(){
+
+
+
+"use strict";
+
+
+
+const TEMA="media-geometrica",API="/api/progreso/"+TEMA;
+
+
+
+const IDS=["introduccion","concepto","formulas","calculo","frecuencias","crecimiento","interpretacion","ejemplos","laboratorio","evaluacion"];
+
+
+
+let actual=0,completadas=[],guardando=false;
+
+
+
+const csrf=document.querySelector('meta[name="_csrf"]')?.content,csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content;
+
+
+
+const secciones=[...document.querySelectorAll(".seccion-contenido")],botones=[...document.querySelectorAll(".item-seccion")],mensaje=document.getElementById("mensajeGuardado");
+
+
+
+function actualizar(){const n=completadas.length,p=Math.round(n/10*100);document.getElementById("porcentaje").textContent=p+"%";document.getElementById("barraProgreso").style.width=p+"%";document.getElementById("detalleProgreso").textContent=n+" de 10 secciones completadas";botones.forEach((b,i)=>{const ok=completadas.includes(IDS[i]);b.classList.toggle("completada",ok);b.querySelector(".estado-check").textContent=ok?"✓":"";});}
+
+
+
+function mostrar(i){if(i<0||i>=10)return;actual=i;secciones.forEach((s,j)=>s.classList.toggle("activa",j===i));botones.forEach((b,j)=>b.classList.toggle("activa",j===i));document.getElementById("anterior").disabled=i===0;document.getElementById("siguiente").disabled=i===9;const done=completadas.includes(IDS[i]),b=document.getElementById("marcarCompletado");b.disabled=done;b.textContent=done?"✓ Sección completada":"✓ Marcar como completado";mensaje.textContent="";actualizar();window.scrollTo({top:0,behavior:"smooth"});}
+
+
+
+async function guardar(){const h={"Content-Type":"application/json"};if(csrf&&csrfHeader)h[csrfHeader]=csrf;const r=await fetch(API,{method:"PUT",headers:h,credentials:"same-origin",body:JSON.stringify({activa:IDS[actual],completadas})});if(!r.ok)throw Error("HTTP "+r.status);if(r.status===204)return null;return r.json();}
+
+
+
+async function completar(){if(guardando)return;if(completadas.includes(IDS[actual])){if(actual<9)mostrar(actual+1);return;}guardando=true;const prev=[...completadas],old=actual,b=document.getElementById("marcarCompletado"),n=document.getElementById("siguiente");b.disabled=n.disabled=true;mensaje.textContent="Guardando progreso...";completadas=[...completadas,IDS[actual]];actual=Math.min(actual+1,9);actualizar();try{await guardar();mostrar(actual);mensaje.textContent="Progreso guardado correctamente.";}catch(e){completadas=prev;actual=old;actualizar();mostrar(actual);mensaje.textContent="No fue posible guardar el progreso. Intenta nuevamente.";console.error(e);}finally{guardando=false;b.disabled=completadas.includes(IDS[actual]);n.disabled=actual===9;}}
+
+
+
+botones.forEach(b=>b.addEventListener("click",()=>mostrar(Number(b.dataset.ir))));document.getElementById("anterior").addEventListener("click",()=>mostrar(actual-1));document.getElementById("siguiente").addEventListener("click",completar);document.getElementById("marcarCompletado").addEventListener("click",completar);
+
+
+
+async function cargar(){try{const r=await fetch(API,{credentials:"same-origin"});if(!r.ok)throw Error("GET "+r.status);const d=await r.json();completadas=Array.isArray(d.completadas)?[...new Set(d.completadas.filter(x=>IDS.includes(x)))]:[];const i=IDS.indexOf(d.activa);if(i>=0)actual=i;}catch(e){console.error(e);mensaje.textContent="No se pudo consultar el progreso guardado.";}actualizar();mostrar(actual);}
+
+
+
+function fmt(x){return Number(x).toLocaleString("es-CO",{maximumFractionDigits:5});}
+
+
+
+function calcular(){const error=document.getElementById("errorGeometrica"),box=document.getElementById("resultadoGeometrica");error.textContent="";const raw=document.getElementById("datosGeometrica").value.trim();if(!raw){error.textContent="Ingresa al menos un valor positivo.";box.classList.remove("visible");return;}const vals=raw.split(",").map(v=>Number(v.trim()));if(vals.some(v=>!Number.isFinite(v)||v<=0)){error.textContent="Todos los valores deben ser números positivos mayores que cero. Usa coma para separar datos y punto para decimales.";box.classList.remove("visible");return;}const n=vals.length,logMean=vals.reduce((s,v)=>s+Math.log(v),0)/n,g=Math.exp(logMean),a=vals.reduce((s,v)=>s+v,0)/n;const sumLogs=vals.reduce((s,v)=>s+Math.log(v),0),product=Math.exp(sumLogs);document.getElementById("cantidadGeometrica").textContent=n;document.getElementById("valorGeometrica").textContent=fmt(g);document.getElementById("aritmeticaGeometrica").textContent=fmt(a);document.getElementById("productoGeometrica").textContent=Number.isFinite(product)?fmt(product):"Fuera del rango numérico";const min=Math.min(...vals),max=Math.max(...vals),w=640,h=90,left=24,right=616,span=(max-min)||1;let circles=vals.map((v,i)=>{const x=left+(v-min)/span*(right-left),y=43+(i%2?12:-12);return `<circle cx="${x}" cy="${y}" r="7" fill="#1764c5"><title>${fmt(v)}</title></circle><text x="${x}" y="${y-13}" text-anchor="middle" font-size="11" fill="#315174">${fmt(v)}</text>`;}).join("");document.getElementById("figuraGeometrica").innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Representación de los valores ingresados" style="display:block;width:100%;height:auto;max-width:640px"><line x1="${left}" y1="45" x2="${right}" y2="45" stroke="#9bb5d2" stroke-width="2"/>${circles}<text x="${left}" y="82" font-size="11" fill="#71829a">${fmt(min)}</text><text x="${right}" y="82" text-anchor="end" font-size="11" fill="#71829a">${fmt(max)}</text></svg>`;document.getElementById("procedimientoGeometrica").textContent="Procedimiento: se suman los logaritmos de los "+n+" valores ("+fmt(sumLogs)+"), se divide entre "+n+" y se aplica la función exponencial. Resultado: G = "+fmt(g)+". Para estos datos, la media geométrica "+(g<=a?"no supera":"supera")+" la media aritmética.";box.classList.add("visible");}
+
+
+
+document.getElementById("calcularGeometrica").addEventListener("click",calcular);
+
+
+
+document.getElementById("generarGeometrica").addEventListener("click",()=>{const n=3+Math.floor(Math.random()*5),arr=Array.from({length:n},()=>Number((0.7+Math.random()*1.1).toFixed(2)));document.getElementById("datosGeometrica").value=arr.join(", ");calcular();});
+
+
+
+document.getElementById("limpiarGeometrica").addEventListener("click",()=>{document.getElementById("datosGeometrica").value="";document.getElementById("resultadoGeometrica").classList.remove("visible");document.getElementById("errorGeometrica").textContent="";});
+
+
+
+const keys={p1:"b",p2:"a",p3:"c",p4:"a",p5:"b"},explain=["Se multiplican los valores positivos y se extrae la raíz cuyo índice es la cantidad de observaciones.","La raíz cuadrada de 4 por 9 es la raíz cuadrada de 36, que equivale a 6.","La media geométrica es especialmente apropiada para factores de crecimiento multiplicativos.","En el uso estadístico real habitual, los valores deben ser positivos.","El factor 1,08 equivale a 1 + 0,08, es decir, un crecimiento del 8 %."];
+
+
+
+document.getElementById("formEvaluacion").addEventListener("submit",e=>{e.preventDefault();let score=0,html="";for(let i=1;i<=5;i++){const s=document.querySelector('input[name="p'+i+'"]:checked');if(!s){document.getElementById("resultadoEvaluacion").classList.add("visible");document.getElementById("calificacionTexto").textContent="Evaluación incompleta";document.getElementById("detalleEvaluacion").textContent="Responde las cinco preguntas antes de calificar.";document.getElementById("retroalimentacion").innerHTML="";return;}const ok=s.value===keys["p"+i];if(ok)score++;html+="<p><strong>Pregunta "+i+":</strong> "+(ok?"Correcta. ":"Incorrecta. ")+explain[i-1]+"</p>";}document.getElementById("calificacionTexto").textContent="Calificación: "+score.toFixed(1)+" / 5.0";document.getElementById("detalleEvaluacion").textContent="Respuestas correctas: "+score+" de 5.";document.getElementById("retroalimentacion").innerHTML=html;document.getElementById("resultadoEvaluacion").classList.add("visible");});
+
+
+
+document.getElementById("reiniciarEvaluacion").addEventListener("click",()=>{document.getElementById("formEvaluacion").reset();document.getElementById("resultadoEvaluacion").classList.remove("visible");});
+
+
+
+cargar();
+
+
+
+})();
+
+
+
+</script>
+
+
+
+</body></html>

@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Regla del producto | Estadística para Ingenieros</title>
+
+<meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+<link rel="stylesheet" th:href="@{/css/estilos.css}"><style>
+
+*{box-sizing:border-box}
+
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263b53}
+
+.top-header{height:82px;background:#fff;border-bottom:1px solid #e0e7f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;width:100%;position:relative;z-index:2}
+
+.brand{display:flex;align-items:center;gap:14px;color:#153b70;font-size:21px;font-weight:800}
+
+.brand-symbol{font-family:Georgia,serif;font-size:36px;font-weight:400;color:#1559ae}
+
+.header-caption{font-size:13px;color:#71829a}
+
+.curso-layout{display:grid;grid-template-columns:356px minmax(0,1fr);width:100%;min-height:calc(100vh - 82px);align-items:stretch}
+
+.barra-lateral{width:100%;min-width:0;background:#fff;border-right:1px solid #dfe7f1;padding:28px 22px;display:flex;flex-direction:column;align-self:stretch}
+
+.marca{padding:0 12px 22px;border-bottom:1px solid #e7edf5;margin-bottom:24px}
+
+.marca h2{font-size:17px;line-height:1.35;color:#153b70;margin:0 0 7px}
+
+.marca p{font-size:12px;color:#8291a5;margin:0}
+
+.modulo-label{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1764c5;margin:0 12px 10px}
+
+.nombre-curso{font-size:21px;font-weight:700;line-height:1.35;color:#153b70;margin:0 12px 22px}
+
+.progreso-contenedor{padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;margin-bottom:26px}
+
+.progreso-textos{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;color:#526681}
+
+.porcentaje{color:#1764c5;font-size:15px}
+
+.progreso-fondo{height:9px;background:#e0e8f2;border-radius:20px;overflow:hidden}
+
+.progreso-relleno{height:100%;width:0;background:#1764c5;border-radius:20px;transition:width .25s}
+
+.progreso-detalle{font-size:12px;color:#8291a5;margin-top:10px}
+
+.titulo-navegacion{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8493a8;margin:0 12px 14px}
+
+.lista-secciones{display:flex;flex-direction:column;gap:5px}
+
+.item-seccion{width:100%;border:0;background:transparent;color:#53677f;padding:11px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-size:13px;min-width:0}
+
+.item-seccion:hover{background:#f3f7fc;color:#1559ae}
+
+.item-seccion.activa{background:#eaf3ff;color:#1559ae;font-weight:700}
+
+.item-seccion.completada{color:#16845b}
+
+.numero-seccion{width:28px;height:28px;min-width:28px;border-radius:8px;background:#edf1f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+
+.item-seccion.activa .numero-seccion{background:#1559ae;color:#fff}
+
+.item-seccion.completada .numero-seccion{background:#e3f6ed;color:#16845b}
+
+.estado-check{margin-left:auto;font-weight:800;color:#16845b}
+
+.material-pdf{margin-top:22px;padding-top:18px;border-top:1px solid #e1e8f1}
+
+.boton-pdf{display:block;width:100%;padding:14px 12px;border:0;border-radius:9px;background:#168b60;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+
+.boton-pdf:hover{background:#11754f}
+
+.volver-modulo{display:block;margin:20px 12px 0;padding-top:18px;border-top:1px solid #e1e8f1;color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+
+.contenido-principal{min-width:0;width:100%;max-width:100%;padding:28px 30px 40px;overflow-x:hidden}
+
+.barra-superior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-width:0}
+
+.barra-superior a{color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+
+.identificador-curso{font-size:12px;color:#8291a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.encabezado-contenido{width:100%;max-width:100%;background:linear-gradient(120deg,#e5f0ff,#f0f6ff);padding:28px 30px;border:1px solid #dce9fa;border-radius:15px;margin-bottom:22px}
+
+.etiqueta{color:#1764c5;font-size:11px;font-weight:800;letter-spacing:.8px}
+
+.encabezado-contenido h1{color:#153b70;font-size:29px;margin:10px 0}
+
+.encabezado-contenido p{color:#526b8c;font-size:14px;line-height:1.75;max-width:850px;margin:0}
+
+.seccion-contenido{display:none;min-width:0;width:100%;max-width:100%}
+
+.seccion-contenido.activa{display:block}
+
+.tarjeta-contenido{width:100%;max-width:100%;background:#fff;border:1px solid #e2e9f2;border-radius:14px;padding:26px;margin-bottom:18px;box-shadow:0 3px 12px rgba(30,64,110,.03);overflow-wrap:anywhere}
+
+.titulo-seccion{color:#153b70;font-size:21px;margin:0 0 15px}
+
+.subtitulo{color:#214c7d;font-size:16px;margin:22px 0 10px}
+
+.texto{color:#526681;font-size:14px;line-height:1.85}
+
+.lista-contenido{color:#526681;font-size:14px;line-height:1.9;padding-left:22px}
+
+.recuadro-info{background:#edf5ff;border-left:4px solid #1764c5;padding:16px 18px;border-radius:8px;margin:18px 0}
+
+.recuadro-info p{color:#365778;font-size:13px;line-height:1.7;margin:0}
+
+.recuadro-ejemplo{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:10px;padding:18px;margin:18px 0}
+
+.recuadro-ejemplo h4{color:#1559ae;margin:0 0 10px;font-size:14px}
+
+.formula{max-width:100%;background:#f3f7fc;border:1px solid #e0e9f5;border-radius:10px;padding:18px;margin:16px 0;text-align:center;color:#153b70;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+
+.formula small{display:block;color:#687991;font-size:12px;font-weight:400;margin-top:9px}
+
+.tabla-contenedor{width:100%;max-width:100%;overflow-x:auto;margin:18px 0}
+
+.tabla-curso{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;text-align:center}
+
+.tabla-curso th{background:#edf4fc;color:#214c7d;padding:12px;border:1px solid #dfe8f2}
+
+.tabla-curso td{color:#526681;padding:11px;border:1px solid #e5ebf3}
+
+.simulador{background:#f8fafd;border:1px solid #dfe8f3;border-radius:12px;padding:20px;margin-top:18px}
+
+.simulador label{display:block;color:#315174;font-size:13px;font-weight:700;margin-bottom:9px}
+
+.simulador input{width:100%;max-width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;font-size:14px;margin-bottom:12px}
+
+.boton-accion,.boton-secundario{border-radius:8px;padding:11px 17px;font-size:13px;font-weight:700;cursor:pointer}
+
+.boton-accion{border:0;background:#1559ae;color:#fff}
+
+.boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+
+.resultado-simulador{display:none;margin-top:18px;background:#eaf5ff;border:1px solid #d4e7fb;border-radius:10px;padding:18px}
+
+.resultado-simulador.visible{display:block}
+
+.resultado-simulador h4{color:#1559ae;margin:0 0 12px}
+
+.resultado-dato{display:inline-block;margin:5px 15px 5px 0;color:#526681;font-size:13px}
+
+.resultado-dato strong{color:#153b70}
+
+.pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;break-inside:avoid}
+
+.pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+
+.opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+
+.opcion input{margin-top:2px;accent-color:#1559ae}
+
+.resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+
+.resultado-evaluacion.visible{display:block}
+
+.resultado-evaluacion h3{color:#1559ae;margin-top:0}
+
+.retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px}
+
+.navegacion-inferior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+
+.boton-anterior,.boton-siguiente,.boton-completar{padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+
+.boton-anterior{border:1px solid #d7e1ed;background:#fff;color:#315174}
+
+.boton-siguiente{border:0;background:#1559ae;color:#fff}
+
+.boton-completar{border:1px solid #16845b;background:#e7f7ef;color:#16845b}
+
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.mensaje-guardado{color:#16845b;font-size:12px;min-height:18px;margin-top:8px}
+
+@media(max-width:900px){.curso-layout{grid-template-columns:300px minmax(0,1fr)}.contenido-principal{padding:22px 18px}}
+
+@media(max-width:700px){.top-header{height:auto;min-height:68px;padding:12px 16px}.brand{font-size:16px}.brand-symbol{font-size:28px}.header-caption{display:none}.curso-layout{display:block}.barra-lateral{border-right:0;border-bottom:1px solid #dfe7f1;padding:20px 16px}.lista-secciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contenido-principal{padding:20px 14px}.encabezado-contenido{padding:22px}.encabezado-contenido h1{font-size:24px}.tarjeta-contenido{padding:19px}.navegacion-inferior{flex-wrap:wrap}.navegacion-inferior button{flex:1}.identificador-curso{display:none}}
+
+@media print{
+
+@page{size:A4;margin:1.7cm}
+
+html,body{width:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;color:#222!important;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+.top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+
+.curso-layout{display:block!important;min-height:0!important;width:100%!important}
+
+.contenido-principal{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+
+.encabezado-contenido{display:block!important;background:#fff!important;border:0!important;border-bottom:2px solid #1559ae!important;border-radius:0!important;padding:0 0 16px!important;margin-bottom:22px!important}
+
+.encabezado-contenido h1{font-size:24pt!important;color:#153b70!important}
+
+.encabezado-contenido p,.texto,.lista-contenido{color:#333!important}
+
+.seccion-contenido,.seccion-contenido.activa{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;width:100%!important;max-width:none!important;margin-bottom:22px!important}
+
+.tarjeta-contenido{display:block!important;width:100%!important;max-width:none!important;background:#fff!important;box-shadow:none!important;border:1px solid #ddd!important;padding:17px!important;margin-bottom:16px!important;overflow:visible!important}
+
+.titulo-seccion,.subtitulo,h1,h2,h3,h4{break-after:avoid}
+
+.formula,.recuadro-info,.recuadro-ejemplo,.pregunta{break-inside:avoid}
+
+.formula{background:#f4f7fb!important;color:#153b70!important;border:1px solid #d5dfeb!important}
+
+.recuadro-info{background:#f0f5fb!important;border-left:4px solid #1559ae!important}
+
+.tabla-contenedor{overflow:visible!important}
+
+.tabla-curso{min-width:0!important;width:100%!important}
+
+.tabla-curso th{background:#eaf1fa!important;color:#153b70!important}
+
+.tabla-curso td{color:#333!important}
+
+.simulador input,.simulador button,.simulador #errorMedia,.boton-accion,.boton-secundario{display:none!important}
+
+.resultado-simulador:not(.visible){display:none!important}
+
+.pregunta input{display:none!important}
+
+.opcion{display:block!important;color:#333!important}
+
+.resultado-evaluacion{display:block!important}
+
+button,a{display:none!important}
+
+}
+
+
+
+/* Ajustes específicos del curso de mediana */
+
+.ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+
+.dato-ordenado{padding:9px 12px;background:#edf4fc;border:1px solid #dce8f5;border-radius:8px;color:#214c7d;font-weight:700;font-size:13px}
+
+.dato-ordenado.centro{background:#dcecff;border-color:#7fb1ef;color:#1559ae}
+
+
+
+/* Prevención de desbordamientos y superposición de contenido */
+
+.tarjeta-contenido,.seccion-contenido,.recuadro-ejemplo,.recuadro-info,.simulador{min-width:0;max-width:100%}
+
+.texto,.lista-contenido,.recuadro-info p,.recuadro-ejemplo p{overflow-wrap:anywhere}
+
+.formula{white-space:normal;line-height:1.55}
+
+.tabla-contenedor{max-width:100%;overflow-x:auto}
+
+.navegacion-inferior{flex-wrap:wrap}
+
+@media(max-width:700px){.navegacion-inferior button{min-width:0}.simulador>div{max-width:100%}}
+
+
+
+/* Componentes didácticos de cuartiles: diseño fluido y sin solapamientos */
+
+.cuartil-esquema{background:#f3f7fd;border:1px solid #dce7f5;border-radius:12px;padding:22px;margin:18px 0;min-width:0}
+
+.cuartil-linea{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:18px;border-radius:20px;overflow:hidden}
+
+.cuartil-linea .tramo{background:#cfe2ff;border-right:2px solid #fff;text-align:center;font-size:10px;color:#174d8e;line-height:18px}
+
+.cuartil-linea .tramo:nth-child(2){background:#b9d5fa}.cuartil-linea .tramo:nth-child(3){background:#a5c8f5}.cuartil-linea .tramo:nth-child(4){background:#8eb9ef}
+
+.cuartil-etiquetas{display:flex;justify-content:space-between;gap:6px;margin-top:10px;color:#526681;font-size:12px;flex-wrap:wrap}
+
+.boxplot-demo{display:flex;align-items:center;justify-content:center;min-height:58px;position:relative}
+
+.boxplot-demo:before{content:"";height:2px;background:#1764c5;position:absolute;left:10%;right:10%;top:50%}
+
+.caja-demo{height:38px;width:38%;border:2px solid #1764c5;background:#dceaff;border-radius:5px;position:relative;z-index:1}
+
+.caja-demo i{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#0f4e9e}
+
+.bigote{height:24px;width:2px;background:#1764c5;z-index:2}
+
+.cuartil-resultados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+
+.cuartil-metrica{background:#f1f6fd;border:1px solid #dce7f5;border-radius:10px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px}
+
+.cuartil-metrica span{font-size:12px;color:#61758f;overflow-wrap:anywhere}.cuartil-metrica strong{font-size:20px;color:#1559ae;overflow-wrap:anywhere}
+
+.selector-cuartil{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+
+.boton-cuartil{border:1px solid #d7e3f2;background:#fff;color:#174b83;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+
+.boton-cuartil.seleccionado{background:#1559ae;color:#fff;border-color:#1559ae}
+
+.detalle-cuartil{background:#edf5ff;border-left:4px solid #1764c5;padding:14px;border-radius:8px;line-height:1.65;color:#294b70;overflow-wrap:anywhere}
+
+.datos-cuartil-ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+.dato-cuartil{padding:9px 11px;border:1px solid #dce7f5;background:#f7f9fc;border-radius:8px;color:#35516f;font-weight:600;font-size:13px}
+
+.dato-cuartil.dato-punto-cuartil{border:2px solid #1764c5;background:#dceaff;color:#104b91}
+
+.dato-cuartil.destacado{background:#1559ae;color:#fff;border-color:#1559ae;box-shadow:0 0 0 3px #cfe2ff}
+
+.grafico-cuartiles{width:100%;overflow:hidden;background:#f7faff;border:1px solid #e0eaf6;border-radius:10px;padding:10px}
+
+@media(max-width:720px){.cuartil-resultados{grid-template-columns:repeat(2,minmax(0,1fr))}.cuartil-esquema{padding:14px}.cuartil-etiquetas{font-size:10px}}
+
+@media(max-width:420px){.cuartil-resultados{grid-template-columns:1fr 1fr}.boton-cuartil{flex:1;padding:9px 10px}}
+
+
+
+
+
+@media print{
+
+     body{background:#fff!important;color:#111!important;overflow:visible!important}
+
+     .top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+
+     .curso-layout,.contenido-principal{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+
+     .encabezado-contenido{break-after:avoid}
+
+     .seccion-contenido{display:block!important;page-break-inside:avoid;margin:0 0 18px!important}
+
+     .seccion-contenido .tarjeta-contenido{box-shadow:none!important;border:0!important;padding:0!important}
+
+     .resultado-simulador{display:none!important}
+
+     .recuadro-ejemplo,.recuadro-info,.tabla-contenedor{break-inside:avoid}
+
+}
+
+
+
+.perm-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+
+.perm-kpi{background:#fff;border:1px solid #dce7f4;border-radius:10px;padding:14px;text-align:center}
+
+.perm-kpi span{display:block;color:#71829a;font-size:12px;margin-bottom:7px}
+
+.perm-kpi strong{display:block;color:#1559ae;font-size:22px}
+
+.perm-tokens{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+
+.perm-token{background:#eaf3ff;border:1px solid #cfe0f5;color:#174b83;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:700}
+
+.perm-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+
+.perm-item{padding:9px;background:#fff;border:1px solid #dce7f4;border-radius:8px;color:#315174;font-size:12px;text-align:center}
+
+@media(max-width:600px){.perm-resumen{grid-template-columns:1fr}}
+
+
+
+/* Laboratorio visual de la regla del producto */
+
+.laboratorio-producto{padding:28px!important}
+
+.lab-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 28px;border-radius:16px;background:linear-gradient(120deg,#edf5ff 0%,#f5f8ff 65%,#e8f2ff 100%);border:1px solid #dce9fa;margin-bottom:22px}
+
+.lab-eyebrow,.lab-mini-etiqueta{display:block;font-size:10px;font-weight:800;letter-spacing:1.1px;color:#2670bd;margin-bottom:8px}
+
+.lab-hero h2{margin:0 0 9px!important;color:#153b70!important;font-size:23px!important}
+
+.lab-hero p{margin:0;color:#5b708b;line-height:1.7;font-size:13px;max-width:690px}
+
+.lab-hero-icon{width:66px;height:66px;min-width:66px;border-radius:20px;background:#fff;color:#1764c5;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;box-shadow:0 8px 24px #285b9015}
+
+.lab-pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 25px}
+
+.lab-paso{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid #e4ebf4;border-radius:12px;background:#fff}
+
+.lab-paso>span{width:30px;height:30px;min-width:30px;border-radius:9px;background:#eaf3ff;color:#1764c5;display:grid;place-items:center;font-size:12px;font-weight:800}
+
+.lab-paso strong,.lab-paso small{display:block}.lab-paso strong{font-size:12px;color:#24476f}.lab-paso small{font-size:10px;color:#8190a4;margin-top:3px}
+
+.lab-escenarios,.lab-configuracion{padding:22px;border:1px solid #e2eaf4;border-radius:15px;margin-bottom:18px;background:#fff}
+
+.lab-subtitulo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:5px}
+
+.lab-subtitulo h3,.lab-reflexion h3{margin:0;color:#183f6d;font-size:17px}
+
+.lab-subtitulo .lab-mini-etiqueta{margin-bottom:5px}
+
+.lab-opcional,.lab-numero{font-size:11px;color:#8493a8;background:#f3f6fa;border-radius:20px;padding:6px 10px}
+
+.lab-ayuda{font-size:12px;color:#7789a0;margin:8px 0 15px;line-height:1.6}
+
+.lab-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+
+.lab-preset{display:flex;align-items:center;gap:10px;text-align:left;padding:13px 11px;background:#f9fbfe;border:1px solid #e1eaf5;border-radius:11px;cursor:pointer;min-width:0;transition:.18s}
+
+.lab-preset:hover{border-color:#8db8e8;background:#f0f6ff;transform:translateY(-1px)}
+
+.preset-icon{width:34px;height:34px;min-width:34px;display:grid;place-items:center;background:#e8f1fc;color:#1764c5;border-radius:10px;font-size:17px}
+
+.lab-preset strong,.lab-preset small{display:block}.lab-preset strong{font-size:11px;color:#27496f;line-height:1.4}.lab-preset small{font-size:10px;color:#8190a4;margin-top:3px}.preset-flecha{margin-left:auto;color:#7191b6}
+
+.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+
+.lab-campo{padding:16px;border:1px solid #e3ebf5;border-radius:12px;background:#fbfcfe}
+
+.lab-campo label,.lab-label-general{display:block;font-size:12px;font-weight:800;color:#315174;margin-bottom:10px}
+
+.lab-input-wrap{display:flex;align-items:center;border:1px solid #d7e3f0;border-radius:9px;background:#fff;overflow:hidden;transition:.18s}
+
+.lab-input-wrap:focus-within{border-color:#6da3df;box-shadow:0 0 0 3px #dcecff}
+
+.lab-input-wrap input{width:100%;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;padding:11px 13px!important;margin:0!important;font-size:16px!important;font-weight:700;color:#173f6e;background:transparent!important}
+
+.lab-input-wrap>span{padding:0 13px;color:#6b83a0;font-weight:700;font-size:13px}
+
+.lab-campo>small,.lab-nota{display:block;color:#8492a5;font-size:10px;line-height:1.5;margin-top:8px}
+
+.lab-relacion{margin-top:22px}
+
+.lab-tipo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+.lab-tipo-card{position:relative;display:grid;grid-template-columns:18px 35px 1fr;grid-template-rows:auto auto;align-items:center;gap:7px 10px;padding:15px;border:1px solid #dfe8f2;border-radius:12px;background:#fff;cursor:pointer;transition:.18s}
+
+.lab-tipo-card:has(input:checked){border:1.5px solid #4e91d4;background:#f2f7ff;box-shadow:0 0 0 3px #e4f0ff}
+
+.lab-tipo-card input{position:absolute;opacity:0;pointer-events:none}
+
+.tipo-radio{width:16px;height:16px;border:1.5px solid #aab9ca;border-radius:50%;grid-column:1;grid-row:1}
+
+.lab-tipo-card input:checked+.tipo-radio{border:5px solid #1764c5}
+
+.tipo-icono{width:34px;height:34px;display:grid;place-items:center;background:#edf4fc;border-radius:9px;color:#1764c5;font-size:18px;grid-column:2;grid-row:1}
+
+.tipo-texto{grid-column:3;grid-row:1}
+
+.tipo-texto strong,.tipo-texto small{display:block}.tipo-texto strong{font-size:12px;color:#24496f}.tipo-texto small{font-size:10px;line-height:1.5;color:#7c8da2;margin-top:4px}
+
+.tipo-formula{grid-column:2/4;grid-row:2;font-size:11px;font-weight:700;color:#1764c5;background:#eaf3ff;padding:6px 9px;border-radius:7px;width:max-content;max-width:100%}
+
+.lab-condicional{margin-top:14px;padding:16px;border:1px solid #cfe2f7;border-radius:12px;background:#f3f8ff}
+
+.condicional-cabecera{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+
+.condicional-icono{padding:8px 10px;border-radius:8px;background:#dcecff;color:#1559ae;font-weight:800;font-size:12px}
+
+.condicional-cabecera strong,.condicional-cabecera small{display:block}.condicional-cabecera strong{font-size:12px;color:#24496f}.condicional-cabecera small{font-size:10px;color:#7b8da3;margin-top:3px}
+
+.lab-acciones{display:flex;align-items:center;gap:10px;margin-top:20px}
+
+.lab-calcular{display:flex;align-items:center;justify-content:space-between;gap:22px;border:0;border-radius:9px;padding:13px 17px;background:#1764b5;color:white;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 5px 12px #1764b526;transition:.18s}
+
+.lab-calcular:hover{background:#104f96;transform:translateY(-1px)}
+
+.lab-calcular span:last-child{font-size:18px}
+
+.lab-limpiar{border:1px solid #dbe5f0;background:#fff;color:#60758f;border-radius:9px;padding:12px 15px;font-size:11px;font-weight:700;cursor:pointer}
+
+.lab-limpiar:hover{background:#f5f8fc}
+
+.lab-error{margin:12px 0 0;padding:10px 12px;background:#fff2f0;border:1px solid #ffd9d3;border-radius:8px;color:#b34232;font-size:12px}
+
+.lab-resultados{padding:22px;border-radius:15px;background:linear-gradient(135deg,#f0f7ff,#f8fbff);border:1px solid #d5e6f8;margin:20px 0}
+
+.lab-resultados-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.lab-resultados-top h3{margin:0;color:#173f6e;font-size:18px}
+
+.lab-estado{font-size:10px;font-weight:800;color:#16845b;background:#e4f6ed;padding:7px 11px;border-radius:20px}
+
+.lab-resultado-principal{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid #dce8f5}
+
+.lab-resultado-principal span,.lab-resultado-fraccion small{display:block;color:#70839b;font-size:11px}
+
+.lab-resultado-principal>div:first-child strong{display:block;color:#1559ae;font-size:36px;letter-spacing:-1px;margin-top:4px}
+
+.lab-resultado-fraccion{text-align:right;padding:10px 14px;border-radius:10px;background:#fff;border:1px solid #e0eaf5}
+
+.lab-resultado-fraccion strong{display:block;color:#254a70;font-size:17px;margin-top:5px}
+
+.lab-formula-panel{padding:16px 0 13px}
+
+.lab-formula-grande{font-size:18px;font-weight:800;color:#244d78;margin:5px 0 10px;overflow-wrap:anywhere}
+
+.lab-desarrollo{font-size:12px;line-height:1.8;color:#5c718b}
+
+.lab-interpretacion{display:flex;gap:11px;padding:13px;background:#fff;border:1px solid #e0eaf5;border-radius:10px}
+
+.interpretacion-icono{width:23px;height:23px;min-width:23px;display:grid;place-items:center;background:#e7f1fc;color:#1764b5;border-radius:50%;font-weight:800;font-size:12px}
+
+.lab-interpretacion strong{font-size:12px;color:#25496e}.lab-interpretacion p{font-size:12px;color:#60758f;line-height:1.65;margin:5px 0 0}
+
+.lab-comparacion{margin-top:12px;padding:12px;background:#f7fafc;border-radius:9px;color:#60758f;font-size:11px;line-height:1.6}
+
+.lab-reflexion{padding:20px;border-radius:14px;background:#fbfcfe;border:1px solid #e5ebf3}
+
+.lab-reflexion h3{margin-bottom:14px}
+
+.lab-reflexion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+
+.lab-reflexion-grid>div{padding:13px;border-left:3px solid #9fc2e8;background:#fff;border-radius:0 8px 8px 0}
+
+.lab-reflexion-grid strong{font-size:11px;color:#315174}.lab-reflexion-grid p{font-size:10px;line-height:1.6;color:#8290a3;margin:6px 0 0}
+
+.lab-condicional[hidden],.lab-resultados[hidden],.lab-error[hidden]{display:none!important}
+
+@media(max-width:900px){.lab-presets{grid-template-columns:1fr}.lab-pasos{gap:8px}.lab-paso{padding:10px}}
+
+@media(max-width:700px){.laboratorio-producto{padding:17px!important}.lab-hero{padding:19px;align-items:flex-start}.lab-hero-icon{width:46px;height:46px;min-width:46px;border-radius:14px;font-size:25px}.lab-hero h2{font-size:20px!important}.lab-pasos{grid-template-columns:1fr}.lab-escenarios,.lab-configuracion{padding:16px}.lab-grid,.lab-tipo-grid,.lab-reflexion-grid{grid-template-columns:1fr}.lab-resultado-principal{align-items:flex-start;flex-direction:column}.lab-resultado-fraccion{text-align:left}.lab-acciones{flex-wrap:wrap}.lab-calcular{flex:1}.lab-formula-grande{font-size:15px}}
+
+
+
+</style></head>
+
+<body>
+
+<header class="top-header"><div class="brand"><span class="brand-symbol">∑</span><span>Estadística para Ingenieros</span></div><span class="header-caption">Plataforma educativa</span></header>
+
+<div class="curso-layout"><aside class="barra-lateral">
+
+<div class="marca"><h2>Estadística para Ingenieros</h2><p>Plataforma educativa</p></div>
+
+<div class="modulo-label">MÓDULO 3 · FUNDAMENTOS DE PROBABILIDAD</div><div class="nombre-curso">Regla del producto</div>
+
+<div class="progreso-contenedor"><div class="progreso-textos"><span>Progreso del curso</span><span class="porcentaje" id="porcentaje">0%</span></div><div class="progreso-fondo"><div class="progreso-relleno" id="barraProgreso"></div></div><div class="progreso-detalle" id="detalleProgreso">0 de 10 secciones completadas</div></div>
+
+<div class="titulo-navegacion">CONTENIDO DEL CURSO</div><nav class="lista-secciones"><button class="item-seccion" type="button" data-ir="0"><span class="numero-seccion">01</span><span>Introducción a la regla del producto</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="1"><span class="numero-seccion">02</span><span>Concepto y probabilidad conjunta</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="2"><span class="numero-seccion">03</span><span>Fórmula general</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="3"><span class="numero-seccion">04</span><span>Eventos dependientes</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="4"><span class="numero-seccion">05</span><span>Eventos independientes</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="5"><span class="numero-seccion">06</span><span>Comparación de eventos</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="6"><span class="numero-seccion">07</span><span>Aplicaciones</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="7"><span class="numero-seccion">08</span><span>Ejemplos resueltos</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="8"><span class="numero-seccion">09</span><span>Laboratorio interactivo</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="9"><span class="numero-seccion">10</span><span>Evaluación</span><span class="estado-check"></span></button></nav>
+
+<div class="material-pdf"><button class="boton-pdf" type="button" onclick="window.print()">↓ Descargar material PDF</button></div>
+
+<a class="volver-modulo" th:href="@{/modulos/3}">← Volver al Módulo 3</a></aside>
+
+<main class="contenido-principal"><div class="barra-superior"><a th:href="@{/modulos/3}">← Volver al Módulo 3</a><span class="identificador-curso">Módulo 3 · Técnicas de conteo</span></div>
+
+<section class="encabezado-contenido"><span class="etiqueta">UNIDAD DE APRENDIZAJE · 03</span><h1>Regla del producto</h1><p>Comprende cómo calcular la probabilidad de que dos o más eventos ocurran conjuntamente, diferenciando eventos dependientes e independientes mediante ejemplos y práctica interactiva.</p></section>
+
+<section class="seccion-contenido activa" id="seccion-introduccion">
+
+<div class="tarjeta-contenido">
+
+<h2 class="titulo-seccion">1. Introducción a la regla del producto</h2>
+
+<p class="texto">En el estudio de la probabilidad no siempre interesa conocer la posibilidad de que ocurra un solo evento. En muchas situaciones se necesita determinar qué tan probable es que dos o más sucesos ocurran conjuntamente, o que uno ocurra después de otro. Para resolver este tipo de situaciones se utiliza la <strong>regla del producto</strong>, una herramienta fundamental del cálculo de probabilidades.</p>
+
+<p class="texto">Esta regla aparece en contextos cotidianos y profesionales: seleccionar dos productos de un lote, extraer varias cartas, realizar pruebas consecutivas, analizar el funcionamiento de componentes de un sistema o estudiar la ocurrencia simultánea de características en una población.</p>
+
+<p class="texto">La idea de multiplicar probabilidades debe aplicarse con cuidado. Antes de realizar el cálculo es necesario identificar si los eventos son <strong>independientes</strong> o <strong>dependientes</strong>. Cuando son independientes, la probabilidad del segundo evento no cambia por lo que haya ocurrido en el primero. Cuando son dependientes, la probabilidad del segundo evento debe calcularse bajo la condición de que el primero ya ocurrió.</p>
+
+<div class="recuadro-info"><p><strong>Pregunta orientadora:</strong> ¿la ocurrencia del primer evento cambia la posibilidad de que ocurra el segundo? La respuesta permite elegir la expresión correcta de la regla del producto.</p></div>
+
+<h3>¿Qué aprenderás?</h3>
+
+<ul class="lista-contenido">
+
+<li>Reconocer la intersección de eventos y su significado como ocurrencia conjunta.</li>
+
+<li>Interpretar la probabilidad condicional y utilizarla en el cálculo.</li>
+
+<li>Diferenciar eventos dependientes e independientes.</li>
+
+<li>Resolver situaciones con y sin reemplazo.</li>
+
+<li>Comunicar el resultado como decimal, fracción o porcentaje e interpretarlo en el contexto del problema.</li>
+
+</ul>
+
+<h3>¿Por qué es importante?</h3>
+
+<p class="texto">En ingeniería, por ejemplo, un sistema puede requerir que varios componentes funcionen para que el sistema completo opere correctamente. La probabilidad de que todos funcionen puede calcularse mediante la regla del producto cuando se conocen las relaciones entre ellos. Una aplicación incorrecta de la independencia puede producir resultados poco realistas, por eso el análisis de las condiciones del problema es tan importante como la operación matemática.</p>
+
+</div></section><section class="seccion-contenido" id="seccion-concepto">
+
+<div class="tarjeta-contenido">
+
+<h2 class="titulo-seccion">2. Concepto de la regla del producto</h2>
+
+<p class="texto">La regla del producto es una propiedad de la probabilidad que permite calcular la probabilidad de que dos eventos ocurran simultáneamente. Si A y B son eventos de un mismo espacio muestral, su ocurrencia conjunta se representa mediante la intersección A ∩ B.</p>
+
+<div class="formula">P(A ∩ B) = P(A) × P(B | A)</div>
+
+<p class="texto">La expresión se lee: la probabilidad de que ocurran A y B es igual a la probabilidad de A multiplicada por la probabilidad de B, dado que A ya ocurrió.</p>
+
+<h3>Significado de los elementos de la fórmula</h3>
+
+<ul class="lista-contenido">
+
+<li><strong>P(A ∩ B):</strong> probabilidad conjunta. Representa la posibilidad de que se cumplan simultáneamente las condiciones A y B.</li>
+
+<li><strong>P(A):</strong> probabilidad inicial del evento A, calculada respecto al espacio muestral original.</li>
+
+<li><strong>P(B | A):</strong> probabilidad condicional de B sabiendo que A ocurrió. La barra vertical se interpreta como “dado que”.</li>
+
+<li><strong>El símbolo ×:</strong> indica que se multiplican las dos probabilidades involucradas.</li>
+
+</ul>
+
+<h3>Relación con la probabilidad condicional</h3>
+
+<p class="texto">La probabilidad condicional estudia la posibilidad de un evento cuando se sabe que otro ya ocurrió. Si P(A) es mayor que cero, se define así:</p>
+
+<div class="formula">P(B | A) = P(A ∩ B) / P(A)</div>
+
+<p class="texto">Al despejar P(A ∩ B), se obtiene la regla del producto. Esto muestra que ambas ideas están conectadas: la regla del producto utiliza la probabilidad condicional para calcular la ocurrencia conjunta.</p>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo introductorio</h4><p class="texto">Supongamos que la probabilidad de que una máquina esté encendida es 0,8 y que, sabiendo que está encendida, la probabilidad de que produzca correctamente es 0,9. La probabilidad de que esté encendida y produzca correctamente es:</p><div class="formula">P(A ∩ B) = 0,8 × 0,9 = 0,72</div><p class="texto">Por tanto, existe una probabilidad del 72 % de que se presenten ambas condiciones.</p></div>
+
+<p class="texto"><strong>Observación:</strong> no se debe confundir la intersección A ∩ B con la unión A ∪ B. La intersección significa que ocurren ambos eventos; la unión significa que ocurre A, B o ambos.</p>
+
+</div></section><section class="seccion-contenido" id="seccion-principios">
+
+<div class="tarjeta-contenido">
+
+<h2 class="titulo-seccion">3. Probabilidad conjunta y fórmula general</h2>
+
+<p class="texto">La probabilidad conjunta mide la posibilidad de que dos eventos se presenten al mismo tiempo. Para calcularla se debe conocer la probabilidad de uno de los eventos y la probabilidad condicional del otro.</p>
+
+<div class="formula">P(A ∩ B) = P(A) × P(B | A)</div>
+
+<p class="texto">También es posible invertir el orden:</p>
+
+<div class="formula">P(A ∩ B) = P(B) × P(A | B)</div>
+
+<p class="texto">Las dos expresiones producen el mismo resultado porque ambas representan la probabilidad de la misma intersección. Lo que cambia es el evento que se toma como punto de partida.</p>
+
+<h3>Procedimiento general para resolver ejercicios</h3>
+
+<ol class="lista-contenido">
+
+<li><strong>Identificar los eventos:</strong> definir claramente qué representa A y qué representa B.</li>
+
+<li><strong>Reconocer lo que se solicita:</strong> comprobar si el enunciado pide que ocurran A y B conjuntamente.</li>
+
+<li><strong>Analizar la relación:</strong> determinar si conocer que ocurrió A modifica la probabilidad de B.</li>
+
+<li><strong>Seleccionar la fórmula:</strong> usar la probabilidad condicional para eventos dependientes o la multiplicación directa para independientes.</li>
+
+<li><strong>Convertir los datos:</strong> expresar fracciones, porcentajes o decimales en una misma escala.</li>
+
+<li><strong>Multiplicar e interpretar:</strong> efectuar la operación y explicar qué significa el resultado dentro del problema.</li>
+
+</ol>
+
+<h3>Propiedades y consideraciones</h3>
+
+<ul class="lista-contenido">
+
+<li>El resultado de una probabilidad siempre se encuentra entre 0 y 1, o entre 0 % y 100 %.</li>
+
+<li>La probabilidad de la intersección nunca puede ser mayor que la probabilidad individual de cualquiera de los eventos.</li>
+
+<li>Si alguno de los eventos tiene probabilidad cero, la probabilidad conjunta también será cero.</li>
+
+<li>La multiplicación directa P(A) × P(B) solo se utiliza cuando los eventos son independientes.</li>
+
+<li>Si P(A) = 0, no se puede calcular P(B | A) mediante la definición habitual, porque implicaría dividir entre cero.</li>
+
+</ul>
+
+<div class="recuadro-info"><p><strong>Comprobación:</strong> si calculas P(A ∩ B) y obtienes un valor superior a P(A) o a P(B), revisa los datos y el procedimiento: existe un error, porque la intersección está contenida en ambos eventos.</p></div>
+
+</div></section><section class="seccion-contenido" id="seccion-todos-elementos">
+
+<div class="tarjeta-contenido">
+
+<h2 class="titulo-seccion">4. Regla del producto para eventos dependientes</h2>
+
+<p class="texto">Dos eventos son dependientes cuando la ocurrencia de uno modifica la probabilidad de que ocurra el otro. En este caso, no es correcto multiplicar simplemente las probabilidades iniciales de A y B. Se debe utilizar la probabilidad condicional del segundo evento.</p>
+
+<div class="formula">P(A ∩ B) = P(A) × P(B | A)</div>
+
+<h3>Extracciones sin reemplazo</h3>
+
+<p class="texto">Una situación frecuente de dependencia ocurre cuando se seleccionan elementos de un conjunto y no se devuelve el elemento seleccionado. Al retirar el primer elemento, cambia la cantidad total de elementos disponibles y puede cambiar la proporción de elementos que cumplen la condición buscada.</p>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo desarrollado: fichas de colores</h4><p class="texto">Una bolsa contiene 5 fichas rojas y 3 fichas azules, para un total de 8. Se extraen dos fichas consecutivamente, sin devolver la primera. ¿Cuál es la probabilidad de que las dos sean rojas?</p><p class="texto"><strong>Paso 1.</strong> Definimos A: “la primera ficha es roja”. Entonces P(A) = 5/8.</p><p class="texto"><strong>Paso 2.</strong> Si la primera fue roja, quedan 4 rojas entre 7 fichas. Por tanto, P(B | A) = 4/7.</p><p class="texto"><strong>Paso 3.</strong> Aplicamos la regla del producto:</p><div class="formula">P(A ∩ B) = (5/8) × (4/7) = 20/56 = 5/14</div><p class="texto"><strong>Resultado:</strong> 5/14 ≈ 0,3571 = 35,71 %. La probabilidad de extraer dos fichas rojas es aproximadamente 35,71 %.</p></div>
+
+<h3>¿Qué cambia después de la primera selección?</h3>
+
+<p class="texto">Antes de extraer la primera ficha hay 8 fichas. Después de extraer una roja quedan 7 fichas, de las cuales 4 son rojas. Por eso la probabilidad de roja en la segunda extracción ya no es 5/8, sino 4/7. Esa modificación es precisamente lo que caracteriza la dependencia.</p>
+
+<h3>Otros casos de dependencia</h3>
+
+<ul class="lista-contenido"><li>Seleccionar dos personas de un grupo sin devolver a la primera selección.</li><li>Extraer cartas de una baraja sin regresar la carta al mazo.</li><li>Elegir piezas de un lote cuando el muestreo modifica la composición restante.</li><li>Analizar eventos en los que la primera condición aporta información que cambia la posibilidad de la segunda.</li></ul>
+
+<div class="recuadro-info"><p><strong>Atención:</strong> “sin reemplazo” suele producir dependencia, pero la decisión correcta siempre se basa en si la probabilidad del segundo evento cambia después del primero.</p></div>
+
+</div></section><section class="seccion-contenido" id="seccion-parte-elementos">
+
+<div class="tarjeta-contenido">
+
+<h2 class="titulo-seccion">5. Regla del producto para eventos independientes</h2>
+
+<p class="texto">Dos eventos son independientes cuando la ocurrencia de uno no altera la probabilidad de ocurrencia del otro. En términos de probabilidad condicional, esto significa que conocer que A ocurrió no cambia la probabilidad de B.</p>
+
+<div class="formula">P(B | A) = P(B)</div>
+
+<p class="texto">Al reemplazar esta igualdad en la fórmula general se obtiene la expresión simplificada:</p>
+
+<div class="formula">P(A ∩ B) = P(A) × P(B)</div>
+
+<h3>Ejemplo desarrollado: lanzamientos de una moneda</h3>
+
+<div class="recuadro-ejemplo"><p class="texto">Se lanza una moneda equilibrada dos veces. ¿Cuál es la probabilidad de obtener cara en el primer lanzamiento y cara en el segundo?</p><p class="texto"><strong>Paso 1.</strong> La probabilidad de cara en el primer lanzamiento es 1/2.</p><p class="texto"><strong>Paso 2.</strong> El segundo lanzamiento no depende del primero, así que su probabilidad de cara también es 1/2.</p><p class="texto"><strong>Paso 3.</strong> Multiplicamos:</p><div class="formula">P(C₁ ∩ C₂) = (1/2) × (1/2) = 1/4 = 0,25</div><p class="texto"><strong>Resultado:</strong> la probabilidad de obtener dos caras consecutivas es 25 %.</p></div>
+
+<h3>Ejemplo con pruebas de calidad</h3>
+
+<p class="texto">Supongamos que dos pruebas de funcionamiento se consideran independientes. La primera tiene una probabilidad de éxito de 0,90 y la segunda de 0,80. La probabilidad de que ambas sean exitosas es:</p>
+
+<div class="formula">P(A ∩ B) = 0,90 × 0,80 = 0,72</div>
+
+<p class="texto">El resultado es 0,72, es decir, 72 %. La interpretación depende del supuesto de independencia: el resultado de la primera prueba no debe modificar la probabilidad de éxito de la segunda.</p>
+
+<h3>Situaciones que pueden representar independencia</h3>
+
+<ul class="lista-contenido"><li>Lanzamientos separados de una moneda equilibrada.</li><li>Lanzamientos de un dado cuando cada lanzamiento no altera el siguiente.</li><li>Pruebas realizadas bajo condiciones que garantizan que el resultado de una no afecta a la otra.</li></ul>
+
+<div class="recuadro-info"><p><strong>No confundas:</strong> que dos eventos sean independientes no significa que sean incompatibles. Los eventos independientes pueden ocurrir al mismo tiempo; de hecho, la regla del producto calcula esa posibilidad.</p></div>
+
+</div></section><section class="seccion-contenido" id="seccion-repeticion">
+
+<div class="tarjeta-contenido">
+
+<h2 class="titulo-seccion">6. Diferencias entre eventos dependientes e independientes</h2>
+
+<p class="texto">La diferencia esencial entre ambos tipos de eventos consiste en el efecto que tiene la ocurrencia de uno sobre la probabilidad del otro. Esta distinción determina qué probabilidad debe utilizarse en el segundo factor de la multiplicación.</p>
+
+<div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Aspecto</th><th>Eventos dependientes</th><th>Eventos independientes</th></tr></thead><tbody>
+
+<tr><td>Relación</td><td>La ocurrencia de un evento modifica la probabilidad del otro.</td><td>La ocurrencia de uno no modifica la probabilidad del otro.</td></tr>
+
+<tr><td>Probabilidad condicional</td><td>P(B | A) puede ser diferente de P(B).</td><td>P(B | A) = P(B).</td></tr>
+
+<tr><td>Fórmula</td><td>P(A) × P(B | A).</td><td>P(A) × P(B).</td></tr>
+
+<tr><td>Ejemplo típico</td><td>Extraer dos fichas sin reemplazo.</td><td>Lanzar una moneda dos veces.</td></tr>
+
+<tr><td>Qué se debe analizar</td><td>Cómo cambia el conjunto de resultados después del primer evento.</td><td>Si el primer resultado deja intactas las probabilidades del segundo.</td></tr>
+
+</tbody></table></div>
+
+<h3>¿Cómo identificar el tipo de eventos en un problema?</h3>
+
+<ol class="lista-contenido"><li>Lee si el enunciado indica que el elemento seleccionado se devuelve o no al conjunto.</li><li>Identifica qué información se conoce después de que ocurre el primer evento.</li><li>Compara la probabilidad del segundo evento antes y después del primero.</li><li>Si cambia, los eventos son dependientes; si permanece igual, son independientes.</li></ol>
+
+<h3>Comprobación matemática de independencia</h3>
+
+<p class="texto">Si se conocen las probabilidades individuales y la probabilidad conjunta, se puede comprobar la independencia mediante:</p>
+
+<div class="formula">P(A ∩ B) = P(A) × P(B)</div>
+
+<p class="texto">Si la igualdad se cumple, los eventos son independientes. Si no se cumple, son dependientes. Esta prueba se utiliza cuando se dispone de los valores correspondientes y las probabilidades están correctamente definidas.</p>
+
+<div class="recuadro-ejemplo"><h4>Comparación rápida</h4><p class="texto">En una urna con 4 bolas blancas y 6 negras, extraer dos bolas blancas sin reemplazo implica calcular (4/10) × (3/9). Si se extrae una bola, se devuelve y se mezcla antes de la segunda extracción, la probabilidad es (4/10) × (4/10). En el primer caso la composición cambia; en el segundo se restablece.</p></div>
+
+</div></section><section class="seccion-contenido" id="seccion-circulares">
+
+<div class="tarjeta-contenido">
+
+<h2 class="titulo-seccion">7. Aplicaciones de la regla del producto</h2>
+
+<p class="texto">La regla del producto no se limita a ejercicios de monedas, dados o urnas. Es útil siempre que se quiera estudiar la probabilidad de que se cumplan varias condiciones. En diferentes áreas se utiliza para representar situaciones de éxito conjunto, selección sucesiva y funcionamiento de sistemas.</p>
+
+<h3>Aplicaciones en ingeniería y tecnología</h3>
+
+<ul class="lista-contenido">
+
+<li><strong>Confiabilidad de sistemas:</strong> en un sistema que necesita que dos componentes funcionen simultáneamente, la probabilidad de funcionamiento conjunto puede calcularse multiplicando las probabilidades si los fallos o éxitos son independientes.</li>
+
+<li><strong>Control de calidad:</strong> permite calcular la posibilidad de seleccionar varias unidades conformes en una muestra. Si la selección es sin reemplazo, debe considerarse el cambio en la composición del lote.</li>
+
+<li><strong>Redes y comunicaciones:</strong> puede utilizarse para estudiar la probabilidad de que varias etapas o condiciones de transmisión se cumplan, siempre que se modele adecuadamente la dependencia entre ellas.</li>
+
+<li><strong>Procesos industriales:</strong> ayuda a estimar la probabilidad de que varias etapas consecutivas de un proceso alcancen el resultado esperado.</li>
+
+</ul>
+
+<h3>Aplicaciones en otras áreas</h3>
+
+<ul class="lista-contenido">
+
+<li><strong>Educación:</strong> probabilidad de que un estudiante apruebe dos asignaturas o cumpla dos requisitos académicos.</li>
+
+<li><strong>Salud:</strong> análisis de la ocurrencia conjunta de características o condiciones, considerando que pueden estar relacionadas.</li>
+
+<li><strong>Administración:</strong> estimación de la probabilidad de que varias actividades de un proceso se completen correctamente.</li>
+
+<li><strong>Juegos de azar:</strong> cálculo de resultados en lanzamientos sucesivos, extracciones y combinaciones de resultados.</li>
+
+</ul>
+
+<h3>Ejemplo aplicado a un sistema</h3>
+
+<div class="recuadro-ejemplo"><p class="texto">Un sistema requiere que dos módulos estén operativos. El módulo A funciona con probabilidad 0,98 y el módulo B con probabilidad 0,95. Si se asume que sus funcionamientos son independientes:</p><div class="formula">P(A ∩ B) = 0,98 × 0,95 = 0,931</div><p class="texto">La probabilidad de que ambos módulos funcionen es 93,1 %. Este cálculo solo es válido bajo el supuesto de independencia. Si ambos módulos comparten una fuente de energía o una condición común, podría existir dependencia y sería necesario utilizar una probabilidad condicional.</p></div>
+
+<div class="recuadro-info"><p><strong>En un análisis real:</strong> las suposiciones deben justificarse con información del proceso, registros o conocimiento técnico. La fórmula no sustituye el análisis de cómo se relacionan los eventos.</p></div>
+
+</div></section><section class="seccion-contenido" id="seccion-ejemplos">
+
+<div class="tarjeta-contenido">
+
+<h2 class="titulo-seccion">8. Ejemplos resueltos de la regla del producto</h2>
+
+<p class="texto">A continuación se presentan situaciones con diferentes tipos de información. Observa cómo primero se identifica la relación entre los eventos y después se selecciona la fórmula.</p>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 1. Dos eventos independientes</h4><p class="texto">Un estudiante responde dos preguntas de verdadero o falso al azar. Suponiendo que cada respuesta tiene dos opciones igualmente probables y que las respuestas son independientes, ¿cuál es la probabilidad de acertar ambas?</p><p class="texto">Cada respuesta tiene probabilidad 1/2 de ser correcta.</p><div class="formula">P(A ∩ B) = (1/2) × (1/2) = 1/4 = 25 %</div><p class="texto">La probabilidad de acertar las dos preguntas es 25 %.</p></div>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 2. Dos extracciones dependientes</h4><p class="texto">Una caja contiene 6 piezas buenas y 4 defectuosas. Se seleccionan dos piezas sin reemplazo. ¿Cuál es la probabilidad de que ambas sean buenas?</p><p class="texto">Primera pieza buena: 6/10. Después de seleccionar una buena quedan 5 buenas entre 9 piezas.</p><div class="formula">P(A ∩ B) = (6/10) × (5/9) = 30/90 = 1/3</div><p class="texto">La probabilidad es aproximadamente 33,33 %.</p></div>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 3. Probabilidad condicional conocida</h4><p class="texto">La probabilidad de que un equipo supere una primera prueba es 0,4. Si la supera, la probabilidad de que supere una segunda prueba es 0,7. ¿Cuál es la probabilidad de superar ambas?</p><div class="formula">P(A ∩ B) = 0,4 × 0,7 = 0,28</div><p class="texto">La probabilidad conjunta es 28 %. No se requiere asumir independencia porque el enunciado ya proporciona la probabilidad condicional.</p></div>
+
+<div class="recuadro-ejemplo"><h4>Ejemplo 4. Tres eventos independientes</h4><p class="texto">Tres sensores independientes tienen probabilidades de funcionamiento de 0,9, 0,8 y 0,95. La probabilidad de que los tres funcionen es:</p><div class="formula">0,9 × 0,8 × 0,95 = 0,684</div><p class="texto">La probabilidad conjunta es 68,4 %. Para más de dos eventos independientes, se multiplican las probabilidades individuales.</p></div>
+
+<h3>Errores frecuentes que debes evitar</h3>
+
+<ul class="lista-contenido"><li>Multiplicar P(A) por P(B) sin comprobar que los eventos sean independientes.</li><li>Olvidar que, en una extracción sin reemplazo, cambian las cantidades disponibles.</li><li>Confundir la intersección con la unión de eventos.</li><li>Multiplicar porcentajes sin convertirlos a decimales o sin mantener una escala coherente.</li><li>Dar un resultado numérico sin explicar qué representa en el contexto del ejercicio.</li></ul>
+
+</div></section>
+
+<section class="seccion-contenido" id="seccion-laboratorio"><div class="tarjeta-contenido laboratorio-producto">
+
+     <div class="lab-hero">
+
+       <div>
+
+         <span class="lab-eyebrow">EXPERIMENTA Y COMPRUEBA</span>
+
+         <h2 class="titulo-seccion">Laboratorio de probabilidad conjunta</h2>
+
+         <p>Construye una situación, define la relación entre los eventos y observa cómo se obtiene la probabilidad de que ambos ocurran.</p>
+
+       </div>
+
+       <div class="lab-hero-icon" aria-hidden="true">∩</div>
+
+     </div>
+
+
+
+     <div class="lab-pasos">
+
+       <div class="lab-paso"><span>1</span><div><strong>Define los eventos</strong><small>Ingresa las probabilidades.</small></div></div>
+
+       <div class="lab-paso"><span>2</span><div><strong>Elige la relación</strong><small>Dependientes o independientes.</small></div></div>
+
+       <div class="lab-paso"><span>3</span><div><strong>Calcula y analiza</strong><small>Interpreta el resultado.</small></div></div>
+
+     </div>
+
+
+
+     <div class="lab-escenarios">
+
+       <div class="lab-subtitulo"><div><span class="lab-mini-etiqueta">PUNTO DE PARTIDA</span><h3>Prueba un escenario</h3></div><span class="lab-opcional">Opcional</span></div>
+
+       <p class="lab-ayuda">Puedes cargar un ejemplo para explorar el laboratorio. También puedes introducir tus propios valores.</p>
+
+       <div class="lab-presets">
+
+         <button type="button" class="lab-preset" onclick="usarEscenarioProducto('moneda')"><span class="preset-icon">◉</span><span><strong>Dos lanzamientos</strong><small>Eventos independientes</small></span><span class="preset-flecha">→</span></button>
+
+         <button type="button" class="lab-preset" onclick="usarEscenarioProducto('urna')"><span class="preset-icon">◈</span><span><strong>Extracción sin reemplazo</strong><small>Eventos dependientes</small></span><span class="preset-flecha">→</span></button>
+
+         <button type="button" class="lab-preset" onclick="usarEscenarioProducto('pruebas')"><span class="preset-icon">▦</span><span><strong>Pruebas de calidad</strong><small>Dos eventos independientes</small></span><span class="preset-flecha">→</span></button>
+
+       </div>
+
+     </div>
+
+
+
+     <div class="lab-configuracion">
+
+       <div class="lab-subtitulo"><div><span class="lab-mini-etiqueta">CONFIGURACIÓN</span><h3>Define las probabilidades</h3></div><span class="lab-numero">01 — 02</span></div>
+
+       <div class="lab-grid">
+
+         <div class="lab-campo">
+
+           <label for="prodA">Probabilidad del evento A</label>
+
+           <div class="lab-input-wrap"><input id="prodA" type="number" min="0" max="100" step="0.1" value="60"><span>%</span></div>
+
+           <small>Posibilidad de que ocurra el primer evento.</small>
+
+         </div>
+
+         <div class="lab-campo">
+
+           <label for="prodB">Probabilidad del evento B</label>
+
+           <div class="lab-input-wrap"><input id="prodB" type="number" min="0" max="100" step="0.1" value="50"><span>%</span></div>
+
+           <small>Probabilidad individual de B, si corresponde.</small>
+
+         </div>
+
+       </div>
+
+
+
+       <div class="lab-relacion">
+
+         <label class="lab-label-general">¿Qué relación existe entre los eventos?</label>
+
+         <div class="lab-tipo-grid">
+
+           <label class="lab-tipo-card">
+
+             <input type="radio" name="prodTipo" value="ind" checked>
+
+             <span class="tipo-radio"></span>
+
+             <span class="tipo-icono">⟷</span>
+
+             <span class="tipo-texto"><strong>Independientes</strong><small>La ocurrencia de A no cambia la probabilidad de B.</small></span>
+
+             <span class="tipo-formula">P(A) × P(B)</span>
+
+           </label>
+
+           <label class="lab-tipo-card">
+
+             <input type="radio" name="prodTipo" value="dep">
+
+             <span class="tipo-radio"></span>
+
+             <span class="tipo-icono">↳</span>
+
+             <span class="tipo-texto"><strong>Dependientes</strong><small>La ocurrencia de A modifica la probabilidad de B.</small></span>
+
+             <span class="tipo-formula">P(A) × P(B | A)</span>
+
+           </label>
+
+         </div>
+
+       </div>
+
+
+
+       <div id="prodCondWrap" class="lab-condicional" hidden>
+
+         <div class="condicional-cabecera"><span class="condicional-icono">P(B | A)</span><div><strong>Probabilidad condicional</strong><small>¿Cuál es la probabilidad de B sabiendo que A ya ocurrió?</small></div></div>
+
+         <div class="lab-input-wrap"><input id="prodCond" type="number" min="0" max="100" step="0.1" value="40"><span>%</span></div>
+
+         <small class="lab-nota">Este valor reemplaza la probabilidad individual de B en la fórmula.</small>
+
+       </div>
+
+
+
+       <div class="lab-acciones">
+
+         <button type="button" class="lab-calcular" onclick="calcularProducto()"><span>Calcular probabilidad conjunta</span><span>→</span></button>
+
+         <button type="button" class="lab-limpiar" onclick="reiniciarLaboratorioProducto()">Restablecer</button>
+
+       </div>
+
+       <p id="prodError" class="lab-error" role="alert" hidden></p>
+
+     </div>
+
+
+
+     <div id="prodResultado" class="lab-resultados" aria-live="polite" hidden>
+
+       <div class="lab-resultados-top"><div><span class="lab-mini-etiqueta">RESULTADO DEL EXPERIMENTO</span><h3>Probabilidad conjunta</h3></div><span class="lab-estado" id="prodEstado">Calculado</span></div>
+
+       <div class="lab-resultado-principal">
+
+         <div><span>Probabilidad de que ocurran A y B</span><strong id="prodPorcentaje">30,00%</strong></div>
+
+         <div class="lab-resultado-fraccion"><small>Valor decimal</small><strong id="prodDecimal">0,3000</strong></div>
+
+       </div>
+
+       <div class="lab-formula-panel">
+
+         <span class="lab-mini-etiqueta">FÓRMULA APLICADA</span>
+
+         <div id="prodFormula" class="lab-formula-grande">P(A ∩ B) = P(A) × P(B)</div>
+
+         <div id="prodDesarrollo" class="lab-desarrollo"></div>
+
+       </div>
+
+       <div class="lab-interpretacion"><span class="interpretacion-icono">i</span><div><strong>¿Cómo se interpreta?</strong><p id="prodInterpretacion">La interpretación aparecerá aquí.</p></div></div>
+
+       <div class="lab-comparacion" id="prodComparacion" hidden></div>
+
+     </div>
+
+
+
+     <div class="lab-reflexion">
+
+       <h3>Ahora analiza lo que ocurrió</h3>
+
+       <div class="lab-reflexion-grid">
+
+         <div><strong>¿Qué pasa si disminuyes P(A)?</strong><p>La probabilidad conjunta no puede superar la probabilidad de A.</p></div>
+
+         <div><strong>¿Por qué importa la dependencia?</strong><p>Porque el segundo factor puede cambiar cuando se conoce que A ocurrió.</p></div>
+
+         <div><strong>¿Qué debes revisar siempre?</strong><p>Que la fórmula corresponda a la relación real entre los eventos.</p></div>
+
+       </div>
+
+     </div>
+
+</div></section>
+
+
+
+<section class="seccion-contenido" id="seccion-evaluacion">
+
+<div class="tarjeta-contenido">
+
+<h2 class="titulo-seccion">10. Evaluación de aprendizaje</h2>
+
+<p class="texto">Responde las siguientes preguntas para comprobar si comprendes el concepto de probabilidad conjunta, la fórmula general y la diferencia entre eventos dependientes e independientes. Selecciona una respuesta por pregunta y luego pulsa “Calificar evaluación”.</p>
+
+<div class="pregunta"><h4>1. ¿Qué permite calcular la regla del producto?</h4><label class="opcion"><input type="radio" name="rp1" value="a"> La unión de dos eventos.</label><label class="opcion"><input type="radio" name="rp1" value="b"> La probabilidad de que dos eventos ocurran conjuntamente.</label><label class="opcion"><input type="radio" name="rp1" value="c"> La media de dos eventos.</label></div>
+
+<div class="pregunta"><h4>2. ¿Cuál es la fórmula general de la regla del producto?</h4><label class="opcion"><input type="radio" name="rp2" value="a"> P(A ∩ B) = P(A) × P(B | A).</label><label class="opcion"><input type="radio" name="rp2" value="b"> P(A ∪ B) = P(A) + P(B).</label><label class="opcion"><input type="radio" name="rp2" value="c"> P(A) = 1 − P(B).</label></div>
+
+<div class="pregunta"><h4>3. Si A y B son independientes, ¿qué relación se cumple?</h4><label class="opcion"><input type="radio" name="rp3" value="a"> P(B | A) = 0.</label><label class="opcion"><input type="radio" name="rp3" value="b"> P(B | A) = P(B).</label><label class="opcion"><input type="radio" name="rp3" value="c"> P(A) = P(B) siempre.</label></div>
+
+<div class="pregunta"><h4>4. Extraer dos cartas sin devolver la primera normalmente produce eventos:</h4><label class="opcion"><input type="radio" name="rp4" value="a"> Independientes.</label><label class="opcion"><input type="radio" name="rp4" value="b"> Imposibles.</label><label class="opcion"><input type="radio" name="rp4" value="c"> Dependientes.</label></div>
+
+<div class="pregunta"><h4>5. Si P(A) = 0,5 y P(B | A) = 0,4, ¿cuánto vale P(A ∩ B)?</h4><label class="opcion"><input type="radio" name="rp5" value="a"> 0,9.</label><label class="opcion"><input type="radio" name="rp5" value="b"> 0,2.</label><label class="opcion"><input type="radio" name="rp5" value="c"> 0,1.</label></div>
+
+<button type="button" class="boton-accion" onclick="calificarProducto()">Calificar evaluación</button>
+
+<div id="rpResultado" class="resultado-evaluacion" aria-live="polite"></div>
+
+<h3>Repaso de los conceptos evaluados</h3>
+
+<p class="texto">La pregunta 1 evalúa la interpretación de la intersección; la pregunta 2, el reconocimiento de la fórmula general; la pregunta 3, la condición de independencia; la pregunta 4, la identificación de dependencia en una extracción sin reemplazo; y la pregunta 5, la aplicación numérica de la regla del producto.</p>
+
+<p class="texto">Si obtienes una calificación baja, vuelve a estudiar las secciones de eventos dependientes e independientes y desarrolla nuevamente los ejemplos antes de repetir la evaluación.</p>
+
+</div></section>
+
+
+
+<div class="navegacion-inferior"><button class="boton-anterior" id="anterior" type="button">← Anterior</button><button class="boton-completar" id="marcarCompletado" type="button">✓ Marcar como completado</button><button class="boton-siguiente" id="siguiente" type="button">Siguiente →</button></div><div class="mensaje-guardado" id="mensajeGuardado" aria-live="polite"></div>
+
+</main></div>
+
+<script>
+
+(function(){
+  "use strict";
+
+  const TEMA = "regla-producto";
+  const API = "/api/progreso/" + TEMA;
+  const IDS = [
+    "introduccion", "concepto", "principios", "sin-repeticion",
+    "con-repeticion", "comparacion", "aplicaciones", "ejemplos",
+    "laboratorio", "evaluacion"
+  ];
+
+  const csrf = document.querySelector('meta[name="_csrf"]')?.content || "";
+  const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || "";
+  const botones = Array.from(document.querySelectorAll(".item-seccion"));
+  const secciones = Array.from(document.querySelectorAll(".seccion-contenido"));
+  const mensaje = document.getElementById("mensajeGuardado");
+  const porcentaje = document.getElementById("porcentaje");
+  const barra = document.getElementById("barraProgreso");
+  const detalle = document.getElementById("detalleProgreso");
+  const btnAnterior = document.getElementById("anterior");
+  const btnSiguiente = document.getElementById("siguiente");
+  const btnCompletar = document.getElementById("marcarCompletado");
+
+  let actual = 0;
+  let completadas = [];
+  let guardando = false;
+
+  function actualizar(){
+    const total = completadas.length;
+    const pct = Math.round(total / IDS.length * 100);
+    porcentaje.textContent = pct + "%";
+    barra.style.width = pct + "%";
+    detalle.textContent = total + " de " + IDS.length + " secciones completadas";
+
+    botones.forEach((boton, indice) => {
+      const id = IDS[indice];
+      const hecha = completadas.includes(id);
+      boton.classList.toggle("activa", indice === actual);
+      boton.classList.toggle("completada", hecha);
+      const check = boton.querySelector(".estado-check");
+      if(check) check.textContent = hecha ? "✓" : "";
+    });
+  }
+
+  function mostrar(indice){
+    actual = Math.max(0, Math.min(IDS.length - 1, indice));
+    secciones.forEach((seccion, i) => seccion.classList.toggle("activa", i === actual));
+    btnAnterior.disabled = actual === 0;
+    btnSiguiente.disabled = actual === IDS.length - 1;
+    const hecha = completadas.includes(IDS[actual]);
+    btnCompletar.disabled = hecha || guardando;
+    btnCompletar.textContent = hecha ? "✓ Sección completada" : "✓ Marcar como completado";
+    mensaje.textContent = "";
+    actualizar();
+    window.scrollTo({top: 0, behavior: "smooth"});
+  }
+
+  async function guardar(){
+    const headers = {"Content-Type":"application/json"};
+    if(csrf && csrfHeader) headers[csrfHeader] = csrf;
+    const respuesta = await fetch(API, {
+      method: "PUT",
+      headers,
+      credentials: "same-origin",
+      body: JSON.stringify({activa: IDS[actual], completadas})
+    });
+    if(!respuesta.ok) throw new Error("HTTP " + respuesta.status);
+    return respuesta.json();
+  }
+
+  async function completar(){
+    if(guardando) return;
+    if(completadas.includes(IDS[actual])){
+      if(actual < IDS.length - 1) mostrar(actual + 1);
+      return;
+    }
+
+    guardando = true;
+    const anteriores = [...completadas];
+    const seccionAnterior = actual;
+    completadas.push(IDS[actual]);
+    actualizar();
+    btnCompletar.disabled = true;
+    btnSiguiente.disabled = true;
+    mensaje.textContent = "Guardando progreso...";
+
+    try{
+      await guardar();
+      guardando = false;
+      mostrar(Math.min(seccionAnterior + 1, IDS.length - 1));
+      mensaje.textContent = "Progreso guardado correctamente.";
+    }catch(error){
+      completadas = anteriores;
+      guardando = false;
+      mostrar(seccionAnterior);
+      mensaje.textContent = "No fue posible guardar el progreso. Intenta nuevamente.";
+      console.error("Error al guardar el progreso de regla-producto:", error);
+    }
+  }
+
+  async function cargar(){
+    try{
+      const respuesta = await fetch(API, {credentials:"same-origin", cache:"no-store"});
+      if(!respuesta.ok) throw new Error("GET " + respuesta.status);
+      const datos = await respuesta.json();
+      completadas = Array.isArray(datos.completadas)
+        ? [...new Set(datos.completadas.filter(id => IDS.includes(id)))]
+        : [];
+      const indiceActivo = IDS.indexOf(datos.activa);
+      if(indiceActivo >= 0) actual = indiceActivo;
+    }catch(error){
+      console.error("Error al cargar el progreso de regla-producto:", error);
+      mensaje.textContent = "No se pudo consultar el progreso guardado.";
+    }
+    mostrar(actual);
+  }
+
+  botones.forEach((boton, indice) => boton.addEventListener("click", () => mostrar(indice)));
+  btnAnterior.addEventListener("click", () => mostrar(actual - 1));
+  btnSiguiente.addEventListener("click", completar);
+  btnCompletar.addEventListener("click", completar);
+
+  cargar();
+})();
+
+
+const prodCondWrap=document.getElementById('prodCondWrap');
+
+document.querySelectorAll('input[name="prodTipo"]').forEach(radio=>{
+
+     radio.addEventListener('change',()=>{
+
+       prodCondWrap.hidden=document.querySelector('input[name="prodTipo"]:checked').value!=='dep';
+
+       document.getElementById('prodError').hidden=true;
+
+     });
+
+});
+
+function usarEscenarioProducto(tipo){
+
+     const a=document.getElementById('prodA'), b=document.getElementById('prodB');
+
+     if(tipo==='moneda'){a.value=50;b.value=50;seleccionarTipoProducto('ind');}
+
+     if(tipo==='urna'){a.value=62.5;b.value=50;document.getElementById('prodCond').value=57.14;seleccionarTipoProducto('dep');}
+
+     if(tipo==='pruebas'){a.value=90;b.value=80;seleccionarTipoProducto('ind');}
+
+     document.getElementById('prodError').hidden=true;
+
+     document.getElementById('prodResultado').hidden=true;
+
+}
+
+function seleccionarTipoProducto(tipo){
+
+     document.querySelector(`input[name="prodTipo"][value="${tipo}"]`).checked=true;
+
+     prodCondWrap.hidden=tipo!=='dep';
+
+}
+
+function reiniciarLaboratorioProducto(){
+
+     document.getElementById('prodA').value=60;
+
+     document.getElementById('prodB').value=50;
+
+     document.getElementById('prodCond').value=40;
+
+     seleccionarTipoProducto('ind');
+
+     document.getElementById('prodResultado').hidden=true;
+
+     document.getElementById('prodError').hidden=true;
+
+}
+
+function calcularProducto(){
+
+    const a=Number(document.getElementById('prodA').value), b=Number(document.getElementById('prodB').value);
+
+    const tipo=document.querySelector('input[name="prodTipo"]:checked').value;
+
+    const c=Number(document.getElementById('prodCond').value);
+
+    const out=document.getElementById('prodResultado'), error=document.getElementById('prodError');
+
+    const valid=v=>Number.isFinite(v)&&v>=0&&v<=100;
+
+    if(!valid(a)||!valid(b)||(tipo==='dep'&&!valid(c))){
+
+      error.textContent='Verifica los datos: todas las probabilidades deben estar entre 0 y 100 %.';
+
+      error.hidden=false;out.hidden=true;return;
+
+    }
+
+    const segundo=tipo==='dep'?c:b, total=(a/100)*(segundo/100);
+
+    const formula=tipo==='dep'?'P(A ∩ B) = P(A) × P(B | A)':'P(A ∩ B) = P(A) × P(B)';
+
+    const desarrollo=tipo==='dep'
+
+      ?`P(A ∩ B) = (${a.toFixed(2)} / 100) × (${c.toFixed(2)} / 100) = ${total.toFixed(4)}`
+
+      :`P(A ∩ B) = (${a.toFixed(2)} / 100) × (${b.toFixed(2)} / 100) = ${total.toFixed(4)}`;
+
+    document.getElementById('prodPorcentaje').textContent=(total*100).toFixed(2).replace('.',',')+' %';
+
+    document.getElementById('prodDecimal').textContent=total.toFixed(4);
+
+    document.getElementById('prodFormula').textContent=formula;
+
+    document.getElementById('prodDesarrollo').textContent=desarrollo;
+
+    document.getElementById('prodInterpretacion').textContent=`La probabilidad de que ocurran A y B conjuntamente es ${(total*100).toFixed(2).replace('.',',')} %. En otras palabras, bajo las condiciones introducidas, aproximadamente ${(total*100).toFixed(2).replace('.',',')} de cada 100 situaciones presentarían ambos eventos.`;
+
+    document.getElementById('prodEstado').textContent=tipo==='dep'?'Eventos dependientes':'Eventos independientes';
+
+    document.getElementById('prodComparacion').hidden=true;
+
+    error.hidden=true;out.hidden=false;
+
+    out.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+}
+
+function calificarProducto(){
+
+    const key={rp1:'b',rp2:'a',rp3:'b',rp4:'c',rp5:'b'};let score=0,answered=0;
+
+    Object.entries(key).forEach(([name,correct])=>{const el=document.querySelector(`input[name="${name}"]:checked`);if(el){answered++;if(el.value===correct)score++;}});
+
+    const out=document.getElementById('rpResultado');
+
+    if(answered<5){out.innerHTML=`Has respondido ${answered} de 5 preguntas. Responde todas para obtener tu calificación.`;return;}
+
+    out.innerHTML=`<strong>Resultado: ${score}/5</strong><p>${score===5?'¡Excelente! Comprendes la regla del producto.':score>=3?'Buen trabajo. Repasa los conceptos que te generaron dudas.':'Repasa las definiciones, fórmulas y ejemplos e inténtalo nuevamente.'}</p>`;
+
+}
+
+
+
+</script></body></html>

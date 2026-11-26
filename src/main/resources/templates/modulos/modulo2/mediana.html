@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mediana | Estadística para Ingenieros</title>
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+<link rel="stylesheet" th:href="@{/css/estilos.css}">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263b53}
+.top-header{height:82px;background:#fff;border-bottom:1px solid #e0e7f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;width:100%;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:14px;color:#153b70;font-size:21px;font-weight:800}
+.brand-symbol{font-family:Georgia,serif;font-size:36px;font-weight:400;color:#1559ae}
+.header-caption{font-size:13px;color:#71829a}
+.curso-layout{display:grid;grid-template-columns:356px minmax(0,1fr);width:100%;min-height:calc(100vh - 82px);align-items:stretch}
+.barra-lateral{width:100%;min-width:0;background:#fff;border-right:1px solid #dfe7f1;padding:28px 22px;display:flex;flex-direction:column;align-self:stretch}
+.marca{padding:0 12px 22px;border-bottom:1px solid #e7edf5;margin-bottom:24px}
+.marca h2{font-size:17px;line-height:1.35;color:#153b70;margin:0 0 7px}
+.marca p{font-size:12px;color:#8291a5;margin:0}
+.modulo-label{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1764c5;margin:0 12px 10px}
+.nombre-curso{font-size:21px;font-weight:700;line-height:1.35;color:#153b70;margin:0 12px 22px}
+.progreso-contenedor{padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;margin-bottom:26px}
+.progreso-textos{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;color:#526681}
+.porcentaje{color:#1764c5;font-size:15px}
+.progreso-fondo{height:9px;background:#e0e8f2;border-radius:20px;overflow:hidden}
+.progreso-relleno{height:100%;width:0;background:#1764c5;border-radius:20px;transition:width .25s}
+.progreso-detalle{font-size:12px;color:#8291a5;margin-top:10px}
+.titulo-navegacion{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8493a8;margin:0 12px 14px}
+.lista-secciones{display:flex;flex-direction:column;gap:5px}
+.item-seccion{width:100%;border:0;background:transparent;color:#53677f;padding:11px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-size:13px;min-width:0}
+.item-seccion:hover{background:#f3f7fc;color:#1559ae}
+.item-seccion.activa{background:#eaf3ff;color:#1559ae;font-weight:700}
+.item-seccion.completada{color:#16845b}
+.numero-seccion{width:28px;height:28px;min-width:28px;border-radius:8px;background:#edf1f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.item-seccion.activa .numero-seccion{background:#1559ae;color:#fff}
+.item-seccion.completada .numero-seccion{background:#e3f6ed;color:#16845b}
+.estado-check{margin-left:auto;font-weight:800;color:#16845b}
+.material-pdf{margin-top:22px;padding-top:18px;border-top:1px solid #e1e8f1}
+.boton-pdf{display:block;width:100%;padding:14px 12px;border:0;border-radius:9px;background:#168b60;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.boton-pdf:hover{background:#11754f}
+.volver-modulo{display:block;margin:20px 12px 0;padding-top:18px;border-top:1px solid #e1e8f1;color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.contenido-principal{min-width:0;width:100%;max-width:100%;padding:28px 30px 40px;overflow-x:hidden}
+.barra-superior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-width:0}
+.barra-superior a{color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.identificador-curso{font-size:12px;color:#8291a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.encabezado-contenido{width:100%;max-width:100%;background:linear-gradient(120deg,#e5f0ff,#f0f6ff);padding:28px 30px;border:1px solid #dce9fa;border-radius:15px;margin-bottom:22px}
+.etiqueta{color:#1764c5;font-size:11px;font-weight:800;letter-spacing:.8px}
+.encabezado-contenido h1{color:#153b70;font-size:29px;margin:10px 0}
+.encabezado-contenido p{color:#526b8c;font-size:14px;line-height:1.75;max-width:850px;margin:0}
+.seccion-contenido{display:none;min-width:0;width:100%;max-width:100%}
+.seccion-contenido.activa{display:block}
+.tarjeta-contenido{width:100%;max-width:100%;background:#fff;border:1px solid #e2e9f2;border-radius:14px;padding:26px;margin-bottom:18px;box-shadow:0 3px 12px rgba(30,64,110,.03);overflow-wrap:anywhere}
+.titulo-seccion{color:#153b70;font-size:21px;margin:0 0 15px}
+.subtitulo{color:#214c7d;font-size:16px;margin:22px 0 10px}
+.texto{color:#526681;font-size:14px;line-height:1.85}
+.lista-contenido{color:#526681;font-size:14px;line-height:1.9;padding-left:22px}
+.recuadro-info{background:#edf5ff;border-left:4px solid #1764c5;padding:16px 18px;border-radius:8px;margin:18px 0}
+.recuadro-info p{color:#365778;font-size:13px;line-height:1.7;margin:0}
+.recuadro-ejemplo{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:10px;padding:18px;margin:18px 0}
+.recuadro-ejemplo h4{color:#1559ae;margin:0 0 10px;font-size:14px}
+.formula{max-width:100%;background:#f3f7fc;border:1px solid #e0e9f5;border-radius:10px;padding:18px;margin:16px 0;text-align:center;color:#153b70;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.formula small{display:block;color:#687991;font-size:12px;font-weight:400;margin-top:9px}
+.tabla-contenedor{width:100%;max-width:100%;overflow-x:auto;margin:18px 0}
+.tabla-curso{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;text-align:center}
+.tabla-curso th{background:#edf4fc;color:#214c7d;padding:12px;border:1px solid #dfe8f2}
+.tabla-curso td{color:#526681;padding:11px;border:1px solid #e5ebf3}
+.simulador{background:#f8fafd;border:1px solid #dfe8f3;border-radius:12px;padding:20px;margin-top:18px}
+.simulador label{display:block;color:#315174;font-size:13px;font-weight:700;margin-bottom:9px}
+.simulador input{width:100%;max-width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;font-size:14px;margin-bottom:12px}
+.boton-accion,.boton-secundario{border-radius:8px;padding:11px 17px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-accion{border:0;background:#1559ae;color:#fff}
+.boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+.resultado-simulador{display:none;margin-top:18px;background:#eaf5ff;border:1px solid #d4e7fb;border-radius:10px;padding:18px}
+.resultado-simulador.visible{display:block}
+.resultado-simulador h4{color:#1559ae;margin:0 0 12px}
+.resultado-dato{display:inline-block;margin:5px 15px 5px 0;color:#526681;font-size:13px}
+.resultado-dato strong{color:#153b70}
+.pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;break-inside:avoid}
+.pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+.opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+.opcion input{margin-top:2px;accent-color:#1559ae}
+.resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+.resultado-evaluacion.visible{display:block}
+.resultado-evaluacion h3{color:#1559ae;margin-top:0}
+.retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px}
+.navegacion-inferior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+.boton-anterior,.boton-siguiente,.boton-completar{padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-anterior{border:1px solid #d7e1ed;background:#fff;color:#315174}
+.boton-siguiente{border:0;background:#1559ae;color:#fff}
+.boton-completar{border:1px solid #16845b;background:#e7f7ef;color:#16845b}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mensaje-guardado{color:#16845b;font-size:12px;min-height:18px;margin-top:8px}
+@media(max-width:900px){.curso-layout{grid-template-columns:300px minmax(0,1fr)}.contenido-principal{padding:22px 18px}}
+@media(max-width:700px){.top-header{height:auto;min-height:68px;padding:12px 16px}.brand{font-size:16px}.brand-symbol{font-size:28px}.header-caption{display:none}.curso-layout{display:block}.barra-lateral{border-right:0;border-bottom:1px solid #dfe7f1;padding:20px 16px}.lista-secciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contenido-principal{padding:20px 14px}.encabezado-contenido{padding:22px}.encabezado-contenido h1{font-size:24px}.tarjeta-contenido{padding:19px}.navegacion-inferior{flex-wrap:wrap}.navegacion-inferior button{flex:1}.identificador-curso{display:none}}
+@media print{
+@page{size:A4;margin:1.7cm}
+html,body{width:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;color:#222!important;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+.curso-layout{display:block!important;min-height:0!important;width:100%!important}
+.contenido-principal{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+.encabezado-contenido{display:block!important;background:#fff!important;border:0!important;border-bottom:2px solid #1559ae!important;border-radius:0!important;padding:0 0 16px!important;margin-bottom:22px!important}
+.encabezado-contenido h1{font-size:24pt!important;color:#153b70!important}
+.encabezado-contenido p,.texto,.lista-contenido{color:#333!important}
+.seccion-contenido,.seccion-contenido.activa{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;width:100%!important;max-width:none!important;margin-bottom:22px!important}
+.tarjeta-contenido{display:block!important;width:100%!important;max-width:none!important;background:#fff!important;box-shadow:none!important;border:1px solid #ddd!important;padding:17px!important;margin-bottom:16px!important;overflow:visible!important}
+.titulo-seccion,.subtitulo,h1,h2,h3,h4{break-after:avoid}
+.formula,.recuadro-info,.recuadro-ejemplo,.pregunta{break-inside:avoid}
+.formula{background:#f4f7fb!important;color:#153b70!important;border:1px solid #d5dfeb!important}
+.recuadro-info{background:#f0f5fb!important;border-left:4px solid #1559ae!important}
+.tabla-contenedor{overflow:visible!important}
+.tabla-curso{min-width:0!important;width:100%!important}
+.tabla-curso th{background:#eaf1fa!important;color:#153b70!important}
+.tabla-curso td{color:#333!important}
+.simulador input,.simulador button,.simulador #errorMedia,.boton-accion,.boton-secundario{display:none!important}
+.resultado-simulador:not(.visible){display:none!important}
+.pregunta input{display:none!important}
+.opcion{display:block!important;color:#333!important}
+.resultado-evaluacion{display:block!important}
+button,a{display:none!important}
+}
+
+/* Ajustes específicos del curso de mediana */
+.ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.dato-ordenado{padding:9px 12px;background:#edf4fc;border:1px solid #dce8f5;border-radius:8px;color:#214c7d;font-weight:700;font-size:13px}
+.dato-ordenado.centro{background:#dcecff;border-color:#7fb1ef;color:#1559ae}
+</style>
+</head>
+<body>
+<header class="top-header"><div class="brand"><span class="brand-symbol">∑</span><span>Estadística para Ingenieros</span></div><span class="header-caption">Plataforma educativa</span></header>
+<div class="curso-layout">
+<aside class="barra-lateral">
+<div class="marca"><h2>Estadística para Ingenieros</h2><p>Plataforma educativa</p></div>
+<div class="modulo-label">MÓDULO 2 · Estadística Descriptiva</div><div class="nombre-curso">Mediana</div>
+<div class="progreso-contenedor"><div class="progreso-textos"><span>Progreso del curso</span><span class="porcentaje" id="porcentaje">0%</span></div><div class="progreso-fondo"><div class="progreso-relleno" id="barraProgreso"></div></div><div class="progreso-detalle" id="detalleProgreso">0 de 10 secciones completadas</div></div>
+<div class="titulo-navegacion">CONTENIDO DEL CURSO</div><nav class="lista-secciones" id="listaSecciones"><button class="item-seccion activa" data-ir="0"><span class="numero-seccion">01</span>Introducción<span class="estado-check"></span></button><button class="item-seccion" data-ir="1"><span class="numero-seccion">02</span>Concepto de mediana<span class="estado-check"></span></button><button class="item-seccion" data-ir="2"><span class="numero-seccion">03</span>Posición y fórmulas<span class="estado-check"></span></button><button class="item-seccion" data-ir="3"><span class="numero-seccion">04</span>Datos no agrupados<span class="estado-check"></span></button><button class="item-seccion" data-ir="4"><span class="numero-seccion">05</span>Datos con frecuencias<span class="estado-check"></span></button><button class="item-seccion" data-ir="5"><span class="numero-seccion">06</span>Datos agrupados<span class="estado-check"></span></button><button class="item-seccion" data-ir="6"><span class="numero-seccion">07</span>Interpretación<span class="estado-check"></span></button><button class="item-seccion" data-ir="7"><span class="numero-seccion">08</span>Ejemplos resueltos<span class="estado-check"></span></button><button class="item-seccion" data-ir="8"><span class="numero-seccion">09</span>Laboratorio interactivo<span class="estado-check"></span></button><button class="item-seccion" data-ir="9"><span class="numero-seccion">10</span>Evaluación<span class="estado-check"></span></button></nav>
+<div class="material-pdf"><button type="button" class="boton-pdf" onclick="window.print()">▤ Descargar material PDF</button></div>
+<a th:href="@{/modulos/2}" class="volver-modulo">← Volver al Módulo 2</a>
+</aside>
+<main class="contenido-principal">
+<div class="barra-superior"><a th:href="@{/modulos/2}">← Volver al Módulo 2</a><span class="identificador-curso">Módulo 2 · Estadística Descriptiva</span></div>
+<section class="encabezado-contenido"><span class="etiqueta">UNIDAD DE APRENDIZAJE · 03</span><h1>Mediana</h1><p>Comprende cómo localizar e interpretar el valor central de un conjunto de datos ordenados y cómo utilizar la mediana para describir distribuciones estadísticas.</p></section>
+<section class="seccion-contenido activa" data-seccion="introduccion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">1. Introducción a la mediana</h2>
+<p class="texto">En el análisis estadístico no siempre basta con conocer el promedio. Cuando los datos contienen valores muy altos o muy bajos, la media puede desplazarse y dejar de representar adecuadamente el centro de la distribución. La mediana ofrece otra perspectiva: identifica el valor que ocupa la posición central cuando las observaciones se ordenan.</p>
+<div class="recuadro-info"><p><strong>Situación orientadora:</strong> cinco trabajadores reciben salarios diferentes. Si uno de ellos tiene un salario extraordinariamente alto, ¿el promedio describe bien lo que gana un trabajador típico? La mediana ayuda a responder preguntas de este tipo.</p></div>
+<h3 class="subtitulo">Objetivo de aprendizaje</h3><p class="texto">Calcular e interpretar la mediana en conjuntos de datos individuales, tablas de frecuencias y distribuciones agrupadas, para describir la posición central de una distribución.</p>
+<h3 class="subtitulo">Al finalizar podrás</h3><ul class="lista-contenido"><li>Explicar el significado estadístico de la mediana.</li><li>Ordenar datos y localizar la posición central.</li><li>Calcular la mediana cuando el número de datos es par o impar.</li><li>Aplicar procedimientos con frecuencias y datos agrupados.</li><li>Comparar la mediana con la media y reconocer cuándo conviene utilizarla.</li></ul></div></section><section class="seccion-contenido" data-seccion="concepto"><div class="tarjeta-contenido"><h2 class="titulo-seccion">2. Concepto de mediana</h2>
+<p class="texto">La <strong>mediana (Me)</strong> es una medida de tendencia central y de posición que divide un conjunto de datos ordenados en dos partes: aproximadamente el 50 % de las observaciones queda por debajo o igual a ella y el otro 50 % queda por encima o igual a ella.</p>
+<p class="texto">Para encontrarla, primero se organizan los datos de menor a mayor. Después se identifica el valor que ocupa el centro. Por esta razón, el orden de las observaciones es fundamental.</p>
+<h3 class="subtitulo">Ejemplo sencillo</h3><p class="texto">Considera las edades: 18, 20, 21, 23 y 27 años. Al estar ordenadas, el valor central es 21.</p><div class="formula">Me = 21 años</div>
+<h3 class="subtitulo">¿Qué representa?</h3><ul class="lista-contenido"><li>El punto central de los datos ordenados.</li><li>Una división de la distribución en dos mitades.</li><li>Un valor de referencia que suele ser resistente a observaciones extremas.</li></ul>
+<div class="recuadro-info"><p><strong>Importante:</strong> la mediana no es necesariamente uno de los valores más frecuentes. La frecuencia máxima corresponde a la moda; la mediana depende de la posición de los datos ordenados.</p></div></div></section><section class="seccion-contenido" data-seccion="posicion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">3. Posición y fórmulas de la mediana</h2>
+<p class="texto">El procedimiento depende de la cantidad de observaciones. Se utiliza n para indicar el número total de datos de una muestra.</p>
+<h3 class="subtitulo">Cuando la cantidad de datos es impar</h3><p class="texto">La mediana es el dato que ocupa la posición central:</p><div class="formula">Posición de Me = (n + 1) / 2</div>
+<p class="texto">Ejemplo: para 3, 5, 7, 9, 11 hay cinco datos. La posición central es (5 + 1) / 2 = 3; por tanto, Me = 7.</p>
+<h3 class="subtitulo">Cuando la cantidad de datos es par</h3><p class="texto">No existe una única observación central. Se calcula el promedio de los dos valores que ocupan las posiciones centrales:</p><div class="formula">Me = (x[n/2] + x[n/2 + 1]) / 2</div>
+<p class="texto">Ejemplo: para 4, 6, 8, 10 hay cuatro datos. Los valores centrales son 6 y 8, entonces Me = (6 + 8) / 2 = 7.</p>
+<h3 class="subtitulo">Significado de los símbolos</h3><ul class="lista-contenido"><li><strong>Me:</strong> mediana.</li><li><strong>n:</strong> cantidad total de observaciones.</li><li><strong>x:</strong> valor ubicado en una posición determinada después de ordenar los datos.</li></ul>
+<div class="recuadro-info"><p>Antes de aplicar cualquiera de las fórmulas, verifica que los datos estén ordenados de menor a mayor.</p></div></div></section><section class="seccion-contenido" data-seccion="no-agrupados"><div class="tarjeta-contenido"><h2 class="titulo-seccion">4. Mediana en datos no agrupados</h2>
+<p class="texto">Los datos no agrupados se presentan como observaciones individuales, sin resumirse previamente en intervalos. Para hallar la mediana se ordenan y se identifica la posición central.</p>
+<h3 class="subtitulo">Procedimiento</h3><ol class="lista-contenido"><li>Reunir todos los valores.</li><li>Ordenarlos de menor a mayor.</li><li>Contar cuántas observaciones existen.</li><li>Si n es impar, seleccionar el valor central.</li><li>Si n es par, promediar los dos valores centrales.</li></ol>
+<div class="recuadro-ejemplo"><h4>Ejemplo 1: cantidad impar de datos</h4><p class="texto">Tiempos de entrega en minutos: 12, 8, 15, 10, 9.</p><p class="texto"><strong>Orden:</strong> 8, 9, 10, 12, 15. Hay cinco observaciones; la tercera posición es la central.</p><div class="formula">Me = 10 minutos</div></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo 2: cantidad par de datos</h4><p class="texto">Calificaciones: 3,0; 4,5; 3,5; 4,0.</p><p class="texto"><strong>Orden:</strong> 3,0; 3,5; 4,0; 4,5. Los dos valores centrales son 3,5 y 4,0.</p><div class="formula">Me = (3,5 + 4,0) / 2 = 3,75</div></div></div></section><section class="seccion-contenido" data-seccion="frecuencias"><div class="tarjeta-contenido"><h2 class="titulo-seccion">5. Mediana en datos organizados en tablas de frecuencia</h2>
+<p class="texto">Cuando los datos se resumen en una tabla de frecuencias, la mediana se localiza mediante la frecuencia acumulada. Esta columna permite identificar en qué valor se alcanza o supera la posición central.</p>
+<h3 class="subtitulo">Procedimiento</h3><ol class="lista-contenido"><li>Calcular el total de observaciones N sumando las frecuencias.</li><li>Determinar la posición central N/2.</li><li>Construir o revisar la frecuencia acumulada.</li><li>Identificar el primer valor cuya frecuencia acumulada alcanza o supera N/2. Ese valor corresponde a la mediana.</li></ol>
+<h3 class="subtitulo">Ejemplo resuelto</h3><p class="texto">Número de libros leídos por un grupo de estudiantes:</p>
+<div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Libros (x)</th><th>Frecuencia (f)</th><th>Frecuencia acumulada (F)</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>2</td></tr><tr><td>2</td><td>3</td><td>5</td></tr><tr><td>3</td><td>4</td><td>9</td></tr><tr><td>4</td><td>3</td><td>12</td></tr><tr><th>Total</th><th>12</th><th>—</th></tr></tbody></table></div>
+<p class="texto">N = 12, por tanto N/2 = 6. La frecuencia acumulada alcanza por primera vez 6 o más en el valor 3 (F = 9).</p><div class="formula">Me = 3 libros</div>
+<div class="recuadro-info"><p>Si N es par, la posición central se encuentra entre N/2 y N/2 + 1. En una tabla de frecuencias se revisan ambas posiciones; si corresponden al mismo valor, esa es la mediana. Si corresponden a valores distintos, se promedian.</p></div></div></section><section class="seccion-contenido" data-seccion="agrupados"><div class="tarjeta-contenido"><h2 class="titulo-seccion">6. Mediana en datos agrupados en intervalos</h2>
+<p class="texto">Cuando los datos cuantitativos se agrupan en intervalos, se pierde el detalle de cada observación individual. Por ello, la mediana se estima mediante una fórmula que utiliza el intervalo donde se encuentra la posición N/2, llamado <strong>clase mediana</strong>.</p>
+<div class="formula">Me = Lᵢ + [(N/2 − Fₐ) / fₘ] · h</div>
+<h3 class="subtitulo">Elementos de la fórmula</h3><ul class="lista-contenido"><li><strong>Lᵢ:</strong> límite inferior real de la clase mediana.</li><li><strong>N:</strong> total de observaciones.</li><li><strong>Fₐ:</strong> frecuencia acumulada anterior a la clase mediana.</li><li><strong>fₘ:</strong> frecuencia de la clase mediana.</li><li><strong>h:</strong> amplitud del intervalo.</li></ul>
+<h3 class="subtitulo">Ejemplo ilustrativo</h3><p class="texto">Supongamos una distribución con N = 40 observaciones. La clase mediana tiene límite inferior 20, frecuencia acumulada anterior 14, frecuencia de clase 12 y amplitud 10.</p><div class="formula">Me = 20 + [(40/2 − 14) / 12] · 10</div><div class="formula">Me = 20 + (6/12) · 10 = 25</div>
+<p class="texto">La mediana estimada es 25. El resultado es aproximado porque se calcula a partir de datos agrupados en intervalos.</p>
+<div class="recuadro-info"><p><strong>Clave:</strong> para localizar la clase mediana, calcula N/2 y busca el primer intervalo cuya frecuencia acumulada sea igual o superior a ese valor.</p></div></div></section><section class="seccion-contenido" data-seccion="interpretacion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">7. Interpretación y características de la mediana</h2>
+<p class="texto">La interpretación debe relacionar el resultado con la variable observada y el contexto del estudio. Si la mediana del tiempo de espera es 18 minutos, ese valor representa el punto central de los tiempos ordenados: aproximadamente la mitad de las observaciones queda en 18 minutos o menos y la otra mitad en 18 minutos o más.</p>
+<h3 class="subtitulo">Características principales</h3><ul class="lista-contenido"><li>Se calcula a partir de datos ordenados.</li><li>Divide la distribución en dos mitades.</li><li>Es menos sensible a valores extremos que la media.</li><li>Puede utilizarse con variables cuantitativas y con variables ordinales.</li><li>En datos agrupados, su valor se estima mediante una fórmula.</li></ul>
+<h3 class="subtitulo">Ventajas</h3><ul class="lista-contenido"><li>Es adecuada cuando existen valores atípicos.</li><li>Puede representar mejor el centro de distribuciones asimétricas.</li><li>Es fácil de interpretar en conjuntos pequeños.</li></ul>
+<h3 class="subtitulo">Limitaciones</h3><ul class="lista-contenido"><li>No utiliza directamente la magnitud de todos los valores, sino su orden y posición.</li><li>Requiere ordenar los datos individuales.</li><li>En datos agrupados, el resultado depende de una estimación dentro de la clase mediana.</li></ul>
+<div class="recuadro-ejemplo"><h4>Comparación entre media y mediana</h4><p class="texto">Para los salarios 1.200, 1.300, 1.350, 1.400 y 8.000 (en miles de pesos), la mediana es 1.350, mientras que la media es 2.650. El salario excepcionalmente alto aumenta la media, pero no cambia la posición central.</p></div></div></section><section class="seccion-contenido" data-seccion="ejemplos"><div class="tarjeta-contenido"><h2 class="titulo-seccion">8. Ejemplos resueltos</h2>
+<div class="recuadro-ejemplo"><h4>Ejemplo 1. Rendimiento académico</h4><p class="texto">Notas: 3,2; 4,0; 3,5; 4,5; 3,8.</p><p class="texto">Ordenadas: 3,2; 3,5; 3,8; 4,0; 4,5. Hay cinco datos, por lo que el tercero es el central.</p><div class="formula">Me = 3,8</div><p class="texto">La mitad de las notas se ubica a cada lado de 3,8.</p></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo 2. Consumo diario</h4><p class="texto">Consumos: 14, 12, 18, 16, 15, 13 litros.</p><p class="texto">Ordenados: 12, 13, 14, 15, 16, 18. Los valores centrales son 14 y 15.</p><div class="formula">Me = (14 + 15) / 2 = 14,5 litros</div></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo 3. Tiempo de atención</h4><p class="texto">Tiempos ordenados: 5, 7, 8, 9, 10, 12, 15, 20 minutos.</p><p class="texto">Hay ocho observaciones. Los dos valores centrales son 9 y 10.</p><div class="formula">Me = (9 + 10) / 2 = 9,5 minutos</div></div>
+<div class="recuadro-info"><p>En cada ejercicio, la primera tarea es ordenar los datos. Saltarse ese paso puede conducir a seleccionar valores que no ocupan las posiciones centrales.</p></div></div></section><section class="seccion-contenido" data-seccion="laboratorio"><div class="tarjeta-contenido"><h2 class="titulo-seccion">9. Laboratorio interactivo: calcula la mediana</h2>
+<p class="texto">Utiliza el laboratorio para ingresar tus propios datos o generar un conjunto aleatorio. El simulador ordenará los valores, identificará las posiciones centrales y calculará la mediana.</p>
+<div class="recuadro-info"><p><strong>Instrucciones:</strong> escribe números separados por comas. Puedes utilizar puntos o comas decimales si los separas claramente; para evitar ambigüedades, utiliza punto decimal y coma entre observaciones.</p></div>
+<div class="simulador"><label for="datosMediana">Ingresa los datos:</label><input type="text" id="datosMediana" value="12, 8, 15, 10, 9" placeholder="Ejemplo: 12, 8, 15, 10, 9">
+<div style="display:flex;flex-wrap:wrap;gap:9px"><button type="button" class="boton-accion" id="calcularMediana">Calcular mediana</button><button type="button" class="boton-secundario" id="generarMediana">Generar datos aleatorios</button><button type="button" class="boton-secundario" id="limpiarMediana">Limpiar</button></div>
+<p id="errorMediana" style="color:#c0392b;font-size:12px;margin-top:12px" role="alert"></p>
+<div class="resultado-simulador" id="resultadoMediana"><h4>Resultado del análisis</h4><div class="resultado-dato">Cantidad de datos: <strong id="cantidadMediana">0</strong></div><div class="resultado-dato">Mediana: <strong id="valorMediana">—</strong></div><div class="resultado-dato">Posiciones centrales: <strong id="posicionesMediana">—</strong></div><h4 style="margin-top:15px">Datos ordenados</h4><div class="ordenados" id="datosOrdenados"></div><p class="texto" id="procedimientoMediana"></p></div></div>
+<div class="recuadro-info"><p><strong>Reto:</strong> calcula la mediana de un conjunto y después agrega un valor muy alto, por ejemplo 500. Observa si la mediana cambia tanto como cambiaría la media.</p></div></div></section><section class="seccion-contenido" data-seccion="evaluacion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">10. Evaluación de aprendizaje</h2><p class="texto">Selecciona una respuesta por pregunta. Al finalizar podrás revisar tu calificación y la explicación de cada respuesta.</p>
+<form id="formEvaluacion">
+<div class="pregunta"><h4>1. ¿Qué representa la mediana?</h4><label class="opcion"><input type="radio" name="p1" value="a">El valor que más se repite.</label><label class="opcion"><input type="radio" name="p1" value="b">El valor central de los datos ordenados.</label><label class="opcion"><input type="radio" name="p1" value="c">La suma de todas las observaciones.</label></div>
+<div class="pregunta"><h4>2. ¿Qué se debe hacer antes de calcular la mediana en datos no agrupados?</h4><label class="opcion"><input type="radio" name="p2" value="a">Multiplicar todos los valores.</label><label class="opcion"><input type="radio" name="p2" value="b">Ordenar los datos de menor a mayor.</label><label class="opcion"><input type="radio" name="p2" value="c">Seleccionar el valor más alto.</label></div>
+<div class="pregunta"><h4>3. ¿Cuál es la mediana de 2, 4, 6, 8, 10?</h4><label class="opcion"><input type="radio" name="p3" value="a">4</label><label class="opcion"><input type="radio" name="p3" value="b">6</label><label class="opcion"><input type="radio" name="p3" value="c">8</label></div>
+<div class="pregunta"><h4>4. Si hay una cantidad par de observaciones, ¿cómo se calcula la mediana?</h4><label class="opcion"><input type="radio" name="p4" value="a">Se elige el dato mayor.</label><label class="opcion"><input type="radio" name="p4" value="b">Se suman todos los datos y se divide entre dos.</label><label class="opcion"><input type="radio" name="p4" value="c">Se promedian los dos valores centrales.</label></div>
+<div class="pregunta"><h4>5. ¿Qué ventaja tiene la mediana frente a la media cuando existen valores extremos?</h4><label class="opcion"><input type="radio" name="p5" value="a">Suele verse menos afectada por esos valores.</label><label class="opcion"><input type="radio" name="p5" value="b">Siempre es mayor que la media.</label><label class="opcion"><input type="radio" name="p5" value="c">Elimina los valores extremos del conjunto.</label></div>
+<button type="submit" class="boton-accion">Calificar evaluación</button> <button type="button" class="boton-secundario" id="reiniciarEvaluacion">Reiniciar respuestas</button></form>
+<div class="resultado-evaluacion" id="resultadoEvaluacion"><h3 id="calificacionTexto">Resultado</h3><p class="texto" id="detalleEvaluacion"></p><div class="retroalimentacion" id="retroalimentacion"></div></div></div></section>
+<div class="navegacion-inferior"><button type="button" class="boton-anterior" id="anterior">← Anterior</button><button type="button" class="boton-completar" id="marcarCompletado">✓ Marcar como completado</button><button type="button" class="boton-siguiente" id="siguiente">Siguiente →</button></div>
+<p class="mensaje-guardado" id="mensajeGuardado" role="status" aria-live="polite"></p>
+</main></div>
+<script th:inline="none">
+(function(){
+"use strict";
+const TEMA="mediana",API="/api/progreso/"+TEMA;
+const IDS=["introduccion","concepto","posicion","no-agrupados","frecuencias","agrupados","interpretacion","ejemplos","laboratorio","evaluacion"];
+let actual=0,completadas=[],guardando=false;
+const csrf=document.querySelector('meta[name="_csrf"]')?.content,csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content;
+const secciones=[...document.querySelectorAll(".seccion-contenido")],botones=[...document.querySelectorAll(".item-seccion")],mensaje=document.getElementById("mensajeGuardado");
+function actualizar(){const n=completadas.length,p=Math.round(n/10*100);document.getElementById("porcentaje").textContent=p+"%";document.getElementById("barraProgreso").style.width=p+"%";document.getElementById("detalleProgreso").textContent=n+" de 10 secciones completadas";botones.forEach((b,i)=>{const ok=completadas.includes(IDS[i]);b.classList.toggle("completada",ok);b.querySelector(".estado-check").textContent=ok?"✓":"";});}
+function mostrar(i){if(i<0||i>=10)return;actual=i;secciones.forEach((s,j)=>s.classList.toggle("activa",j===i));botones.forEach((b,j)=>b.classList.toggle("activa",j===i));document.getElementById("anterior").disabled=i===0;document.getElementById("siguiente").disabled=i===9;const done=completadas.includes(IDS[i]),b=document.getElementById("marcarCompletado");b.disabled=done;b.textContent=done?"✓ Sección completada":"✓ Marcar como completado";mensaje.textContent="";actualizar();window.scrollTo({top:0,behavior:"smooth"});}
+async function guardar(){const h={"Content-Type":"application/json"};if(csrf&&csrfHeader)h[csrfHeader]=csrf;const r=await fetch(API,{method:"PUT",headers:h,credentials:"same-origin",body:JSON.stringify({activa:IDS[actual],completadas})});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
+async function completar(){if(guardando)return;if(completadas.includes(IDS[actual])){if(actual<9)mostrar(actual+1);return;}guardando=true;const prev=[...completadas],old=actual,b=document.getElementById("marcarCompletado"),n=document.getElementById("siguiente");b.disabled=n.disabled=true;mensaje.textContent="Guardando progreso...";completadas=[...completadas,IDS[actual]];actual=Math.min(actual+1,9);actualizar();try{await guardar();mostrar(actual);mensaje.textContent="Progreso guardado correctamente.";}catch(e){completadas=prev;actual=old;actualizar();mostrar(actual);mensaje.textContent="No fue posible guardar el progreso. Intenta nuevamente.";console.error(e);}finally{guardando=false;b.disabled=completadas.includes(IDS[actual]);n.disabled=actual===9;}}
+botones.forEach(b=>b.addEventListener("click",()=>mostrar(Number(b.dataset.ir))));document.getElementById("anterior").addEventListener("click",()=>mostrar(actual-1));document.getElementById("siguiente").addEventListener("click",completar);document.getElementById("marcarCompletado").addEventListener("click",completar);
+async function cargar(){try{const r=await fetch(API,{credentials:"same-origin"});if(!r.ok)throw Error("GET "+r.status);const d=await r.json();completadas=Array.isArray(d.completadas)?[...new Set(d.completadas.filter(x=>IDS.includes(x)))]:[];const i=IDS.indexOf(d.activa);if(i>=0)actual=i;}catch(e){console.error(e);mensaje.textContent="No se pudo consultar el progreso guardado.";}actualizar();mostrar(actual);}
+function calcular(){const error=document.getElementById("errorMediana"),box=document.getElementById("resultadoMediana");error.textContent="";const raw=document.getElementById("datosMediana").value.trim();if(!raw){error.textContent="Ingresa al menos un dato.";box.classList.remove("visible");return;}const vals=raw.split(",").map(v=>Number(v.trim()));if(vals.some(v=>!Number.isFinite(v))){error.textContent="Verifica los datos. Escribe números separados por comas y usa punto para decimales.";box.classList.remove("visible");return;}const sorted=[...vals].sort((a,b)=>a-b),n=sorted.length,mid=Math.floor(n/2);let med,pos,indices=[];if(n%2){med=sorted[mid];pos=String(mid+1);indices=[mid];}else{med=(sorted[mid-1]+sorted[mid])/2;pos=(mid)+" y "+(mid+1);indices=[mid-1,mid];}document.getElementById("cantidadMediana").textContent=n;document.getElementById("valorMediana").textContent=med.toLocaleString("es-CO",{maximumFractionDigits:4});document.getElementById("posicionesMediana").textContent=pos;document.getElementById("datosOrdenados").innerHTML=sorted.map((v,i)=>'<span class="dato-ordenado '+(indices.includes(i)?"centro":"")+'">'+v.toLocaleString("es-CO",{maximumFractionDigits:4})+'</span>').join("");document.getElementById("procedimientoMediana").textContent=n%2?"Como la cantidad de datos es impar, la mediana es el valor ubicado en la posición central ("+pos+").":"Como la cantidad de datos es par, se promedian los valores de las posiciones "+pos+": ("+sorted[mid-1]+" + "+sorted[mid]+") / 2 = "+med+".";box.classList.add("visible");}
+document.getElementById("calcularMediana").addEventListener("click",calcular);
+document.getElementById("generarMediana").addEventListener("click",()=>{const n=6+Math.floor(Math.random()*7),arr=Array.from({length:n},()=>Math.floor(Math.random()*90)+10);document.getElementById("datosMediana").value=arr.join(", ");calcular();});
+document.getElementById("limpiarMediana").addEventListener("click",()=>{document.getElementById("datosMediana").value="";document.getElementById("resultadoMediana").classList.remove("visible");document.getElementById("errorMediana").textContent="";});
+const keys={p1:"b",p2:"b",p3:"b",p4:"c",p5:"a"},explain=["La mediana es el valor que queda en el centro después de ordenar las observaciones.","Ordenar los datos permite identificar correctamente las posiciones centrales.","El valor central del conjunto ordenado es 6.","Con un número par de datos se calcula el promedio de los dos valores centrales.","La mediana depende de la posición y suele ser menos sensible a valores extremos."];
+document.getElementById("formEvaluacion").addEventListener("submit",e=>{e.preventDefault();let score=0,html="";for(let i=1;i<=5;i++){const s=document.querySelector('input[name="p'+i+'"]:checked');if(!s){document.getElementById("resultadoEvaluacion").classList.add("visible");document.getElementById("calificacionTexto").textContent="Evaluación incompleta";document.getElementById("detalleEvaluacion").textContent="Responde las cinco preguntas antes de calificar.";document.getElementById("retroalimentacion").innerHTML="";return;}const ok=s.value===keys["p"+i];if(ok)score++;html+="<p><strong>Pregunta "+i+":</strong> "+(ok?"Correcta. ":"Incorrecta. ")+explain[i-1]+"</p>";}document.getElementById("calificacionTexto").textContent="Calificación: "+(score).toFixed(1)+" / 5.0";document.getElementById("detalleEvaluacion").textContent="Respuestas correctas: "+score+" de 5.";document.getElementById("retroalimentacion").innerHTML=html;document.getElementById("resultadoEvaluacion").classList.add("visible");});
+document.getElementById("reiniciarEvaluacion").addEventListener("click",()=>{document.getElementById("formEvaluacion").reset();document.getElementById("resultadoEvaluacion").classList.remove("visible");});
+cargar();
+})();
+</script>
+</body></html>

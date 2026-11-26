@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel docente | Estadística para Ingenieros</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <link rel="stylesheet" th:href="@{/css/docente-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/docente-dashboard-completo.css}">
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+
+    <header class="encabezado-docente">
+
+        <a class="logo" th:href="@{/docente/dashboard}">
+
+            <span class="logo-icono" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <path d="M5 39V28h7v11H5Zm11 0V19h7v20h-7Zm11 0V11h7v28h-7Zm11 0V5h5v34h-5Z" fill="currentColor"/>
+                    <path d="m4 30 12-8 8 3 9-13 11-6" stroke="#65D2E9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="m39 6 5-1-1 5" stroke="#65D2E9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+
+            <span>
+
+                Estadística
+
+                <span class="logo-secundario">para Ingenieros</span>
+
+            </span>
+
+        </a>
+        
+		        <div class="usuario-header">
+		
+		    <div class="datos-usuario">
+		        <strong th:text="${perfilUsuario.nombre}">Docente</strong>
+		        <span th:text="${correoUsuario}">docente@uts.edu.co</span>
+		    </div>
+		
+		    <div class="perfil-menu-docente">
+		
+		        <button type="button"
+		                class="avatar"
+		                id="botonPerfilDocente"
+		                onclick="alternarMenuPerfilDocente(event)"
+		                aria-expanded="false"
+		                aria-label="Opciones de perfil"
+		                th:text="${#strings.substring(perfilUsuario.nombre, 0, 1).toUpperCase()}">
+		            D
+		        </button>
+		
+		        <div class="opciones-perfil-docente"
+		             id="opcionesPerfilDocente">
+		
+		            <button type="button"
+		                    onclick="abrirModalPerfilDocente()">
+		                <span>👤</span> Editar perfil
+		            </button>
+		
+		            <form th:action="@{/logout}" method="post">
+		                <button type="submit">
+		                    <span>↪</span> Cerrar sesión
+		                </button>
+		            </form>
+		
+		        </div>
+		
+		    </div>
+		
+		</div>
+
+
+
+        </div>
+
+
+
+    </header>
+
+
+
+    <div class="contenedor">
+
+
+
+        <!-- BARRA LATERAL -->
+
+        <aside class="sidebar">
+
+
+
+            <div class="perfil-docente">
+
+                <small>ESPACIO ACADÉMICO</small>
+
+                <h3>Panel del docente</h3>
+
+                <p th:text="${correoUsuario}">docente@uts.edu.co</p>
+
+            </div>
+
+
+
+            <div class="titulo-menu">MENÚ PRINCIPAL</div>
+
+
+
+            <nav class="menu">
+
+
+
+                <a href="#inicio" class="activo">
+
+                    <span class="icono-menu">⌂</span>
+
+                    Inicio
+
+                </a>
+
+
+
+                <a href="#mis-aulas">
+
+                    <span class="icono-menu">▤</span>
+
+                    Mis aulas
+
+                </a>
+
+
+
+
+
+             
+
+
+
+
+
+			
+			<a th:href="@{/docente/documentos}">
+			    <span class="icono-menu">▧</span>
+			    Recursos
+			</a>
+			<a th:href="@{/docente/videos}">
+			    <span class="icono-menu">▷</span>
+			    Videos académicos
+			</a>
+			<a th:href="@{/docente/foro}">
+                <span class="icono-menu">▱</span>
+                Foro
+            </a>
+                   <a href="#Recomendaciones">
+
+                    <span class="icono-menu">♧</span>
+
+                    Recomendaciones
+
+                </a>
+
+            </nav>
+
+
+
+            <div class="sidebar-inferior">
+
+
+
+                <div class="ayuda">
+
+                    <strong>Espacio docente</strong>
+
+                    <p>
+
+                        Administra tus aulas y acompaña
+
+                        el proceso de aprendizaje de tus estudiantes.
+
+                    </p>
+
+                </div>
+
+
+
+                <form th:action="@{/logout}" method="post">
+
+                    <button type="submit" class="cerrar-sesion">
+
+                        ↪ Cerrar sesión
+
+                    </button>
+
+                </form>
+
+
+
+            </div>
+
+
+
+        </aside>
+
+
+
+        <!-- CONTENIDO PRINCIPAL -->
+
+        <main class="contenido" id="inicio">
+
+
+
+            <section class="bienvenida">
+
+
+
+                <div>
+
+                    <span class="sobrelinea">
+
+                        ESPACIO DE ENSEÑANZA
+
+                    </span>
+
+
+
+                    <h1>¡Bienvenido al panel docente!</h1>
+
+
+
+                    <p>
+
+                        Gestiona tus aulas, organiza tus estudiantes
+
+                        y acompaña su aprendizaje en Estadística para Ingenieros.
+
+                    </p>
+
+                </div>
+
+
+
+                <span class="etiqueta-docente">
+
+                    ● Rol: Docente
+
+                </span>
+
+
+
+            </section>
+
+
+
+            <!-- BANNER -->
+
+            <section class="banner">
+
+
+
+                <div>
+
+                    <h2>Enseñar también es transformar el aprendizaje.</h2>
+
+
+
+                    <p>
+
+                        Desde este espacio podrás administrar tus cursos,
+
+                        habilitar contenidos académicos y realizar seguimiento
+
+                        al progreso de tus estudiantes.
+
+                    </p>
+
+                </div>
+
+
+
+                <div class="banner-icono" aria-hidden="true">▥</div>
+
+
+
+            </section>
+
+
+
+            <!-- INDICADORES -->
+
+            <h2 class="titulo-seccion">Resumen académico</h2>
+
+
+
+            <section class="indicadores">
+
+
+
+                <article class="indicador">
+
+
+
+                    <div class="indicador-icono azul">▤</div>
+
+
+
+                    <div class="indicador-info">
+
+                        <span>Mis aulas</span>
+
+                        <strong th:text="${totalGrupos}">0</strong>
+
+                    </div>
+
+
+
+                </article>
+
+
+
+                <article class="indicador">
+
+
+
+                    <div class="indicador-icono verde">♧</div>
+
+
+
+                    <div class="indicador-info">
+
+                        <span>Estudiantes inscritos</span>
+
+                        <strong th:text="${totalEstudiantes}">0</strong>
+
+                    </div>
+
+
+
+                </article>
+
+
+
+                <article class="indicador">
+
+
+
+                    <div class="indicador-icono naranja">▦</div>
+
+
+
+                    <div class="indicador-info">
+
+                        <span>Solicitudes pendientes</span>
+
+                        <strong th:text="${solicitudesPendientes}">0</strong>
+
+                    </div>
+
+
+
+                </article>
+
+
+
+            </section>
+
+
+
+            <!-- AULAS -->
+
+            <section class="seccion-aulas" id="mis-aulas">
+
+
+
+                <div class="encabezado-aulas">
+
+
+
+                    <div>
+
+                        <h2>Mis aulas</h2>
+
+                        <p>
+
+                            Administra tus grupos de Estadística para Ingenieros.
+
+                        </p>
+
+                    </div>
+
+
+
+                </div>
+
+
+
+&#x9;		               <div th:if="${#lists.isEmpty(gruposAsignados)}"
+
+&#x9;		     class="estado-vacio">
+
+
+
+&#x9;		    <div class="icono-vacio">▤</div>
+
+
+
+&#x9;		    <h3>Aún no tienes aulas asignadas</h3>
+
+
+
+&#x9;		    <p>
+
+&#x9;		        Cuando el administrador te asigne grupos académicos,
+
+&#x9;		        aparecerán aquí para que puedas gestionar tus clases.
+
+&#x9;		    </p>
+
+
+
+&#x9;		</div>
+
+
+
+&#x9;		<div th:unless="${#lists.isEmpty(gruposAsignados)}"
+
+&#x9;		     class="tarjetas-grupos">
+
+
+
+&#x9;		    <article class="tarjeta-grupo"
+
+&#x9;		             th:each="grupo : ${gruposAsignados}">
+
+
+
+&#x9;		        <div class="icono-grupo" aria-hidden="true">▤</div>
+
+
+
+&#x9;		        <div>
+
+&#x9;		            <span>GRUPO ACADÉMICO</span>
+
+&#x9;		            <h3 th:text="${grupo.codigo}">B-191</h3>
+
+&#x9;		            <p>Estadística para Ingenieros</p>
+
+                    <p class="grupo-total">
+                        Estudiantes inscritos: <strong th:text="${#lists.size(grupo.estudiantesIds)}">0</strong>
+                    </p>
+
+                    <a class="btn-gestionar-grupo" th:href="@{/docente/grupos/{id}(id=${grupo.id})}">Gestionar grupo →</a>
+
+&#x9;		        </div>
+
+
+
+&#x9;		    </article>
+
+
+
+&#x9;		</div>
+
+
+
+            </section>
+
+
+
+            <!-- SECCIONES INFERIORES -->
+
+            <section class="seccion-inferior">
+
+
+
+              
+<article class="panel-secundario panel-identidad" id="Recomendaciones">
+
+    <div class="identidad-cabecera">
+        <div>
+            <span class="identidad-eyebrow">TU ESPACIO ACADÉMICO</span>
+            <h3>Enseñar también es transformar</h3>
+            <p>
+                Un entorno digital diseñado para acompañar la enseñanza
+                y facilitar el aprendizaje de la estadística.
+            </p>
+        </div>
+
+        <div class="identidad-sello">
+            <svg viewBox="0 0 48 48" fill="none">
+                <rect x="5" y="27" width="8" height="15" rx="2" fill="currentColor"/>
+                <rect x="18" y="18" width="8" height="24" rx="2" fill="currentColor"/>
+                <rect x="31" y="7" width="8" height="35" rx="2" fill="currentColor"/>
+                <path d="M5 21L18 12L26 15L41 3"
+                      stroke="currentColor" stroke-width="2.5"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="identidad-destacada">
+        <div class="identidad-grafico">
+            <span class="grafico-titulo">APRENDIZAJE CON PROPÓSITO</span>
+
+            <div class="grafico-barras">
+                <span style="--altura:35%"></span>
+                <span style="--altura:55%"></span>
+                <span style="--altura:45%"></span>
+                <span style="--altura:75%"></span>
+                <span style="--altura:95%"></span>
+            </div>
+
+            <div class="grafico-base">
+                <span>ANALIZAR</span>
+                <span>COMPRENDER</span>
+                <span>APLICAR</span>
+            </div>
+        </div>
+
+        <div class="identidad-mensaje">
+            <span class="mensaje-indicador">PLATAFORMA EDUCATIVA</span>
+            <h4>La estadística aplicada al conocimiento.</h4>
+            <p>
+                Explora un espacio que integra contenidos, recursos
+                audiovisuales, documentos y herramientas de inteligencia
+                artificial para enriquecer la experiencia educativa.
+            </p>
+        </div>
+    </div>
+
+    <div class="identidad-pilares">
+        <div class="pilar-item">
+            <span class="pilar-icono">01</span>
+            <div>
+                <strong>Contenidos organizados</strong>
+                <span>Aprendizaje por módulos y temas.</span>
+            </div>
+        </div>
+
+        <div class="pilar-item">
+            <span class="pilar-icono">02</span>
+            <div>
+                <strong>Recursos digitales</strong>
+                <span>Material complementario para aprender.</span>
+            </div>
+        </div>
+
+        <div class="pilar-item">
+            <span class="pilar-icono">03</span>
+            <div>
+                <strong>Acompañamiento</strong>
+                <span>Orientación y comunicación académica.</span>
+            </div>
+        </div>
+    </div>
+
+</article>
+
+
+<article class="panel-secundario panel-orientaciones" id="seguimiento">
+
+    <div class="orientaciones-cabecera">
+        <div>
+            <span class="identidad-eyebrow">RECURSOS PARA TU LABOR</span>
+            <h3>Claves para orientar el aprendizaje</h3>
+            <p>Pequeñas ideas para enriquecer el desarrollo de tus clases.</p>
+        </div>
+
+        <span class="orientaciones-etiqueta">GUÍA DOCENTE</span>
+    </div>
+
+    <div class="orientaciones-lista">
+
+        <div class="orientacion-bloque">
+            <span class="orientacion-numero">01</span>
+            <div class="orientacion-contenido">
+                <h4>Planifica el recorrido</h4>
+                <p>
+                    Sigue una secuencia entre los módulos y presenta
+                    los objetivos de cada tema.
+                </p>
+            </div>
+            <span class="orientacion-flecha">↗</span>
+        </div>
+
+        <div class="orientacion-bloque">
+            <span class="orientacion-numero">02</span>
+            <div class="orientacion-contenido">
+                <h4>Conecta con la ingeniería</h4>
+                <p>
+                    Utiliza situaciones prácticas para relacionar
+                    los conceptos estadísticos con casos reales.
+                </p>
+            </div>
+            <span class="orientacion-flecha">↗</span>
+        </div>
+
+        <div class="orientacion-bloque">
+            <span class="orientacion-numero">03</span>
+            <div class="orientacion-contenido">
+                <h4>Fomenta la participación</h4>
+                <p>
+                    Promueve el intercambio de preguntas,
+                    explicaciones y experiencias en el foro.
+                </p>
+            </div>
+            <span class="orientacion-flecha">↗</span>
+        </div>
+
+        <div class="orientacion-bloque">
+            <span class="orientacion-numero">04</span>
+            <div class="orientacion-contenido">
+                <h4>Aprovecha los recursos</h4>
+                <p>
+                    Complementa las explicaciones con videos,
+                    documentos y el asistente de IA.
+                </p>
+            </div>
+            <span class="orientacion-flecha">↗</span>
+        </div>
+
+    </div>
+
+    <div class="orientaciones-pie">
+        <span class="pie-indicador"></span>
+        <span>Enseñar, orientar y acompañar.</span>
+    </div>
+
+</article>
+
+
+
+
+            </section>
+
+
+
+            <footer>
+
+                Plataforma educativa · Estadística para Ingenieros
+
+                <br>
+
+                Espacio de gestión docente
+
+            </footer>
+
+
+
+        </main>
+
+
+
+    </div>
+
+
+<!-- MODAL FLOTANTE DEL PERFIL DOCENTE -->
+
+<div class="modal-perfil-docente"
+     id="modalPerfilDocente"
+     onclick="cerrarModalDocenteDesdeFondo(event)">
+
+    <section class="modal-contenido-docente">
+
+        <div class="modal-cabecera-docente">
+            <div>
+                <h2>Mi perfil docente</h2>
+                <p>Consulta y administra tu información personal.</p>
+            </div>
+
+            <button type="button"
+                    class="cerrar-modal-docente"
+                    onclick="cerrarModalPerfilDocente()">×</button>
+        </div>
+
+        <form th:action="@{/perfil/docente/actualizar-dashboard}"
+              method="post"
+              id="formPerfilDocente">
+
+            <div class="form-perfil-docente">
+
+                <div class="campo-perfil-docente completo">
+                    <label for="docenteNombre">Nombre completo</label>
+                    <input id="docenteNombre"
+                           name="nombre"
+                           type="text"
+                           maxlength="100"
+                           th:value="${perfilUsuario.nombre}"
+                           th:disabled="${mensajeModalDocente == null}"
+                           required>
+                </div>
+
+                <div class="campo-perfil-docente completo">
+                    <label for="docenteCorreo">Correo electrónico</label>
+                    <input id="docenteCorreo"
+                           type="email"
+                           th:value="${correoUsuario}"
+                           disabled>
+                </div>
+
+                <div class="campo-perfil-docente completo">
+                    <label for="docenteTelefono">Teléfono</label>
+                    <input id="docenteTelefono"
+                           name="telefono"
+                           type="tel"
+                           maxlength="20"
+                           th:value="${perfilUsuario.telefono}"
+                           th:disabled="${mensajeModalDocente == null}">
+                </div>
+
+                <hr class="separador-perfil-docente">
+
+                <h3 class="subtitulo-perfil-docente">
+                    Seguridad de la cuenta
+                </h3>
+
+                <div class="campo-perfil-docente completo">
+                    <label for="docentePasswordActual">
+                        Contraseña actual
+                    </label>
+                    <input id="docentePasswordActual"
+                           name="passwordActual"
+                           type="password"
+                           autocomplete="current-password"
+                           placeholder="Ingresa tu contraseña actual"
+                           th:disabled="${mensajeModalDocente == null}">
+                </div>
+
+                <div class="campo-perfil-docente">
+                    <label for="docentePasswordNueva">
+                        Nueva contraseña
+                    </label>
+                    <input id="docentePasswordNueva"
+                           name="passwordNueva"
+                           type="password"
+                           minlength="8"
+                           autocomplete="new-password"
+                           placeholder="Mínimo 8 caracteres"
+                           th:disabled="${mensajeModalDocente == null}">
+                </div>
+
+                <div class="campo-perfil-docente">
+                    <label for="docentePasswordConfirmar">
+                        Confirmar contraseña
+                    </label>
+                    <input id="docentePasswordConfirmar"
+                           name="passwordConfirmar"
+                           type="password"
+                           minlength="8"
+                           autocomplete="new-password"
+                           placeholder="Repite la nueva contraseña"
+                           th:disabled="${mensajeModalDocente == null}">
+                </div>
+
+                <span class="ayuda-perfil-docente">
+                    Para cambiar la contraseña debes ingresar la contraseña
+                    actual. Si dejas los campos vacíos, se conservará la actual.
+                </span>
+
+            </div>
+
+            <div id="mensajePerfilDocente"
+                 role="alert"
+                 th:class="${mensajeModalDocente != null ? 'visible ' + tipoMensajeDocente : ''}"
+                 th:text="${mensajeModalDocente != null ? mensajeModalDocente : ''}">
+            </div>
+
+            <div class="acciones-perfil-docente">
+
+                <button type="button"
+                        class="btn-cerrar-docente"
+                        onclick="cerrarModalPerfilDocente()">
+                    Cerrar
+                </button>
+
+                <button type="button"
+                        class="btn-editar-docente"
+                        id="btnEditarDocente"
+                        onclick="activarEdicionDocente()"
+                        th:style="${mensajeModalDocente != null ? 'display:none' : 'display:inline-block'}">
+                    Editar perfil
+                </button>
+
+                <button type="submit"
+                        class="btn-guardar-docente"
+                        id="btnGuardarDocente"
+                        th:style="${mensajeModalDocente != null ? 'display:inline-block' : 'display:none'}">
+                    Guardar cambios
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+</div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const elementos = document.querySelectorAll(
+        '.contenido > section, .contenido > article, .contenido > h2, .contenido > footer, ' +
+        '.indicadores > .indicador, .seccion-inferior > article'
+    );
+
+    elementos.forEach(function (elemento) {
+        elemento.classList.add('revelar');
+    });
+
+    if (!('IntersectionObserver' in window)) {
+        elementos.forEach(function (elemento) { elemento.classList.add('visible'); });
+        return;
+    }
+
+    const observador = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (entrada) {
+            if (entrada.isIntersecting) {
+                entrada.target.classList.add('visible');
+                observador.unobserve(entrada.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+    elementos.forEach(function (elemento) { observador.observe(elemento); });
+});
+</script>
+
+</body>
+
+
+<script th:inline="javascript">
+
+// ABRIR Y CERRAR MENÚ DE PERFIL
+
+function alternarMenuPerfilDocente(event) {
+
+    event.stopPropagation();
+
+    const menu = document.getElementById('opcionesPerfilDocente');
+    const boton = document.getElementById('botonPerfilDocente');
+
+    const abierto = menu.classList.toggle('mostrar');
+
+    boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+}
+
+document.addEventListener('click', function(event) {
+
+    const contenedor = document.querySelector('.perfil-menu-docente');
+    const menu = document.getElementById('opcionesPerfilDocente');
+
+    if (contenedor && menu && !contenedor.contains(event.target)) {
+
+        menu.classList.remove('mostrar');
+
+        const boton = document.getElementById('botonPerfilDocente');
+
+        if (boton) {
+            boton.setAttribute('aria-expanded', 'false');
+        }
+    }
+});
+
+
+// ABRIR MODAL
+
+function abrirModalPerfilDocente() {
+
+    document.getElementById('opcionesPerfilDocente').classList.remove('mostrar');
+
+    document.getElementById('modalPerfilDocente').classList.add('abierto');
+
+    document.body.style.overflow = 'hidden';
+}
+
+
+// CERRAR MODAL
+
+function cerrarModalPerfilDocente() {
+
+    document.getElementById('modalPerfilDocente').classList.remove('abierto');
+
+    document.body.style.overflow = '';
+
+    restaurarVistaPerfilDocente();
+}
+
+function cerrarModalDocenteDesdeFondo(event) {
+
+    if (event.target.id === 'modalPerfilDocente') {
+        cerrarModalPerfilDocente();
+    }
+}
+
+
+// ACTIVAR EDICIÓN
+
+function activarEdicionDocente() {
+
+    [
+        'docenteNombre',
+        'docenteTelefono',
+        'docentePasswordActual',
+        'docentePasswordNueva',
+        'docentePasswordConfirmar'
+    ].forEach(id => {
+
+        document.getElementById(id).disabled = false;
+
+    });
+
+    document.getElementById('btnEditarDocente').style.display = 'none';
+
+    document.getElementById('btnGuardarDocente').style.display = 'inline-block';
+
+    document.getElementById('docenteNombre').focus();
+}
+
+
+// RESTAURAR VISTA INICIAL
+
+function restaurarVistaPerfilDocente() {
+
+    document.getElementById('formPerfilDocente').reset();
+
+    [
+        'docenteNombre',
+        'docenteTelefono',
+        'docentePasswordActual',
+        'docentePasswordNueva',
+        'docentePasswordConfirmar'
+    ].forEach(id => {
+
+        document.getElementById(id).disabled = true;
+
+    });
+
+    document.getElementById('btnEditarDocente').style.display = 'inline-block';
+
+    document.getElementById('btnGuardarDocente').style.display = 'none';
+
+    const mensaje = document.getElementById('mensajePerfilDocente');
+
+    mensaje.className = '';
+    mensaje.textContent = '';
+}
+
+
+// VALIDACIÓN DEL FORMULARIO
+
+document.getElementById('formPerfilDocente').addEventListener('submit', function(event) {
+
+    const actual = document.getElementById('docentePasswordActual').value.trim();
+
+    const nueva = document.getElementById('docentePasswordNueva').value;
+
+    const confirmar = document.getElementById('docentePasswordConfirmar').value;
+
+    const mensaje = document.getElementById('mensajePerfilDocente');
+
+    if ((actual || nueva || confirmar) &&
+        (!actual || nueva.length < 8 || nueva !== confirmar)) {
+
+        event.preventDefault();
+
+        mensaje.className = 'visible error';
+
+        if (!actual) {
+
+            mensaje.textContent = 'Ingresa tu contraseña actual.';
+
+        } else if (nueva.length < 8) {
+
+            mensaje.textContent = 'La nueva contraseña debe tener al menos 8 caracteres.';
+
+        } else {
+
+            mensaje.textContent = 'La confirmación no coincide con la nueva contraseña.';
+
+        }
+    }
+
+});
+
+
+// REABRIR MODAL DESPUÉS DE LA RESPUESTA DEL SERVIDOR
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const abrirModal = /*[[${abrirModalDocente != null ? abrirModalDocente : false}]]*/ false;
+
+    if (abrirModal) {
+
+        const modal = document.getElementById('modalPerfilDocente');
+
+        if (modal) {
+
+            modal.classList.add('abierto');
+
+            document.body.style.overflow = 'hidden';
+
+        }
+    }
+
+});
+
+
+// CERRAR CON ESCAPE
+
+document.addEventListener('keydown', function(event) {
+
+    const modal = document.getElementById('modalPerfilDocente');
+
+    if (event.key === 'Escape' && modal && modal.classList.contains('abierto')) {
+
+        cerrarModalPerfilDocente();
+
+    }
+
+});
+
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const elementos = document.querySelectorAll(
+        '.contenido > section, .contenido > article, .contenido > h2, .contenido > footer, ' +
+        '.indicadores > .indicador, .seccion-inferior > article'
+    );
+
+    elementos.forEach(function (elemento) {
+        elemento.classList.add('revelar');
+    });
+
+    if (!('IntersectionObserver' in window)) {
+        elementos.forEach(function (elemento) { elemento.classList.add('visible'); });
+        return;
+    }
+
+    const observador = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (entrada) {
+            if (entrada.isIntersecting) {
+                entrada.target.classList.add('visible');
+                observador.unobserve(entrada.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+    elementos.forEach(function (elemento) { observador.observe(elemento); });
+});
+</script>
+
+</body>
+</html>

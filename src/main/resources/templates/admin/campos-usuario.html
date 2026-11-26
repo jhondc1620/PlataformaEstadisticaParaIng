@@ -1,0 +1,348 @@
+<!--
+    IMPORTANTE:
+    Este fragmento contiene su propio encabezado y su propio contenido.
+    En la plantilla padre debe invocarse con th:replace, NO con th:insert,
+    y NO debe envolverse en otra tarjeta, panel, main o contenedor blanco.
+-->
+<div th:fragment="campos" class="admin-user-page" id="formularioAdminUsuario">
+    <link rel="stylesheet" th:href="@{/css/campos-usuario-admin.css}">
+
+    <!-- Encabezado de la plataforma -->
+    <header class="admin-topbar">
+        <div class="admin-topbar-inner">
+            <a class="admin-brand" th:href="@{/admin/dashboard}" aria-label="Estadística para Ingenieros, inicio">
+                <span class="admin-brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <path d="M7 40h34M11 36V26h7v10M22 36V18h7v18M33 36V9h6v27"/>
+                        <path class="brand-trend" d="m9 19 10-7 8 3 12-9M33 6h6v6"/>
+                    </svg>
+                </span>
+                <span class="admin-brand-name">
+                    <strong>Estadística</strong>
+                    <small>PARA INGENIEROS</small>
+                </span>
+            </a>
+
+            <nav class="admin-topbar-right" aria-label="Navegación administrativa">
+                <a class="admin-topbar-pill" th:href="@{/admin/dashboard}">Panel administrador</a>
+                <a class="admin-topbar-back" th:if="${rol == 'DOCENTE'}" th:href="@{/admin/docentes}">
+                    <span aria-hidden="true">←</span> Docentes
+                </a>
+                <a class="admin-topbar-back" th:if="${rol == 'ESTUDIANTE'}" th:href="@{/admin/estudiantes}">
+                    <span aria-hidden="true">←</span> Estudiantes
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="admin-user-main">
+        <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
+            <a th:href="@{/admin/dashboard}">Inicio</a>
+            <span>/</span>
+            <a th:if="${rol == 'DOCENTE'}" th:href="@{/admin/docentes}">Docentes</a>
+            <a th:if="${rol == 'ESTUDIANTE'}" th:href="@{/admin/estudiantes}">Estudiantes</a>
+            <span>/</span>
+            <strong th:text="${edicion} ? 'Editar usuario' : 'Nuevo usuario'">Nuevo usuario</strong>
+        </nav>
+
+        <section class="admin-user-heading">
+            <div>
+                <span class="admin-eyebrow">ADMINISTRACIÓN <span>·</span> CUENTAS</span>
+                <h1 th:text="${edicion} ? 'Editar usuario' : (${rol == 'DOCENTE'} ? 'Crear docente' : 'Crear estudiante')">
+                    Crear docente
+                </h1>
+                <p th:text="${edicion} ? 'Actualiza la información del usuario y administra sus datos de acceso.' : 'Registra un nuevo usuario y configura sus datos de acceso a la plataforma.'">
+                    Registra un nuevo usuario y configura sus datos de acceso a la plataforma.
+                </p>
+            </div>
+            <div class="admin-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="10" cy="7" r="4"/>
+                    <path d="M20 8v6M23 11h-6"/>
+                </svg>
+            </div>
+        </section>
+
+        <!-- IMPORTANTE: este fragmento debe permanecer dentro del <form> de tu plantilla padre,
+             porque th:field necesita el objeto de formulario definido allí. -->
+        <section class="admin-form-card">
+            <div class="admin-form-card-head">
+                <div class="admin-form-card-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/>
+                        <path d="M4 21a8 8 0 0 1 16 0"/>
+                    </svg>
+                </div>
+                <div class="admin-form-card-heading">
+                    <h2>Información de la cuenta</h2>
+                    <p>Completa los datos para habilitar el acceso a la plataforma.</p>
+                </div>
+                <span class="admin-required-note"><i></i> Campos obligatorios</span>
+            </div>
+
+            <div class="admin-form-content">
+                <div class="admin-form-section-title">
+                    <span class="section-number">01</span>
+                    <div>
+                        <h3>Datos personales</h3>
+                        <p>Información de identificación y contacto</p>
+                    </div>
+                </div>
+
+                <div class="admin-fields-grid">
+                    <div class="admin-field full">
+                        <label for="nombreUsuario">Nombre completo <b>*</b></label>
+                        <input type="text" id="nombreUsuario" th:field="*{nombre}"
+                               placeholder="Ej. María Fernanda Gómez" autocomplete="name"
+                               maxlength="120" required>
+                        <small>Escribe el nombre y los apellidos del usuario.</small>
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="correoUsuario">Correo electrónico <b>*</b></label>
+                        <input type="email" id="correoUsuario" th:field="*{correo}"
+                               placeholder="usuario@correo.com" autocomplete="email"
+                               maxlength="150" required>
+                        <small>Se utilizará para iniciar sesión y recibir notificaciones.</small>
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="telefonoUsuario">Teléfono <span class="optional-label">Opcional</span></label>
+                        <input type="tel" id="telefonoUsuario" th:field="*{telefono}"
+                               placeholder="Número de contacto" autocomplete="tel"
+                               maxlength="30" inputmode="tel">
+                        <small>Agrega un número de contacto si está disponible.</small>
+                    </div>
+
+                    <div class="admin-field" th:if="${rol == 'ESTUDIANTE'}">
+                        <label for="semestreUsuario">Semestre <span class="optional-label">Opcional</span></label>
+                        <input type="number" id="semestreUsuario" th:field="*{semestre}"
+                               placeholder="Ej. 5" min="1" max="20" step="1">
+                        <small>Ingresa un valor entre 1 y 20.</small>
+                    </div>
+
+                    <div class="admin-field" th:if="${rol == 'ESTUDIANTE'}">
+                        <label for="programaUsuario">Programa académico <span class="optional-label">Opcional</span></label>
+                        <input type="text" id="programaUsuario" th:field="*{programaAcademico}"
+                               placeholder="Ej. Ingeniería de Sistemas" maxlength="150">
+                        <small>Programa que cursa el estudiante.</small>
+                    </div>
+                </div>
+
+                <div class="admin-form-section-title security-title">
+                    <span class="section-number">02</span>
+                    <div>
+                        <h3>Seguridad y acceso</h3>
+                        <p>Establece una contraseña para proteger la cuenta</p>
+                    </div>
+                </div>
+
+                <div class="admin-fields-grid">
+                    <div class="admin-field full">
+                        <label for="passwordUsuario">
+                            <span th:text="${edicion} ? 'Nueva contraseña' : 'Contraseña'">Contraseña</span>
+                            <b th:if="${!edicion}">*</b>
+                            <em th:if="${edicion}">Opcional</em>
+                        </label>
+                        <div class="admin-password-wrap">
+                            <input type="password" id="passwordUsuario" th:field="*{password}"
+                                   th:required="${!edicion}" minlength="8" maxlength="72"
+                                   autocomplete="new-password" placeholder="Escribe una contraseña segura">
+                            <button type="button" class="admin-toggle-password"
+                                    data-target="passwordUsuario" aria-label="Mostrar contraseña"
+                                    aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/>
+                                    <circle cx="12" cy="12" r="2.7"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <small th:text="${edicion} ? 'Déjala vacía si deseas conservar la contraseña actual.' : 'La contraseña debe cumplir los cinco requisitos de seguridad.'">
+                            La contraseña debe cumplir los requisitos.
+                        </small>
+
+                        <div class="admin-password-rules" id="requisitosPassword">
+                            <span data-rule="length"><i></i>Mínimo 8 caracteres</span>
+                            <span data-rule="uppercase"><i></i>Una letra mayúscula</span>
+                            <span data-rule="lowercase"><i></i>Una letra minúscula</span>
+                            <span data-rule="number"><i></i>Al menos un número</span>
+                            <span data-rule="special"><i></i>Un carácter especial</span>
+                        </div>
+                        <div class="admin-strength-track"><span id="barraSeguridad"></span></div>
+                        <small class="admin-password-status" id="estadoSeguridad" aria-live="polite">
+                            Aún no has escrito una contraseña.
+                        </small>
+                    </div>
+
+                    <div class="admin-field full">
+                        <label for="confirmarPasswordUsuario">
+                            <span th:text="${edicion} ? 'Confirmar nueva contraseña' : 'Confirmar contraseña'">Confirmar contraseña</span>
+                            <b th:if="${!edicion}">*</b>
+                            <em th:if="${edicion}">Opcional si no la cambias</em>
+                        </label>
+                        <div class="admin-password-wrap">
+                            <input type="password" id="confirmarPasswordUsuario" name="confirmarPassword"
+                                   th:required="${!edicion}" minlength="8" maxlength="72"
+                                   autocomplete="new-password" placeholder="Vuelve a escribir la contraseña">
+                            <button type="button" class="admin-toggle-password"
+                                    data-target="confirmarPasswordUsuario"
+                                    aria-label="Mostrar confirmación de contraseña" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/>
+                                    <circle cx="12" cy="12" r="2.7"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <small class="admin-confirm-status" id="estadoConfirmacion" aria-live="polite">
+                            Las dos contraseñas deben coincidir.
+                        </small>
+                    </div>
+                </div>
+
+                <aside class="admin-security-tip">
+                    <span class="tip-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <strong>Protección de la cuenta</strong>
+                        <p>Utiliza una contraseña única y evita compartirla con otras personas.</p>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="admin-form-actions">
+                <button type="submit" class="admin-btn-primary"
+                        th:text="${edicion} ? 'Guardar cambios' : 'Crear cuenta'">
+                    Crear cuenta
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </button>
+                <a class="admin-btn-secondary" th:if="${rol == 'DOCENTE'}" th:href="@{/admin/docentes}">Cancelar</a>
+                <a class="admin-btn-secondary" th:if="${rol == 'ESTUDIANTE'}" th:href="@{/admin/estudiantes}">Cancelar</a>
+            </div>
+        </section>
+
+        <p class="admin-page-footnote">Estadística para Ingenieros <span>·</span> Plataforma educativa</p>
+    </main>
+
+    <script>
+    (() => {
+        const root = document.getElementById('formularioAdminUsuario');
+        if (!root || root.dataset.initialized === 'true') return;
+        root.dataset.initialized = 'true';
+
+        const password = root.querySelector('#passwordUsuario');
+        const confirmation = root.querySelector('#confirmarPasswordUsuario');
+        const confirmationStatus = root.querySelector('#estadoConfirmacion');
+        const passwordStatus = root.querySelector('#estadoSeguridad');
+        const strengthBar = root.querySelector('#barraSeguridad');
+        const form = root.closest('form');
+        if (!password || !confirmation) return;
+
+        const isEdit = password.required === false;
+        const rules = {
+            length: value => value.length >= 8,
+            uppercase: value => /[A-Z]/.test(value),
+            lowercase: value => /[a-z]/.test(value),
+            number: value => /[0-9]/.test(value),
+            special: value => /[^A-Za-z0-9]/.test(value)
+        };
+
+        function checkPassword() {
+            const value = password.value;
+            let passed = 0;
+
+            Object.entries(rules).forEach(([name, test]) => {
+                const item = root.querySelector('[data-rule="' + name + '"]');
+                const valid = test(value);
+                item?.classList.toggle('valid', valid);
+                if (valid) passed++;
+            });
+
+            strengthBar.style.width = (passed * 20) + '%';
+
+            if (!value) {
+                passwordStatus.textContent = isEdit
+                    ? 'Déjala vacía para conservar la contraseña actual.'
+                    : 'Aún no has escrito una contraseña.';
+                passwordStatus.className = 'admin-password-status';
+            } else if (passed === 5) {
+                passwordStatus.textContent = 'Contraseña segura. Cumple todos los requisitos.';
+                passwordStatus.className = 'admin-password-status success';
+            } else {
+                passwordStatus.textContent = 'Cumple ' + passed + ' de 5 requisitos.';
+                passwordStatus.className = 'admin-password-status';
+            }
+            return (!value && isEdit) || passed === 5;
+        }
+
+        function checkConfirmation() {
+            const pass = password.value;
+            const confirm = confirmation.value;
+
+            if (isEdit && !pass && !confirm) {
+                confirmationStatus.textContent = 'La contraseña actual se conservará.';
+                confirmationStatus.className = 'admin-confirm-status neutral';
+                confirmation.setCustomValidity('');
+                return true;
+            }
+
+            if (!confirm) {
+                confirmationStatus.textContent = 'Confirma la contraseña para continuar.';
+                confirmationStatus.className = 'admin-confirm-status';
+                confirmation.setCustomValidity('Debes confirmar la contraseña.');
+                return false;
+            }
+
+            if (pass !== confirm) {
+                confirmationStatus.textContent = 'Las contraseñas no coinciden.';
+                confirmationStatus.className = 'admin-confirm-status error';
+                confirmation.setCustomValidity('Las contraseñas no coinciden.');
+                return false;
+            }
+
+            confirmationStatus.textContent = 'Las contraseñas coinciden.';
+            confirmationStatus.className = 'admin-confirm-status success';
+            confirmation.setCustomValidity('');
+            return true;
+        }
+
+        password.addEventListener('input', () => {
+            checkPassword();
+            checkConfirmation();
+        });
+        confirmation.addEventListener('input', checkConfirmation);
+
+        root.querySelectorAll('.admin-toggle-password').forEach(button => {
+            button.addEventListener('click', () => {
+                const input = root.querySelector('#' + button.dataset.target);
+                if (!input) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                button.setAttribute('aria-pressed', String(show));
+                button.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            });
+        });
+
+        if (form) {
+            form.addEventListener('submit', event => {
+                const validPassword = checkPassword();
+                const validConfirmation = checkConfirmation();
+                if (!validPassword || !validConfirmation) {
+                    event.preventDefault();
+                    (validPassword ? confirmation : password).focus();
+                    root.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        }
+
+        checkPassword();
+        checkConfirmation();
+    })();
+    </script>
+</div>

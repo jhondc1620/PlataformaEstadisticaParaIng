@@ -1,0 +1,146 @@
+/* BOTON FLOTANTE */
+
+#mario-boton {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    z-index: 9998;
+    padding: 15px 22px;
+    border: none;
+    border-radius: 30px;
+    background: #2563eb;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 25px rgba(0,0,0,.2);
+}
+
+/* VENTANA */
+
+#mario-chat {
+    position: fixed;
+    bottom: 90px;
+    right: 25px;
+    width: 370px;
+    height: 520px;
+    max-height: calc(100vh - 110px);
+    display: none;
+    flex-direction: column;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    z-index: 9999;
+    box-shadow: 0 10px 35px rgba(0,0,0,.22);
+    font-family: Arial, sans-serif;
+}
+
+#mario-chat.abierto {
+    display: flex;
+}
+
+/* CABECERA */
+
+.mario-cabecera {
+    background: #2563eb;
+    color: white;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mario-cabecera strong {
+    font-size: 16px;
+}
+
+.mario-cabecera small {
+    display: block;
+    margin-top: 5px;
+    opacity: .85;
+}
+
+#mario-cerrar {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+/* MENSAJES */
+
+#mario-mensajes {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mario-mensaje {
+    max-width: 85%;
+    padding: 12px;
+    border-radius: 13px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.mario-ia {
+    align-self: flex-start;
+    background: white;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+}
+
+.mario-usuario {
+    align-self: flex-end;
+    background: #2563eb;
+    color: white;
+}
+
+/* ENTRADA */
+
+#mario-formulario {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    background: white;
+    border-top: 1px solid #e5e7eb;
+}
+
+#mario-entrada {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 25px;
+    padding: 12px;
+    outline: none;
+}
+
+#mario-enviar {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+}
+
+#mario-enviar:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+@media (max-width: 480px) {
+    #mario-chat {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        height: 70vh;
+    }
+}

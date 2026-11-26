@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permutaciones | Estadística para Ingenieros</title>
+<meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+<link rel="stylesheet" th:href="@{/css/estilos.css}"><style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263b53}
+.top-header{height:82px;background:#fff;border-bottom:1px solid #e0e7f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;width:100%;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:14px;color:#153b70;font-size:21px;font-weight:800}
+.brand-symbol{font-family:Georgia,serif;font-size:36px;font-weight:400;color:#1559ae}
+.header-caption{font-size:13px;color:#71829a}
+.curso-layout{display:grid;grid-template-columns:356px minmax(0,1fr);width:100%;min-height:calc(100vh - 82px);align-items:stretch}
+.barra-lateral{width:100%;min-width:0;background:#fff;border-right:1px solid #dfe7f1;padding:28px 22px;display:flex;flex-direction:column;align-self:stretch}
+.marca{padding:0 12px 22px;border-bottom:1px solid #e7edf5;margin-bottom:24px}
+.marca h2{font-size:17px;line-height:1.35;color:#153b70;margin:0 0 7px}
+.marca p{font-size:12px;color:#8291a5;margin:0}
+.modulo-label{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1764c5;margin:0 12px 10px}
+.nombre-curso{font-size:21px;font-weight:700;line-height:1.35;color:#153b70;margin:0 12px 22px}
+.progreso-contenedor{padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;margin-bottom:26px}
+.progreso-textos{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;color:#526681}
+.porcentaje{color:#1764c5;font-size:15px}
+.progreso-fondo{height:9px;background:#e0e8f2;border-radius:20px;overflow:hidden}
+.progreso-relleno{height:100%;width:0;background:#1764c5;border-radius:20px;transition:width .25s}
+.progreso-detalle{font-size:12px;color:#8291a5;margin-top:10px}
+.titulo-navegacion{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8493a8;margin:0 12px 14px}
+.lista-secciones{display:flex;flex-direction:column;gap:5px}
+.item-seccion{width:100%;border:0;background:transparent;color:#53677f;padding:11px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-size:13px;min-width:0}
+.item-seccion:hover{background:#f3f7fc;color:#1559ae}
+.item-seccion.activa{background:#eaf3ff;color:#1559ae;font-weight:700}
+.item-seccion.completada{color:#16845b}
+.numero-seccion{width:28px;height:28px;min-width:28px;border-radius:8px;background:#edf1f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.item-seccion.activa .numero-seccion{background:#1559ae;color:#fff}
+.item-seccion.completada .numero-seccion{background:#e3f6ed;color:#16845b}
+.estado-check{margin-left:auto;font-weight:800;color:#16845b}
+.material-pdf{margin-top:22px;padding-top:18px;border-top:1px solid #e1e8f1}
+.boton-pdf{display:block;width:100%;padding:14px 12px;border:0;border-radius:9px;background:#168b60;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.boton-pdf:hover{background:#11754f}
+.volver-modulo{display:block;margin:20px 12px 0;padding-top:18px;border-top:1px solid #e1e8f1;color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.contenido-principal{min-width:0;width:100%;max-width:100%;padding:28px 30px 40px;overflow-x:hidden}
+.barra-superior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-width:0}
+.barra-superior a{color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.identificador-curso{font-size:12px;color:#8291a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.encabezado-contenido{width:100%;max-width:100%;background:linear-gradient(120deg,#e5f0ff,#f0f6ff);padding:28px 30px;border:1px solid #dce9fa;border-radius:15px;margin-bottom:22px}
+.etiqueta{color:#1764c5;font-size:11px;font-weight:800;letter-spacing:.8px}
+.encabezado-contenido h1{color:#153b70;font-size:29px;margin:10px 0}
+.encabezado-contenido p{color:#526b8c;font-size:14px;line-height:1.75;max-width:850px;margin:0}
+.seccion-contenido{display:none;min-width:0;width:100%;max-width:100%}
+.seccion-contenido.activa{display:block}
+.tarjeta-contenido{width:100%;max-width:100%;background:#fff;border:1px solid #e2e9f2;border-radius:14px;padding:26px;margin-bottom:18px;box-shadow:0 3px 12px rgba(30,64,110,.03);overflow-wrap:anywhere}
+.titulo-seccion{color:#153b70;font-size:21px;margin:0 0 15px}
+.subtitulo{color:#214c7d;font-size:16px;margin:22px 0 10px}
+.texto{color:#526681;font-size:14px;line-height:1.85}
+.lista-contenido{color:#526681;font-size:14px;line-height:1.9;padding-left:22px}
+.recuadro-info{background:#edf5ff;border-left:4px solid #1764c5;padding:16px 18px;border-radius:8px;margin:18px 0}
+.recuadro-info p{color:#365778;font-size:13px;line-height:1.7;margin:0}
+.recuadro-ejemplo{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:10px;padding:18px;margin:18px 0}
+.recuadro-ejemplo h4{color:#1559ae;margin:0 0 10px;font-size:14px}
+.formula{max-width:100%;background:#f3f7fc;border:1px solid #e0e9f5;border-radius:10px;padding:18px;margin:16px 0;text-align:center;color:#153b70;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.formula small{display:block;color:#687991;font-size:12px;font-weight:400;margin-top:9px}
+.tabla-contenedor{width:100%;max-width:100%;overflow-x:auto;margin:18px 0}
+.tabla-curso{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;text-align:center}
+.tabla-curso th{background:#edf4fc;color:#214c7d;padding:12px;border:1px solid #dfe8f2}
+.tabla-curso td{color:#526681;padding:11px;border:1px solid #e5ebf3}
+.simulador{background:#f8fafd;border:1px solid #dfe8f3;border-radius:12px;padding:20px;margin-top:18px}
+.simulador label{display:block;color:#315174;font-size:13px;font-weight:700;margin-bottom:9px}
+.simulador input{width:100%;max-width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;font-size:14px;margin-bottom:12px}
+.boton-accion,.boton-secundario{border-radius:8px;padding:11px 17px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-accion{border:0;background:#1559ae;color:#fff}
+.boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+.resultado-simulador{display:none;margin-top:18px;background:#eaf5ff;border:1px solid #d4e7fb;border-radius:10px;padding:18px}
+.resultado-simulador.visible{display:block}
+.resultado-simulador h4{color:#1559ae;margin:0 0 12px}
+.resultado-dato{display:inline-block;margin:5px 15px 5px 0;color:#526681;font-size:13px}
+.resultado-dato strong{color:#153b70}
+.pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;break-inside:avoid}
+.pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+.opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+.opcion input{margin-top:2px;accent-color:#1559ae}
+.resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+.resultado-evaluacion.visible{display:block}
+.resultado-evaluacion h3{color:#1559ae;margin-top:0}
+.retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px}
+.navegacion-inferior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+.boton-anterior,.boton-siguiente,.boton-completar{padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-anterior{border:1px solid #d7e1ed;background:#fff;color:#315174}
+.boton-siguiente{border:0;background:#1559ae;color:#fff}
+.boton-completar{border:1px solid #16845b;background:#e7f7ef;color:#16845b}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mensaje-guardado{color:#16845b;font-size:12px;min-height:18px;margin-top:8px}
+@media(max-width:900px){.curso-layout{grid-template-columns:300px minmax(0,1fr)}.contenido-principal{padding:22px 18px}}
+@media(max-width:700px){.top-header{height:auto;min-height:68px;padding:12px 16px}.brand{font-size:16px}.brand-symbol{font-size:28px}.header-caption{display:none}.curso-layout{display:block}.barra-lateral{border-right:0;border-bottom:1px solid #dfe7f1;padding:20px 16px}.lista-secciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contenido-principal{padding:20px 14px}.encabezado-contenido{padding:22px}.encabezado-contenido h1{font-size:24px}.tarjeta-contenido{padding:19px}.navegacion-inferior{flex-wrap:wrap}.navegacion-inferior button{flex:1}.identificador-curso{display:none}}
+@media print{
+@page{size:A4;margin:1.7cm}
+html,body{width:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;color:#222!important;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+.curso-layout{display:block!important;min-height:0!important;width:100%!important}
+.contenido-principal{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+.encabezado-contenido{display:block!important;background:#fff!important;border:0!important;border-bottom:2px solid #1559ae!important;border-radius:0!important;padding:0 0 16px!important;margin-bottom:22px!important}
+.encabezado-contenido h1{font-size:24pt!important;color:#153b70!important}
+.encabezado-contenido p,.texto,.lista-contenido{color:#333!important}
+.seccion-contenido,.seccion-contenido.activa{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;width:100%!important;max-width:none!important;margin-bottom:22px!important}
+.tarjeta-contenido{display:block!important;width:100%!important;max-width:none!important;background:#fff!important;box-shadow:none!important;border:1px solid #ddd!important;padding:17px!important;margin-bottom:16px!important;overflow:visible!important}
+.titulo-seccion,.subtitulo,h1,h2,h3,h4{break-after:avoid}
+.formula,.recuadro-info,.recuadro-ejemplo,.pregunta{break-inside:avoid}
+.formula{background:#f4f7fb!important;color:#153b70!important;border:1px solid #d5dfeb!important}
+.recuadro-info{background:#f0f5fb!important;border-left:4px solid #1559ae!important}
+.tabla-contenedor{overflow:visible!important}
+.tabla-curso{min-width:0!important;width:100%!important}
+.tabla-curso th{background:#eaf1fa!important;color:#153b70!important}
+.tabla-curso td{color:#333!important}
+.simulador input,.simulador button,.simulador #errorMedia,.boton-accion,.boton-secundario{display:none!important}
+.resultado-simulador:not(.visible){display:none!important}
+.pregunta input{display:none!important}
+.opcion{display:block!important;color:#333!important}
+.resultado-evaluacion{display:block!important}
+button,a{display:none!important}
+}
+
+/* Ajustes específicos del curso de mediana */
+.ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.dato-ordenado{padding:9px 12px;background:#edf4fc;border:1px solid #dce8f5;border-radius:8px;color:#214c7d;font-weight:700;font-size:13px}
+.dato-ordenado.centro{background:#dcecff;border-color:#7fb1ef;color:#1559ae}
+
+/* Prevención de desbordamientos y superposición de contenido */
+.tarjeta-contenido,.seccion-contenido,.recuadro-ejemplo,.recuadro-info,.simulador{min-width:0;max-width:100%}
+.texto,.lista-contenido,.recuadro-info p,.recuadro-ejemplo p{overflow-wrap:anywhere}
+.formula{white-space:normal;line-height:1.55}
+.tabla-contenedor{max-width:100%;overflow-x:auto}
+.navegacion-inferior{flex-wrap:wrap}
+@media(max-width:700px){.navegacion-inferior button{min-width:0}.simulador>div{max-width:100%}}
+
+/* Componentes didácticos de cuartiles: diseño fluido y sin solapamientos */
+.cuartil-esquema{background:#f3f7fd;border:1px solid #dce7f5;border-radius:12px;padding:22px;margin:18px 0;min-width:0}
+.cuartil-linea{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:18px;border-radius:20px;overflow:hidden}
+.cuartil-linea .tramo{background:#cfe2ff;border-right:2px solid #fff;text-align:center;font-size:10px;color:#174d8e;line-height:18px}
+.cuartil-linea .tramo:nth-child(2){background:#b9d5fa}.cuartil-linea .tramo:nth-child(3){background:#a5c8f5}.cuartil-linea .tramo:nth-child(4){background:#8eb9ef}
+.cuartil-etiquetas{display:flex;justify-content:space-between;gap:6px;margin-top:10px;color:#526681;font-size:12px;flex-wrap:wrap}
+.boxplot-demo{display:flex;align-items:center;justify-content:center;min-height:58px;position:relative}
+.boxplot-demo:before{content:"";height:2px;background:#1764c5;position:absolute;left:10%;right:10%;top:50%}
+.caja-demo{height:38px;width:38%;border:2px solid #1764c5;background:#dceaff;border-radius:5px;position:relative;z-index:1}
+.caja-demo i{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#0f4e9e}
+.bigote{height:24px;width:2px;background:#1764c5;z-index:2}
+.cuartil-resultados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.cuartil-metrica{background:#f1f6fd;border:1px solid #dce7f5;border-radius:10px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px}
+.cuartil-metrica span{font-size:12px;color:#61758f;overflow-wrap:anywhere}.cuartil-metrica strong{font-size:20px;color:#1559ae;overflow-wrap:anywhere}
+.selector-cuartil{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.boton-cuartil{border:1px solid #d7e3f2;background:#fff;color:#174b83;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+.boton-cuartil.seleccionado{background:#1559ae;color:#fff;border-color:#1559ae}
+.detalle-cuartil{background:#edf5ff;border-left:4px solid #1764c5;padding:14px;border-radius:8px;line-height:1.65;color:#294b70;overflow-wrap:anywhere}
+.datos-cuartil-ordenados{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dato-cuartil{padding:9px 11px;border:1px solid #dce7f5;background:#f7f9fc;border-radius:8px;color:#35516f;font-weight:600;font-size:13px}
+.dato-cuartil.dato-punto-cuartil{border:2px solid #1764c5;background:#dceaff;color:#104b91}
+.dato-cuartil.destacado{background:#1559ae;color:#fff;border-color:#1559ae;box-shadow:0 0 0 3px #cfe2ff}
+.grafico-cuartiles{width:100%;overflow:hidden;background:#f7faff;border:1px solid #e0eaf6;border-radius:10px;padding:10px}
+@media(max-width:720px){.cuartil-resultados{grid-template-columns:repeat(2,minmax(0,1fr))}.cuartil-esquema{padding:14px}.cuartil-etiquetas{font-size:10px}}
+@media(max-width:420px){.cuartil-resultados{grid-template-columns:1fr 1fr}.boton-cuartil{flex:1;padding:9px 10px}}
+
+
+@media print{
+  body{background:#fff!important;color:#111!important;overflow:visible!important}
+  .top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+  .curso-layout,.contenido-principal{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+  .encabezado-contenido{break-after:avoid}
+  .seccion-contenido{display:block!important;page-break-inside:avoid;margin:0 0 18px!important}
+  .seccion-contenido .tarjeta-contenido{box-shadow:none!important;border:0!important;padding:0!important}
+  .resultado-simulador{display:none!important}
+  .recuadro-ejemplo,.recuadro-info,.tabla-contenedor{break-inside:avoid}
+}
+
+.perm-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.perm-kpi{background:#fff;border:1px solid #dce7f4;border-radius:10px;padding:14px;text-align:center}
+.perm-kpi span{display:block;color:#71829a;font-size:12px;margin-bottom:7px}
+.perm-kpi strong{display:block;color:#1559ae;font-size:22px}
+.perm-tokens{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.perm-token{background:#eaf3ff;border:1px solid #cfe0f5;color:#174b83;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:700}
+.perm-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.perm-item{padding:9px;background:#fff;border:1px solid #dce7f4;border-radius:8px;color:#315174;font-size:12px;text-align:center}
+@media(max-width:600px){.perm-resumen{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="top-header"><div class="brand"><span class="brand-symbol">∑</span><span>Estadística para Ingenieros</span></div><span class="header-caption">Plataforma educativa</span></header>
+<div class="curso-layout"><aside class="barra-lateral">
+<div class="marca"><h2>Estadística para Ingenieros</h2><p>Plataforma educativa</p></div>
+<div class="modulo-label">MÓDULO 3 · FUNDAMENTOS DE PROBABILIDAD</div><div class="nombre-curso">Permutaciones</div>
+<div class="progreso-contenedor"><div class="progreso-textos"><span>Progreso del curso</span><span class="porcentaje" id="porcentaje">0%</span></div><div class="progreso-fondo"><div class="progreso-relleno" id="barraProgreso"></div></div><div class="progreso-detalle" id="detalleProgreso">0 de 10 secciones completadas</div></div>
+<div class="titulo-navegacion">CONTENIDO DEL CURSO</div><nav class="lista-secciones"><button class="item-seccion" type="button" data-ir="0"><span class="numero-seccion">01</span><span>Introducción a las permutaciones</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="1"><span class="numero-seccion">02</span><span>Concepto de permutación</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="2"><span class="numero-seccion">03</span><span>Principios y fórmulas</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="3"><span class="numero-seccion">04</span><span>Permutaciones de todos los elementos</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="4"><span class="numero-seccion">05</span><span>Permutaciones de una parte de los elementos</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="5"><span class="numero-seccion">06</span><span>Permutaciones con elementos repetidos</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="6"><span class="numero-seccion">07</span><span>Permutaciones circulares y aplicaciones</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="7"><span class="numero-seccion">08</span><span>Ejemplos resueltos</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="8"><span class="numero-seccion">09</span><span>Laboratorio interactivo</span><span class="estado-check"></span></button><button class="item-seccion" type="button" data-ir="9"><span class="numero-seccion">10</span><span>Evaluación de aprendizaje</span><span class="estado-check"></span></button></nav>
+<div class="material-pdf"><button class="boton-pdf" type="button" onclick="window.print()">↓ Descargar material PDF</button></div>
+<a class="volver-modulo" th:href="@{/modulos/3}">← Volver al Módulo 3</a></aside>
+<main class="contenido-principal"><div class="barra-superior"><a th:href="@{/modulos/3}">← Volver al Módulo 3</a><span class="identificador-curso">Módulo 3 · Técnicas de conteo</span></div>
+<section class="encabezado-contenido"><span class="etiqueta">UNIDAD DE APRENDIZAJE · 02</span><h1>Permutaciones</h1><p>Aprende a contar ordenamientos donde la posición importa, aplicar permutaciones totales y parciales, trabajar con elementos repetidos y analizar disposiciones circulares.</p></section>
+<section class="seccion-contenido activa" id="seccion-introduccion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">1. Introducción a las permutaciones</h2>
+<p class="texto">En distintas situaciones no basta con seleccionar elementos: también importa el orden en que se ubican. Organizar personas en una fila, asignar puestos de premiación o establecer una clave con símbolos diferentes son ejemplos de problemas que se resuelven mediante <strong>permutaciones</strong>.</p>
+<div class="recuadro-info"><p><strong>Propósito de aprendizaje:</strong> reconocer cuándo el orden genera resultados diferentes, calcular permutaciones de todos o algunos elementos, trabajar con elementos repetidos y resolver situaciones de organización.</p></div>
+<h3 class="subtitulo">¿Por qué son importantes?</h3>
+<ul class="lista-contenido"><li>Permiten contar órdenes y arreglos posibles.</li><li>Se aplican a horarios, turnos, filas, códigos y asignación de posiciones.</li><li>Ayudan a distinguir entre seleccionar un grupo y ordenar sus integrantes.</li><li>Son una herramienta fundamental de las técnicas de conteo.</li></ul>
+<div class="recuadro-ejemplo"><h4>Situación inicial</h4><p class="texto">Tres estudiantes participan en una competencia y se entregan medallas de oro, plata y bronce. No es lo mismo que Ana obtenga oro y Luis plata a que Luis obtenga oro y Ana plata. Como las posiciones cambian el resultado, el orden sí importa.</p></div>
+</div></section><section class="seccion-contenido" id="seccion-concepto"><div class="tarjeta-contenido"><h2 class="titulo-seccion">2. Concepto de permutación</h2>
+<p class="texto">Una permutación es una disposición u ordenamiento de elementos en la que <strong>el orden sí importa</strong>. Un mismo conjunto de elementos puede producir varios arreglos distintos al cambiar sus posiciones.</p>
+<div class="recuadro-info"><p><strong>Idea clave:</strong> ABC, ACB y BAC son permutaciones diferentes porque el orden de sus elementos cambia.</p></div>
+<h3 class="subtitulo">Ejemplo visual: ordenar A, B y C</h3>
+<div class="perm-tokens"><span class="perm-token">ABC</span><span class="perm-token">ACB</span><span class="perm-token">BAC</span><span class="perm-token">BCA</span><span class="perm-token">CAB</span><span class="perm-token">CBA</span></div>
+<p class="texto">Con tres elementos distintos se pueden formar seis órdenes. Cada orden cuenta como un resultado diferente.</p>
+<ul class="lista-contenido"><li><strong>n:</strong> cantidad total de elementos disponibles.</li><li><strong>r:</strong> cantidad de posiciones que se van a ocupar.</li><li><strong>Orden:</strong> sí importa.</li><li><strong>Repetición:</strong> debe analizarse si el problema permite reutilizar elementos.</li></ul>
+</div></section><section class="seccion-contenido" id="seccion-principios"><div class="tarjeta-contenido"><h2 class="titulo-seccion">3. Principios y fórmulas</h2>
+<p class="texto">Cuando se ordenan todos los elementos distintos, el primer lugar puede ocuparse de n formas, el segundo de n−1 formas y así sucesivamente. El principio multiplicativo conduce al factorial.</p>
+<div class="formula">P(n) = n!<small>Permutaciones de n elementos distintos, usando todos una sola vez.</small></div>
+<h3 class="subtitulo">Permutaciones de r elementos tomados de n</h3>
+<div class="formula">P(n,r) = n! / (n−r)!<small>También se conoce como variación sin repetición en algunas clasificaciones.</small></div>
+<h3 class="subtitulo">Recordemos el factorial</h3><p class="texto">El factorial de un entero positivo es el producto de ese número por todos los enteros positivos menores que él. Por definición, 0! = 1.</p>
+<div class="formula">4! = 4 × 3 × 2 × 1 = 24</div>
+<div class="recuadro-info"><p><strong>Atención:</strong> en este curso usamos “permutación” para enfatizar el ordenamiento. Cuando se ocupan solo algunas posiciones, la fórmula cuenta arreglos ordenados de r elementos tomados de n.</p></div>
+</div></section><section class="seccion-contenido" id="seccion-todos-elementos"><div class="tarjeta-contenido"><h2 class="titulo-seccion">4. Permutaciones de todos los elementos</h2>
+<p class="texto">Se presenta cuando se ordenan todos los elementos disponibles, sin repetir ninguno. Cada elemento ocupa exactamente una posición.</p>
+<h3 class="subtitulo">Procedimiento</h3><ol class="lista-contenido"><li>Identificar los n elementos distintos.</li><li>Confirmar que se van a ordenar todos.</li><li>Aplicar el factorial n!.</li><li>Interpretar el resultado como el número de órdenes posibles.</li></ol>
+<div class="recuadro-ejemplo"><h4>Ejemplo: libros en una repisa</h4><p class="texto">¿De cuántas maneras se pueden ordenar 4 libros diferentes?</p><p class="texto">P(4) = 4! = 4 × 3 × 2 × 1 = <strong>24 formas</strong>.</p><p class="texto">Cada cambio de posición produce una organización diferente.</p></div>
+<h3 class="subtitulo">¿Qué ocurre si hay más elementos?</h3><p class="texto">El número de órdenes crece rápidamente: para 5 elementos se tienen 120 órdenes y para 6 elementos se tienen 720.</p>
+</div></section><section class="seccion-contenido" id="seccion-parte-elementos"><div class="tarjeta-contenido"><h2 class="titulo-seccion">5. Permutaciones de una parte de los elementos</h2>
+<p class="texto">En algunos problemas se dispone de n elementos, pero solo se ocupan r posiciones. Como el orden de los seleccionados sí importa y no se repiten, se utiliza la fórmula de permutaciones parciales.</p>
+<div class="formula">P(n,r) = n! / (n−r)!<small>Condición: 0 ≤ r ≤ n.</small></div>
+<h3 class="subtitulo">Ejemplo: podio de una competencia</h3><p class="texto">De 8 participantes se asignan primer, segundo y tercer lugar. Aquí n = 8 y r = 3.</p><p class="texto">P(8,3) = 8! / 5! = 8 × 7 × 6 = <strong>336 podios</strong>.</p>
+<div class="recuadro-info"><p><strong>¿Por qué no es una combinación?</strong> Porque el primer, segundo y tercer lugar son posiciones diferentes. Cambiar a los participantes de puesto cambia el resultado.</p></div>
+</div></section><section class="seccion-contenido" id="seccion-repeticion"><div class="tarjeta-contenido"><h2 class="titulo-seccion">6. Permutaciones con elementos repetidos</h2>
+<p class="texto">Cuando algunos elementos son iguales entre sí, intercambiarlos no genera un orden nuevo. Si se contaran como diferentes, se estaría repitiendo el mismo arreglo varias veces. Por eso se divide el factorial total entre los factoriales de las cantidades repetidas.</p>
+<div class="formula">P = n! / (n₁! · n₂! · … · nₖ!)<small>n₁, n₂, … representan las frecuencias de cada elemento repetido y su suma es n.</small></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo: letras de la palabra CASA</h4><p class="texto">La palabra CASA tiene 4 letras; la A se repite 2 veces. El número de ordenamientos distintos es:</p><p class="texto">P = 4! / 2! = 24 / 2 = <strong>12 ordenamientos</strong>.</p></div>
+<div class="recuadro-info"><p><strong>Importante:</strong> si todas las letras fueran distintas habría 4! = 24 órdenes. Como las dos A son indistinguibles, cada arreglo se habría contado dos veces; por eso se divide entre 2!.</p></div>
+</div></section><section class="seccion-contenido" id="seccion-circulares"><div class="tarjeta-contenido"><h2 class="titulo-seccion">7. Permutaciones circulares y aplicaciones</h2>
+<p class="texto">Las permutaciones circulares se utilizan cuando los elementos se ubican alrededor de un círculo y no existe una primera posición fija. Las rotaciones de una misma disposición se consideran equivalentes.</p>
+<div class="formula">PC(n) = (n−1)!<small>Para n elementos distintos alrededor de una mesa circular, considerando equivalentes las rotaciones.</small></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo: reunión alrededor de una mesa</h4><p class="texto">Cinco personas se sientan alrededor de una mesa redonda. Las disposiciones distintas son PC(5) = (5−1)! = 4! = <strong>24 formas</strong>.</p></div>
+<h3 class="subtitulo">Aplicaciones frecuentes</h3><ul class="lista-contenido"><li>Organización de personas en filas o círculos.</li><li>Asignación de posiciones y turnos.</li><li>Ordenamiento de libros, tareas o procesos.</li><li>Formación de códigos cuando las posiciones son relevantes.</li></ul>
+<div class="recuadro-info"><p><strong>Nota:</strong> si además se consideran equivalentes los reflejos (por ejemplo, collares que pueden voltearse), el modelo cambia. No se debe aplicar automáticamente la fórmula circular sin revisar las condiciones.</p></div>
+</div></section><section class="seccion-contenido" id="seccion-ejemplos"><div class="tarjeta-contenido"><h2 class="titulo-seccion">8. Ejemplos resueltos</h2>
+<div class="recuadro-ejemplo"><h4>Ejemplo 1. Ordenar participantes</h4><p class="texto">Seis personas forman una fila. P(6) = 6! = <strong>720 formas</strong>.</p><p class="texto"><strong>Interpretación:</strong> cada cambio de posición produce una fila diferente.</p></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo 2. Asignar cargos</h4><p class="texto">De 7 candidatos se asignan presidencia y vicepresidencia. P(7,2) = 7! / 5! = 7 × 6 = <strong>42 asignaciones</strong>.</p></div>
+<div class="recuadro-ejemplo"><h4>Ejemplo 3. Letras repetidas</h4><p class="texto">¿Cuántos ordenamientos distintos tiene la palabra MAMA? Son 4 letras, con dos M y dos A: 4!/(2!·2!) = <strong>6 ordenamientos</strong>.</p></div>
+<div class="recuadro-info"><p><strong>Verificación:</strong> identifica si se ordenan todos o solo algunos elementos, si hay repeticiones y si la disposición es lineal o circular antes de seleccionar la fórmula.</p></div>
+</div></section>
+<section class="seccion-contenido" id="seccion-laboratorio"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">9. Laboratorio interactivo: organizador de permutaciones</h2>
+<p class="texto">Cambia la cantidad de elementos, las posiciones que deseas ocupar y el modelo de ordenamiento. Observa cómo se calcula el número de arreglos posibles y revisa una muestra de ellos.</p>
+<div class="recuadro-info"><p><strong>Cómo utilizarlo:</strong> ingresa n y r. Elige si vas a ordenar todos los elementos, ocupar solo algunas posiciones o trabajar con elementos repetidos. Presiona Calcular.</p></div>
+<div class="simulador">
+<label for="permN">Cantidad de elementos (n)</label><input type="number" id="permN" min="1" max="10" value="4">
+<label for="permR">Cantidad de posiciones o elementos seleccionados (r)</label><input type="number" id="permR" min="1" max="10" value="3">
+<label for="permTipo">Tipo de permutación</label><select id="permTipo" style="width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;margin-bottom:14px;background:#fff"><option value="parcial">Ordenar r de n elementos (sin repetición)</option><option value="total">Ordenar todos los elementos distintos</option><option value="repetida">Ordenar todos con elementos repetidos</option><option value="circular">Ordenar en círculo (todos distintos)</option></select>
+<div id="repetidosCampos" style="display:none"><label for="permRepetidos">Frecuencias de elementos repetidos (separadas por coma)</label><input type="text" id="permRepetidos" value="2,2" placeholder="Ejemplo: 2,2"><p class="texto">La suma de las frecuencias debe ser igual a n. Ejemplo: 2,2 para cuatro elementos con dos pares iguales.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:9px"><button class="boton-accion" type="button" id="calcularPerm">Calcular permutaciones</button><button class="boton-secundario" type="button" id="ejemploPerm">Cargar ejemplo</button><button class="boton-secundario" type="button" id="limpiarPerm">Limpiar</button></div>
+<p id="errorPerm" style="color:#b42318;font-size:13px"></p>
+<div class="resultado-simulador" id="resultadoPerm"><h4>Resultado del cálculo</h4>
+<div class="perm-resumen"><div class="perm-kpi"><span>Elementos disponibles</span><strong id="outN">4</strong></div><div class="perm-kpi"><span>Posiciones</span><strong id="outR">3</strong></div><div class="perm-kpi"><span>Arreglos posibles</span><strong id="outTotal">24</strong></div></div>
+<p class="texto" id="permFormula"></p><p class="texto" id="permExplica"></p>
+<h4>Elementos disponibles</h4><div class="perm-tokens" id="permTokens"></div>
+<h4>Ejemplos de ordenamientos</h4><div class="perm-lista" id="permLista"></div><p class="texto" id="permAviso"></p>
+</div></div>
+<div class="recuadro-info"><p><strong>Reto:</strong> calcula las formas de asignar oro, plata y bronce entre 6 participantes. Después cambia a permutación circular con 6 personas y compara los resultados.</p></div>
+</div></section>
+
+<section class="seccion-contenido" id="seccion-evaluacion"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">10. Evaluación de aprendizaje</h2><p class="texto">Responde las cinco preguntas y consulta tu calificación sobre 5 con retroalimentación.</p>
+<form id="formEvaluacion">
+<div class="pregunta"><h4>1. ¿Cuál es la característica principal de una permutación?</h4><label class="opcion"><input type="radio" name="p1" value="a"> El orden no importa.</label><label class="opcion"><input type="radio" name="p1" value="b"> El orden sí importa.</label><label class="opcion"><input type="radio" name="p1" value="c"> Siempre se permite repetir.</label></div>
+<div class="pregunta"><h4>2. ¿Cuántas formas hay de ordenar 4 elementos distintos?</h4><label class="opcion"><input type="radio" name="p2" value="a"> 4</label><label class="opcion"><input type="radio" name="p2" value="b"> 12</label><label class="opcion"><input type="radio" name="p2" value="c"> 24</label></div>
+<div class="pregunta"><h4>3. De 5 participantes se asignan primer y segundo lugar. ¿Cuántos resultados hay?</h4><label class="opcion"><input type="radio" name="p3" value="a"> 10</label><label class="opcion"><input type="radio" name="p3" value="b"> 20</label><label class="opcion"><input type="radio" name="p3" value="c"> 25</label></div>
+<div class="pregunta"><h4>4. ¿Por qué se divide entre factoriales en permutaciones con elementos repetidos?</h4><label class="opcion"><input type="radio" name="p4" value="a"> Para eliminar conteos duplicados de elementos indistinguibles.</label><label class="opcion"><input type="radio" name="p4" value="b"> Para aumentar el total.</label><label class="opcion"><input type="radio" name="p4" value="c"> Porque el orden deja de importar siempre.</label></div>
+<div class="pregunta"><h4>5. ¿Cuál es la fórmula de permutaciones circulares de n elementos distintos?</h4><label class="opcion"><input type="radio" name="p5" value="a"> n!</label><label class="opcion"><input type="radio" name="p5" value="b"> n! / 2</label><label class="opcion"><input type="radio" name="p5" value="c"> (n−1)!</label></div>
+<button class="boton-accion" type="submit">Calificar evaluación</button> <button class="boton-secundario" type="button" id="reiniciarEvaluacion">Reiniciar</button>
+</form><div class="resultado-evaluacion" id="resultadoEvaluacion"><h3 id="calificacionTexto"></h3><p class="texto" id="detalleEvaluacion"></p><div class="retroalimentacion" id="retroalimentacion"></div></div>
+</div></section>
+
+<div class="navegacion-inferior"><button class="boton-anterior" id="anterior" type="button">← Anterior</button><button class="boton-completar" id="marcarCompletado" type="button">✓ Marcar como completado</button><button class="boton-siguiente" id="siguiente" type="button">Siguiente →</button></div><div class="mensaje-guardado" id="mensajeGuardado" aria-live="polite"></div>
+</main></div>
+<script>
+(function(){
+"use strict";
+const TEMA="permutaciones", API="/api/progreso/"+TEMA;
+const IDS=["introduccion","concepto","principios","todos-elementos","parte-elementos","repeticion","circulares","ejemplos","laboratorio","evaluacion"];
+const csrf=document.querySelector('meta[name="_csrf"]')?.content||"", csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content||"";
+const botones=[...document.querySelectorAll(".item-seccion")], mensaje=document.getElementById("mensajeGuardado");
+let actual=0,completadas=[],guardando=false;
+function actualizar(){const pct=Math.round(completadas.length/10*100);document.getElementById("porcentaje").textContent=pct+"%";document.getElementById("barraProgreso").style.width=pct+"%";document.getElementById("detalleProgreso").textContent=completadas.length+" de 10 secciones completadas";botones.forEach((b,i)=>{b.classList.toggle("activa",i===actual);b.classList.toggle("completada",completadas.includes(IDS[i]));b.querySelector(".estado-check").textContent=completadas.includes(IDS[i])?"✓":"";});}
+function mostrar(i){actual=Math.max(0,Math.min(9,i));document.querySelectorAll(".seccion-contenido").forEach((s,j)=>s.classList.toggle("activa",j===actual));document.getElementById("anterior").disabled=actual===0;document.getElementById("siguiente").disabled=actual===9;let b=document.getElementById("marcarCompletado"),done=completadas.includes(IDS[actual]);b.disabled=done;b.textContent=done?"✓ Sección completada":"✓ Marcar como completado";mensaje.textContent="";actualizar();window.scrollTo({top:0,behavior:"smooth"});}
+async function guardar(){let h={"Content-Type":"application/json"};if(csrf&&csrfHeader)h[csrfHeader]=csrf;let r=await fetch(API,{method:"PUT",headers:h,credentials:"same-origin",body:JSON.stringify({activa:IDS[actual],completadas})});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
+async function completar(){if(guardando)return;if(completadas.includes(IDS[actual])){if(actual<9)mostrar(actual+1);return;}guardando=true;let prev=[...completadas],old=actual;document.getElementById("marcarCompletado").disabled=true;document.getElementById("siguiente").disabled=true;mensaje.textContent="Guardando progreso...";completadas.push(IDS[actual]);actual=Math.min(actual+1,9);actualizar();try{await guardar();mostrar(actual);mensaje.textContent="Progreso guardado correctamente.";}catch(e){completadas=prev;mostrar(old);mensaje.textContent="No fue posible guardar el progreso. Intenta nuevamente.";console.error(e);}finally{guardando=false;}}
+botones.forEach(b=>b.addEventListener("click",()=>mostrar(Number(b.dataset.ir))));document.getElementById("anterior").addEventListener("click",()=>mostrar(actual-1));document.getElementById("siguiente").addEventListener("click",completar);document.getElementById("marcarCompletado").addEventListener("click",completar);
+async function cargar(){try{let r=await fetch(API,{credentials:"same-origin"});if(!r.ok)throw Error("GET "+r.status);let d=await r.json();completadas=Array.isArray(d.completadas)?[...new Set(d.completadas.filter(x=>IDS.includes(x)))]:[];let i=IDS.indexOf(d.activa);if(i>=0)actual=i;}catch(e){console.error(e);mensaje.textContent="No se pudo consultar el progreso guardado.";}actualizar();mostrar(actual);}
+function fact(n){let v=1;for(let i=2;i<=n;i++)v*=i;return v;}
+function perm(n,r){let v=1;for(let i=0;i<r;i++)v*=n-i;return v;}
+function permTotalRepetida(freq){let n=freq.reduce((a,b)=>a+b,0),v=fact(n);for(let x of freq)v/=fact(x);return Math.round(v);}
+function generar(items,r){let out=[];function rec(arr,rest){if(arr.length===r){out.push(arr.slice());return;}for(let i=0;i<rest.length;i++){let x=rest[i];arr.push(x);rec(arr,rest.filter((_,j)=>j!==i));arr.pop();}}rec([],items);return out;}
+function calcularPerm(){let n=Number(document.getElementById("permN").value),r=Number(document.getElementById("permR").value),tipo=document.getElementById("permTipo").value,err=document.getElementById("errorPerm"),box=document.getElementById("resultadoPerm");err.textContent="";box.classList.remove("visible");if(!Number.isInteger(n)||!Number.isInteger(r)||n<1||n>10||r<1||r>10){err.textContent="Ingresa valores enteros entre 1 y 10.";return;}let total=0,formula="",explica="",pos=r,freq=[];
+if(tipo==="total"){if(r!==n){err.textContent="Para ordenar todos los elementos, r debe ser igual a n.";return;}total=fact(n);formula=n+"! = "+total;explica="Se ordenan todos los elementos distintos; cada uno se usa una vez.";}
+else if(tipo==="parcial"){if(r>n){err.textContent="r no puede ser mayor que n.";return;}total=perm(n,r);formula="P("+n+","+r+") = "+n+"! / ("+n+"−"+r+")! = "+total;explica="Se ocupan "+r+" posiciones; el orden importa y no se repiten elementos.";}
+else if(tipo==="circular"){if(r!==n||n<2){err.textContent="Para la permutación circular, r debe ser igual a n y n al menos 2.";return;}total=fact(n-1);formula="PC("+n+") = ("+n+"−1)! = "+total;explica="Las rotaciones de una misma disposición circular se consideran equivalentes.";}
+else {let raw=document.getElementById("permRepetidos").value.split(",").map(x=>Number(x.trim()));if(raw.some(x=>!Number.isInteger(x)||x<1)||raw.reduce((a,b)=>a+b,0)!==n){err.textContent="Las frecuencias deben ser enteros positivos y sumar exactamente n.";return;}freq=raw;total=permTotalRepetida(freq);formula=n+"! / ("+freq.map(x=>x+"!").join(" · ")+") = "+total;explica="Los elementos iguales no generan un orden nuevo al intercambiarse; se eliminan los conteos duplicados.";}
+document.getElementById("outN").textContent=n;document.getElementById("outR").textContent=r;document.getElementById("outTotal").textContent=total.toLocaleString("es-CO");document.getElementById("permFormula").textContent=formula;document.getElementById("permExplica").textContent=explica;
+let labels=Array.from({length:n},(_,i)=>String.fromCharCode(65+i));document.getElementById("permTokens").innerHTML=labels.map(x=>'<span class="perm-token">'+x+'</span>').join("");
+let list=[];if(tipo==="parcial"&&total<=5000)list=generar(labels,r);else if(tipo==="total"&&total<=5000)list=generar(labels,n);else if(tipo==="repetida"&&total<=5000){let arr=[];freq.forEach((f,i)=>{for(let j=0;j<f;j++)arr.push(String.fromCharCode(65+i));});let seen=new Set();list=generar(arr,n).filter(x=>{let k=x.join("");if(seen.has(k))return false;seen.add(k);return true;});}
+document.getElementById("permLista").innerHTML=list.slice(0,50).map(x=>'<div class="perm-item">'+x.join(" · ")+'</div>').join("");document.getElementById("permAviso").textContent=list.length?("Se muestran "+Math.min(50,list.length)+" de "+total+" ordenamientos posibles."):("El total se calculó correctamente. La enumeración se omite para evitar generar una lista demasiado extensa o por tratarse de un modelo circular.");box.classList.add("visible");}
+document.getElementById("permTipo").addEventListener("change",()=>{document.getElementById("repetidosCampos").style.display=document.getElementById("permTipo").value==="repetida"?"block":"none";});
+document.getElementById("calcularPerm").addEventListener("click",calcularPerm);document.getElementById("ejemploPerm").addEventListener("click",()=>{document.getElementById("permN").value=4;document.getElementById("permR").value=4;document.getElementById("permTipo").value="repetida";document.getElementById("permRepetidos").value="2,2";document.getElementById("repetidosCampos").style.display="block";calcularPerm();});document.getElementById("limpiarPerm").addEventListener("click",()=>{document.getElementById("permN").value="";document.getElementById("permR").value="";document.getElementById("errorPerm").textContent="";document.getElementById("resultadoPerm").classList.remove("visible");});
+const correctas={p1:"b",p2:"c",p3:"b",p4:"a",p5:"c"},exp=["En una permutación, cambiar la posición de un elemento produce un orden distinto.","4! = 4×3×2×1 = 24.","P(5,2) = 5×4 = 20 asignaciones ordenadas.","Se divide por los factoriales de las frecuencias para no contar varias veces intercambios indistinguibles.","En una mesa circular se consideran equivalentes las rotaciones, por eso se usa (n−1)!."];
+document.getElementById("formEvaluacion").addEventListener("submit",e=>{e.preventDefault();let puntos=0,retro="";for(let i=1;i<=5;i++){let s=document.querySelector('input[name="p'+i+'"]:checked');if(!s){document.getElementById("calificacionTexto").textContent="Evaluación incompleta";document.getElementById("detalleEvaluacion").textContent="Responde las cinco preguntas antes de calificar.";document.getElementById("retroalimentacion").innerHTML="";document.getElementById("resultadoEvaluacion").classList.add("visible");return;}let ok=s.value===correctas["p"+i];if(ok)puntos++;retro+='<p><strong>Pregunta '+i+':</strong> '+(ok?"Correcta. ":"Incorrecta. ")+exp[i-1]+'</p>';}document.getElementById("calificacionTexto").textContent="Calificación: "+puntos.toFixed(1)+" / 5.0";document.getElementById("detalleEvaluacion").textContent="Respuestas correctas: "+puntos+" de 5.";document.getElementById("retroalimentacion").innerHTML=retro;document.getElementById("resultadoEvaluacion").classList.add("visible");});
+document.getElementById("reiniciarEvaluacion").addEventListener("click",()=>{document.getElementById("formEvaluacion").reset();document.getElementById("resultadoEvaluacion").classList.remove("visible");});
+cargar();
+})();
+</script></body></html>

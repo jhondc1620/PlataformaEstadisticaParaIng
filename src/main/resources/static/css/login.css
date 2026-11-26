@@ -1,0 +1,919 @@
+
+/* =========================================
+   ESTADISTICA PARA INGENIEROS
+   LOGIN PROFESIONAL
+========================================= */
+
+:root {
+    --azul: #153b70;
+    --azul-oscuro: #0b2347;
+    --azul-claro: #2563eb;
+    --verde: #77d9c1;
+    --texto: #172b49;
+    --gris: #718096;
+    --borde: #e3eaf2;
+    --fondo: #f5f8fc;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    min-height: 100vh;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+}
+
+/* =========================================
+   PANEL VISUAL IZQUIERDO
+========================================= */
+
+.panel-visual {
+    position: relative;
+    min-height: 100vh;
+    padding: 34px 7%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    color: white;
+    background:
+        radial-gradient(circle at 85% 20%, #285b91 0, transparent 36%),
+        linear-gradient(145deg, #102f5b, #091d3b 85%);
+}
+
+.visual-fondo {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.fondo-uno {
+    width: 390px;
+    height: 390px;
+    border: 1px solid #ffffff12;
+    right: -170px;
+    top: 35%;
+}
+
+.fondo-dos {
+    width: 280px;
+    height: 280px;
+    border: 1px solid #ffffff0c;
+    right: -110px;
+    top: 42%;
+}
+
+.visual-header,
+.visual-contenido,
+.visual-footer {
+    position: relative;
+    z-index: 2;
+}
+
+.visual-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 750;
+    letter-spacing: -.4px;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    color: white;
+    background: #ffffff17;
+    border: 1px solid #ffffff25;
+    border-radius: 13px;
+}
+
+.brand-icon svg {
+    width: 32px;
+    height: 32px;
+}
+
+.brand small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-top: 3px;
+    color: #a9c5e5;
+}
+
+.visual-etiqueta {
+    padding: 8px 12px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    border: 1px solid #ffffff28;
+    border-radius: 30px;
+    color: #d4e4f6;
+    white-space: nowrap;
+}
+
+/* =========================================
+   CONTENIDO PRINCIPAL
+========================================= */
+
+.visual-contenido {
+    width: 100%;
+    max-width: 570px;
+    margin: 35px auto;
+}
+
+.visual-sobrelinea {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #91e5d1;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+}
+
+.punto-activo {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--verde);
+    box-shadow: 0 0 12px #77d9c1;
+}
+
+.visual-contenido h1 {
+    font-size: clamp(35px, 3.6vw, 53px);
+    line-height: 1.13;
+    letter-spacing: -2px;
+    font-weight: 750;
+    max-width: 520px;
+}
+
+.visual-contenido h1 span {
+    display: block;
+    color: var(--verde);
+}
+
+.visual-descripcion {
+    max-width: 470px;
+    margin-top: 19px;
+    color: #c0d0e4;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   TARJETA DE GRAFICA
+========================================= */
+
+.estadistica-card {
+    margin-top: 35px;
+    padding: 22px 23px 17px;
+    border: 1px solid #ffffff24;
+    border-radius: 18px;
+    background: linear-gradient(140deg, #ffffff15, #ffffff08);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 55px #00000020;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-mini-titulo {
+    color: #a9c9e7;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+}
+
+.card-top h3 {
+    margin-top: 7px;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.card-icono {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: var(--verde);
+    background: #77d9c11a;
+    border-radius: 10px;
+    font-size: 21px;
+}
+
+.grafica-area {
+    position: relative;
+    height: 125px;
+    margin-top: 15px;
+}
+
+.grafica-lineas {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.grafica-lineas span {
+    border-top: 1px dashed #ffffff20;
+}
+
+.grafica-barras {
+    position: absolute;
+    inset: 0 4% 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    gap: 13px;
+}
+
+.barra-item {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+}
+
+.barra-item div {
+    width: 100%;
+    min-height: 10px;
+    border-radius: 5px 5px 0 0;
+    background: linear-gradient(180deg, #77d9c1, #3988a9);
+    opacity: .9;
+    animation: crecerBarra 1.1s ease backwards;
+    transition: opacity .25s, filter .25s;
+}
+
+.barra-item:hover div {
+    opacity: 1;
+    filter: brightness(1.2);
+}
+
+.grafica-eje {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 9px;
+    color: #a9c0dc;
+    font-size: 10px;
+}
+
+.card-footer {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-top: 15px;
+    margin-top: 15px;
+    border-top: 1px solid #ffffff18;
+    color: #d5e3f3;
+    font-size: 10px;
+}
+
+.card-footer span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.indicador {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.indicador.verde {
+    background: var(--verde);
+}
+
+.indicador.azul {
+    background: #78a9ed;
+}
+
+/* =========================================
+   FORMULAS FLOTANTES
+========================================= */
+
+.formula-flotante {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    border: 1px solid #ffffff25;
+    border-radius: 12px;
+    background: #ffffff12;
+    backdrop-filter: blur(10px);
+    animation: flotar 4s ease-in-out infinite;
+}
+
+.formula-flotante span {
+    color: var(--verde);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.formula-flotante small {
+    font-size: 10px;
+    color: #d6e5f6;
+}
+
+.formula-a {
+    right: -3%;
+    top: 25%;
+}
+
+.formula-b {
+    right: 1%;
+    bottom: 24%;
+    animation-delay: .8s;
+}
+
+.formula-c {
+    left: -5%;
+    bottom: 8%;
+    animation-delay: 1.5s;
+}
+
+.visual-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    color: #8fa9c8;
+    font-size: 9px;
+    letter-spacing: 1px;
+    border-top: 1px solid #ffffff1c;
+    padding-top: 18px;
+}
+
+/* =========================================
+   PANEL DERECHO
+========================================= */
+
+.panel-formulario {
+    min-height: 100vh;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px clamp(25px, 6%, 85px);
+}
+
+.formulario-superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.volver-inicio {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #65758c;
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color .2s;
+}
+
+.volver-inicio span {
+    font-size: 19px;
+}
+
+.volver-inicio:hover {
+    color: var(--azul-claro);
+}
+
+.acceso-seguro {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #74849a;
+    font-size: 11px;
+}
+
+.candado {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #16865e;
+    background: #e7f7ef;
+    font-weight: 800;
+}
+
+/* =========================================
+   FORMULARIO
+========================================= */
+
+.formulario-contenido {
+    width: 100%;
+    max-width: 420px;
+    margin: 25px auto;
+}
+
+.form-icono {
+    width: 47px;
+    height: 47px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #edf4ff;
+    color: var(--azul-claro);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+
+.form-sobrelinea {
+    display: block;
+    color: var(--azul-claro);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    margin-bottom: 10px;
+}
+
+.formulario-contenido h2 {
+    font-size: clamp(27px, 2.5vw, 34px);
+    color: var(--azul-oscuro);
+    letter-spacing: -1.2px;
+    line-height: 1.2;
+}
+
+.form-descripcion {
+    color: var(--gris);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 12px;
+    margin-bottom: 25px;
+}
+
+/* =========================================
+   CAMPOS
+========================================= */
+
+.campo {
+    display: block;
+    margin-bottom: 19px;
+}
+
+.campo label {
+    display: block;
+    color: #293d59;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.input-contenedor {
+    display: flex;
+    align-items: center;
+    height: 51px;
+    border: 1px solid #dfe6ef;
+    border-radius: 10px;
+    background: #fbfcfe;
+    transition: border .2s, box-shadow .2s, background .2s;
+    overflow: hidden;
+}
+
+.input-contenedor:focus-within {
+    border-color: #4485e9;
+    background: white;
+    box-shadow: 0 0 0 4px #2563eb12;
+}
+
+.input-icono {
+    width: 43px;
+    flex-shrink: 0;
+    text-align: center;
+    color: #8293a9;
+    font-size: 17px;
+}
+
+.input-contenedor input {
+    min-width: 0;
+    flex: 1;
+    height: 100%;
+    padding: 0 8px 0 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--texto);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.input-contenedor input::placeholder {
+    color: #aab5c3;
+}
+
+.ver-password {
+    height: 100%;
+    width: 43px;
+    flex-shrink: 0;
+    border: 0;
+    background: transparent;
+    color: #8797ab;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.ver-password:hover,
+.ver-password.visible {
+    color: var(--azul-claro);
+}
+
+/* =========================================
+   OPCIONES
+========================================= */
+
+.opciones-formulario {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: -3px 0 23px;
+    font-size: 10px;
+    color: #8795a8;
+}
+
+.opciones-formulario a {
+    color: var(--azul-claro);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.opciones-formulario a:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   BOTON PRINCIPAL
+========================================= */
+
+.boton-principal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    width: 100%;
+    height: 51px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #153b70, #2563bd);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 8px 18px #153b7025;
+    transition: transform .2s, box-shadow .2s, filter .2s;
+}
+
+.boton-principal span {
+    font-size: 19px;
+    transition: transform .2s;
+}
+
+.boton-principal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 23px #153b7035;
+    filter: brightness(1.08);
+}
+
+.boton-principal:hover span {
+    transform: translateX(4px);
+}
+
+.boton-principal:active {
+    transform: translateY(0);
+}
+
+/* =========================================
+   REGISTRO
+========================================= */
+
+.separador {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 27px 0 20px;
+}
+
+.separador span {
+    flex: 1;
+    height: 1px;
+    background: #e8edf4;
+}
+
+.separador small {
+    color: #a0aabd;
+    font-size: 9px;
+    letter-spacing: .8px;
+    white-space: nowrap;
+}
+
+.registro-enlace {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: #8795a8;
+}
+
+.registro-enlace a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--azul-claro);
+    font-weight: 750;
+    text-decoration: none;
+    transition: color .2s;
+}
+
+.registro-enlace a:hover {
+    color: var(--azul-oscuro);
+}
+
+.registro-enlace a span {
+    font-size: 17px;
+}
+
+/* =========================================
+   MENSAJES
+========================================= */
+
+.mensaje {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 13px;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+.mensaje > span {
+    flex-shrink: 0;
+    font-weight: 800;
+}
+
+.mensaje-error {
+    background: #fff0f0;
+    border: 1px solid #ffdada;
+    color: #a32121;
+}
+
+.mensaje-exito {
+    background: #eaf8ef;
+    border: 1px solid #d1efdc;
+    color: #176534;
+}
+
+/* =========================================
+   RECUPERACION Y RESTABLECIMIENTO
+========================================= */
+
+.panel-secundario {
+    display: none;
+}
+
+.panel-secundario.activo {
+    display: block;
+}
+
+.regresar-formulario {
+    text-align: center;
+    margin-top: 23px;
+}
+
+.regresar-formulario button {
+    border: none;
+    background: transparent;
+    color: var(--azul-claro);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.regresar-formulario button:hover {
+    color: var(--azul-oscuro);
+    text-decoration: underline;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.formulario-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #edf0f5;
+    padding-top: 16px;
+    color: #a0aabd;
+    font-size: 10px;
+}
+
+/* =========================================
+   ANIMACIONES
+========================================= */
+
+@keyframes crecerBarra {
+    from {
+        height: 0;
+        opacity: 0;
+    }
+    to {
+        opacity: .9;
+    }
+}
+
+@keyframes flotar {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-9px);
+    }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1050px) {
+
+    .panel-visual {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+
+    .formula-flotante {
+        display: none;
+    }
+
+    .panel-formulario {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+}
+
+@media (max-width: 760px) {
+
+    .login-page {
+        grid-template-columns: 1fr;
+        overflow: visible;
+    }
+
+    .panel-visual {
+        min-height: auto;
+        padding: 23px 25px 30px;
+    }
+
+    .visual-header {
+        margin-bottom: 30px;
+    }
+
+    .visual-etiqueta {
+        font-size: 8px;
+    }
+
+    .visual-contenido {
+        margin: 10px auto;
+    }
+
+    .visual-contenido h1 {
+        font-size: 37px;
+    }
+
+    .visual-descripcion {
+        font-size: 13px;
+    }
+
+    .estadistica-card {
+        margin-top: 25px;
+    }
+
+    .visual-footer {
+        margin-top: 25px;
+    }
+
+    .panel-formulario {
+        min-height: 650px;
+        padding: 23px 25px;
+    }
+
+    .formulario-contenido {
+        margin: 45px auto;
+    }
+
+    .formulario-footer {
+        margin-top: auto;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .visual-etiqueta {
+        display: none;
+    }
+
+    .visual-contenido h1 {
+        font-size: 32px;
+    }
+
+    .formulario-superior {
+        align-items: flex-start;
+    }
+
+    .acceso-seguro {
+        font-size: 10px;
+    }
+
+    .formulario-footer {
+        font-size: 9px;
+    }
+
+    .opciones-formulario {
+        font-size: 9px;
+    }
+}
+
+@media (max-height: 780px) and (min-width: 761px) {
+
+    .panel-visual {
+        padding-top: 22px;
+        padding-bottom: 20px;
+    }
+
+    .visual-contenido {
+        margin: 15px auto;
+    }
+
+    .visual-contenido h1 {
+        font-size: clamp(31px, 3vw, 43px);
+    }
+
+    .visual-descripcion {
+        margin-top: 12px;
+    }
+
+    .estadistica-card {
+        margin-top: 19px;
+        padding-top: 15px;
+        padding-bottom: 12px;
+    }
+
+    .grafica-area {
+        height: 95px;
+    }
+
+    .formulario-contenido {
+        margin-top: 12px;
+        margin-bottom: 12px;
+    }
+
+    .form-icono {
+        margin-bottom: 13px;
+    }
+
+    .form-descripcion {
+        margin-bottom: 17px;
+    }
+
+    .campo {
+        margin-bottom: 14px;
+    }
+}

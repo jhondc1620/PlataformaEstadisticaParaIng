@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Módulo 2 | Estadística Descriptiva</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <link rel="stylesheet" th:href="@{/css/modulo2.css}">
+</head>
+
+<body>
+
+<header class="barra-superior">
+    <a th:href="@{/dashboard}" class="marca-plataforma" aria-label="Volver al panel principal">
+        <span class="marca-icono" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><rect x="5" y="21" width="7" height="14" rx="2"/><rect x="16" y="13" width="7" height="22" rx="2"/><rect x="27" y="5" width="7" height="30" rx="2"/><path d="M5 16 L16 9 L23 11 L34 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>Estadística <strong>para Ingenieros</strong></span>
+    </a>
+    <a th:href="@{/dashboard}" class="acceso-panel">Panel principal <span aria-hidden="true">↗</span></a>
+</header>
+
+<main class="pagina-modulo">
+
+   
+    <!-- ENCABEZADO DEL MÓDULO -->
+    <section class="encabezado-modulo">
+
+        <span class="etiqueta-modulo">
+            MÓDULO 2 · Estadística Descriptiva
+        </span>
+
+        <h1>Estadística Descriptiva</h1>
+
+        <p>
+            Aprende a resumir e interpretar conjuntos de datos mediante medidas
+            de tendencia central, posición y dispersión. Avanza desde los valores
+            representativos hasta su interpretación gráfica.
+        </p>
+        <div class="encabezado-detalles">
+            <span><b>04</b> bloques de aprendizaje</span>
+            <span><b>10</b> conceptos estadísticos</span>
+            <span><b>01</b> recorrido progresivo</span>
+        </div>
+        <div class="decoracion-estadistica" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+    </section>
+
+    <!-- TÍTULO DE LAS TEMÁTICAS -->
+    <section class="titulo-seccion">
+
+        <h2>Temáticas de aprendizaje</h2>
+
+        <p>Elige un bloque para consultar sus temas. Los contenidos habilitados por tu docente estarán disponibles para explorar.</p>
+
+    </section>
+
+    <!-- CONTENEDOR DE LAS CUATRO TARJETAS -->
+    <section class="tematicas">
+
+        <!-- ================================= -->
+        <!-- 01. MEDIDAS DE TENDENCIA CENTRAL -->
+        <!-- ================================= -->
+        <article class="tematica">
+
+            <div class="tematica-contenido">
+
+                <div class="tematica-superior">
+                    <span class="numero">01</span>
+                    <span class="categoria">LOCALIZACIÓN</span>
+                </div>
+
+                <h3>Medidas de tendencia central</h3>
+
+                <p class="descripcion">
+                    Identifica los valores que representan el centro
+                    o comportamiento general de un conjunto de datos.
+                </p>
+
+                <div class="subtemas">
+
+                    <a th:if="${temasHabilitados.contains('media')}"
+                       th:href="@{/modulos/2/media}"
+                       class="boton-subtema">
+                        Media aritmética
+                        <span class="flecha">→</span>
+                    </a>
+                    <span th:unless="${temasHabilitados.contains('media')}"
+                          class="subtema-bloqueado">
+                        Media aritmética
+                        <span class="candado">🔒</span>
+                    </span>
+
+                    <a th:if="${temasHabilitados.contains('moda')}"
+                       th:href="@{/modulos/2/moda}"
+                       class="boton-subtema">
+                        Moda
+                        <span class="flecha">→</span>
+                    </a>
+                    <span th:unless="${temasHabilitados.contains('moda')}"
+                          class="subtema-bloqueado">
+                        Moda
+                        <span class="candado">🔒</span>
+                    </span>
+
+                    <a th:if="${temasHabilitados.contains('mediana')}"
+                       th:href="@{/modulos/2/mediana}"
+                       class="boton-subtema">
+                        Mediana
+                        <span class="flecha">→</span>
+                    </a>
+                    <span th:unless="${temasHabilitados.contains('mediana')}"
+                          class="subtema-bloqueado">
+                        Mediana
+                        <span class="candado">🔒</span>
+                    </span>
+
+                    <a th:if="${temasHabilitados.contains('media-geometrica')}"
+                       th:href="@{/modulos/2/media-geometrica}"
+                       class="boton-subtema">
+                        Media geométrica
+                        <span class="flecha">→</span>
+                    </a>
+                    <span th:unless="${temasHabilitados.contains('media-geometrica')}"
+                          class="subtema-bloqueado">
+                        Media geométrica
+                        <span class="candado">🔒</span>
+                    </span>
+
+                </div>
+            </div>
+        </article>
+
+        <!-- ========================== -->
+        <!-- 02. MEDIDAS DE POSICIÓN -->
+        <!-- ========================== -->
+        <article class="tematica">
+
+            <div class="tematica-contenido">
+
+                <div class="tematica-superior">
+                    <span class="numero">02</span>
+                    <span class="categoria">POSICIÓN</span>
+                </div>
+
+                <h3>Medidas de posición</h3>
+
+                <p class="descripcion">
+                    Analiza la ubicación relativa de los datos dentro
+                    de una distribución estadística.
+                </p>
+
+                <!-- EJEMPLO VISUAL DE CUARTILES Y POSICIÓN -->
+                <div class="ejemplo-posicion" aria-label="Ejemplo visual de la división de los datos en cuartiles">
+                    <div class="ejemplo-posicion-cabecera">
+                        <span class="ejemplo-icono" aria-hidden="true">↗</span>
+                        <div>
+                            <strong>¿Cómo se ubican los datos?</strong>
+                            <small>Ejemplo: 100 datos ordenados de menor a mayor</small>
+                        </div>
+                    </div>
+                    <div class="cuartiles-visual" aria-hidden="true">
+                        <span class="cuartil-tramo tramo-1"></span>
+                        <span class="cuartil-tramo tramo-2"></span>
+                        <span class="cuartil-tramo tramo-3"></span>
+                        <span class="cuartil-tramo tramo-4"></span>
+                    </div>
+                    <div class="cuartiles-etiquetas">
+                        <span><b>Q1</b> 25 %</span>
+                        <span><b>Q2</b> 50 %</span>
+                        <span><b>Q3</b> 75 %</span>
+                    </div>
+                    <p class="ejemplo-nota">Cada cuartil representa una cuarta parte de los datos.</p>
+                </div>
+
+                <div class="subtemas">
+
+                    <a th:if="${temasHabilitados.contains('cuartiles')}"
+                       th:href="@{/modulos/2/cuartiles}"
+                       class="boton-subtema">
+                        Cuartiles
+                        <span class="flecha">→</span>
+                    </a>
+                    <span th:unless="${temasHabilitados.contains('cuartiles')}"
+                          class="subtema-bloqueado">
+                        Cuartiles
+                        <span class="candado">🔒</span>
+                    </span>
+
+                    <a th:if="${temasHabilitados.contains('percentiles')}"
+                       th:href="@{/modulos/2/percentiles}"
+                       class="boton-subtema">
+                        Percentiles
+                        <span class="flecha">→</span>
+                    </a>
+                    <span th:unless="${temasHabilitados.contains('percentiles')}"
+                          class="subtema-bloqueado">
+                        Percentiles
+                        <span class="candado">🔒</span>
+                    </span>
+
+                </div>
+            </div>
+        </article>
+
+        <!-- =============================== -->
+        <!-- 03. MEDIDAS DE VARIABILIDAD -->
+        <!-- =============================== -->
+        <article class="tematica">
+
+            <div class="tematica-contenido">
+
+                <div class="tematica-superior">
+                    <span class="numero">03</span>
+                    <span class="categoria">DISPERSIÓN</span>
+                </div>
+
+                <h3>Medidas de variabilidad</h3>
+
+                <p class="descripcion">
+                    Comprende la dispersión de los datos y determina
+                    qué tan diferentes son sus valores.
+                </p>
+
+                <div class="subtemas">
+
+                    <a th:if="${temasHabilitados.contains('varianza')}"
+                       th:href="@{/modulos/2/varianza}"
+                       class="boton-subtema">
+                        Varianza
+                        <span class="flecha">→</span>
+                    </a>
+                    <span th:unless="${temasHabilitados.contains('varianza')}"
+                          class="subtema-bloqueado">
+                        Varianza
+                        <span class="candado">🔒</span>
+                    </span>
+
+                    <a th:if="${temasHabilitados.contains('desviacion-estandar')}"
+                       th:href="@{/modulos/2/desviacion-estandar}"
+                       class="boton-subtema">
+                        Desviación estándar
+                        <span class="flecha">→</span>
+                    </a>
+                    <span th:unless="${temasHabilitados.contains('desviacion-estandar')}"
+                          class="subtema-bloqueado">
+                        Desviación estándar
+                        <span class="candado">🔒</span>
+                    </span>
+
+                    <a th:if="${temasHabilitados.contains('coeficiente-variacion')}"
+                       th:href="@{/modulos/2/coeficiente-variacion}"
+                       class="boton-subtema">
+                        Coeficiente de variación
+                        <span class="flecha">→</span>
+                    </a>
+                    <span th:unless="${temasHabilitados.contains('coeficiente-variacion')}"
+                          class="subtema-bloqueado">
+                        Coeficiente de variación
+                        <span class="candado">🔒</span>
+                    </span>
+
+                </div>
+            </div>
+        </article>
+
+        <!-- ================================ -->
+        <!-- 04. REPRESENTACIÓN GRÁFICA -->
+        <!-- ================================ -->
+        <article class="tematica tematica-boxplot">
+
+            <div class="tematica-contenido">
+
+                <div class="tematica-superior">
+                    <span class="numero">04</span>
+                    <span class="categoria">REPRESENTACIÓN GRÁFICA</span>
+                </div>
+
+                <h3>Diagrama de cajas y bigotes (Boxplot)</h3>
+
+                <p class="descripcion">
+                    Aprende a representar gráficamente la distribución
+                    de los datos, identificar su dispersión y reconocer
+                    posibles valores atípicos.
+                </p>
+
+                <!-- ILUSTRACIÓN DEL DIAGRAMA DE CAJAS -->
+                <div class="boxplot-ilustracion">
+
+                    <svg viewBox="0 0 300 65"
+                         xmlns="http://www.w3.org/2000/svg"
+                         role="img"
+                         aria-label="Diagrama de cajas y bigotes">
+
+                        <line x1="25" y1="32"
+                              x2="275" y2="32"
+                              stroke="#1764c5"
+                              stroke-width="2"/>
+
+                        <line x1="25" y1="20"
+                              x2="25" y2="44"
+                              stroke="#1764c5"
+                              stroke-width="2"/>
+
+                        <line x1="275" y1="20"
+                              x2="275" y2="44"
+                              stroke="#1764c5"
+                              stroke-width="2"/>
+
+                        <rect x="85" y="12"
+                              width="130"
+                              height="40"
+                              rx="4"
+                              fill="#dceaff"
+                              stroke="#1764c5"
+                              stroke-width="2"/>
+
+                        <line x1="150" y1="12"
+                              x2="150" y2="52"
+                              stroke="#1559ae"
+                              stroke-width="3"/>
+
+                        <circle cx="288" cy="32"
+                                r="4"
+                                fill="#e49a35"/>
+
+                    </svg>
+
+                </div>
+
+                <!-- BOTÓN DE EXPLORACIÓN DE BOXPLOT -->
+                <a th:if="${temasHabilitados.contains('boxplot')}"
+                   th:href="@{/modulos/2/boxplot}"
+                   class="boton-principal">
+                    Explorar temática
+                    <span>→</span>
+                </a>
+
+                <span th:unless="${temasHabilitados.contains('boxplot')}"
+                      class="boton-principal-bloqueado">
+                    🔒 Bloqueado por el docente
+                </span>
+
+            </div>
+        </article>
+
+    </section>
+
+</main>
+
+</body>
+</html>

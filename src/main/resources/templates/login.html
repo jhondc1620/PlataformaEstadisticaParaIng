@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión | Estadística para Ingenieros</title>
+
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <!-- PANEL IZQUIERDO -->
+    <aside class="panel-visual">
+
+        <div class="visual-fondo fondo-uno"></div>
+        <div class="visual-fondo fondo-dos"></div>
+
+        <header class="visual-header">
+
+            <a th:href="@{/}" class="brand">
+                <span class="brand-icon">
+                    <svg viewBox="0 0 48 48" fill="none">
+                        <path d="M7 39H42" stroke="currentColor"
+                              stroke-width="2.5" stroke-linecap="round"/>
+                        <rect x="9" y="25" width="6" height="14"
+                              rx="2" fill="currentColor"/>
+                        <rect x="20" y="17" width="6" height="22"
+                              rx="2" fill="currentColor"/>
+                        <rect x="31" y="8" width="6" height="31"
+                              rx="2" fill="currentColor"/>
+                        <path d="M8 19L20 11L29 14L40 5"
+                              stroke="#77D9C1" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M34 5H40V11"
+                              stroke="#77D9C1" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+
+                <span>
+                    Estadística
+                    <small>PARA INGENIEROS</small>
+                </span>
+            </a>
+
+            <span class="visual-etiqueta">
+                PLATAFORMA EDUCATIVA
+            </span>
+
+        </header>
+
+        <div class="visual-contenido">
+
+            <span class="visual-sobrelinea">
+                <span class="punto-activo"></span>
+                APRENDE · ANALIZA · DESCUBRE
+            </span>
+
+            <h1>
+                Los datos tienen
+                <span>mucho que enseñarte.</span>
+            </h1>
+
+            <p class="visual-descripcion">
+                Desarrolla tus habilidades estadísticas mediante
+                experiencias interactivas, ejercicios prácticos
+                y herramientas inteligentes de aprendizaje.
+            </p>
+
+            <!-- TARJETA ESTADÍSTICA -->
+            <div class="estadistica-card">
+
+                <div class="card-top">
+                    <div>
+                        <span class="card-mini-titulo">
+                            APRENDIZAJE BASADO EN DATOS
+                        </span>
+                        <h3>Visualiza. Comprende. Aprende.</h3>
+                    </div>
+
+                    <span class="card-icono">↗</span>
+                </div>
+
+                <div class="grafica-area">
+
+                    <div class="grafica-lineas">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="grafica-barras">
+                        <div class="barra-item">
+                            <div style="height:35%"></div>
+                        </div>
+                        <div class="barra-item">
+                            <div style="height:55%"></div>
+                        </div>
+                        <div class="barra-item">
+                            <div style="height:43%"></div>
+                        </div>
+                        <div class="barra-item">
+                            <div style="height:76%"></div>
+                        </div>
+                        <div class="barra-item">
+                            <div style="height:65%"></div>
+                        </div>
+                        <div class="barra-item">
+                            <div style="height:95%"></div>
+                        </div>
+                        <div class="barra-item">
+                            <div style="height:82%"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="grafica-eje">
+                    <span>Conceptos</span>
+                    <span>Análisis</span>
+                    <span>Resultados</span>
+                </div>
+
+                <div class="card-footer">
+                    <span><i class="indicador verde"></i> Estadística descriptiva</span>
+                    <span><i class="indicador azul"></i> Probabilidad</span>
+                </div>
+
+            </div>
+
+            <!-- FÓRMULAS DECORATIVAS -->
+            <div class="formula-flotante formula-a">
+                <span>μ</span>
+                <small>Media</small>
+            </div>
+
+            <div class="formula-flotante formula-b">
+                <span>σ²</span>
+                <small>Varianza</small>
+            </div>
+
+            <div class="formula-flotante formula-c">
+                <span>P(A)</span>
+                <small>Probabilidad</small>
+            </div>
+
+        </div>
+
+        <footer class="visual-footer">
+            <span>ESTADÍSTICA PARA INGENIEROS</span>
+            <span>CONOCIMIENTO QUE TRANSFORMA DATOS</span>
+        </footer>
+
+    </aside>
+
+
+    <!-- PANEL DERECHO -->
+    <main class="panel-formulario">
+
+        <div class="formulario-superior">
+
+            <a th:href="@{/}" class="volver-inicio">
+                <span>←</span>
+                Volver al inicio
+            </a>
+
+            <span class="acceso-seguro">
+                <span class="candado">✓</span>
+                Acceso seguro
+            </span>
+
+        </div>
+
+
+        <section class="formulario-contenido">
+
+            <!-- INICIO DE SESIÓN -->
+            <div id="panelLogin"
+                 th:style="${mostrarNuevaPassword} ? 'display:none' : 'display:block'">
+
+                <div class="form-icono">
+                    <span>↗</span>
+                </div>
+
+                <span class="form-sobrelinea">
+                    TU ESPACIO DE APRENDIZAJE
+                </span>
+
+                <h2>Bienvenido de nuevo</h2>
+
+                <p class="form-descripcion">
+                    Ingresa a tu cuenta y continúa desarrollando
+                    tus conocimientos.
+                </p>
+
+                <!-- MENSAJES -->
+                <div class="mensaje mensaje-error" th:if="${param.error}">
+                    <span>!</span>
+                    Correo electrónico o contraseña incorrectos.
+                </div>
+
+                <div class="mensaje mensaje-exito" th:if="${param.registro}">
+                    <span>✓</span>
+                    Tu cuenta se creó correctamente. Ya puedes iniciar sesión.
+                </div>
+
+                <div class="mensaje mensaje-exito" th:if="${param.logout}">
+                    <span>✓</span>
+                    Has cerrado sesión correctamente.
+                </div>
+
+                <div class="mensaje mensaje-exito"
+                     th:if="${mensajePasswordRestablecida}"
+                     th:text="${mensajePasswordRestablecida}">
+                </div>
+
+                <div class="mensaje mensaje-exito"
+                     th:if="${mensajeRecuperacion}"
+                     th:text="${mensajeRecuperacion}">
+                </div>
+
+                <div class="mensaje mensaje-error"
+                     th:if="${errorRecuperacion}"
+                     th:text="${errorRecuperacion}">
+                </div>
+
+
+                <form th:action="@{/login}" method="post">
+
+                    <div class="campo">
+                        <label for="email">Correo electrónico</label>
+
+                        <div class="input-contenedor">
+                            <span class="input-icono">✉</span>
+
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   placeholder="estudiante@correo.com"
+                                   autocomplete="username"
+                                   required>
+                        </div>
+                    </div>
+
+
+                    <div class="campo">
+                        <label for="password">Contraseña</label>
+
+                        <div class="input-contenedor">
+                            <span class="input-icono">▣</span>
+
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Ingresa tu contraseña"
+                                   autocomplete="current-password"
+                                   required>
+
+                            <button type="button"
+                                    class="ver-password"
+                                    onclick="alternarPassword('password', this)"
+                                    aria-label="Mostrar contraseña">
+                                ◉
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <div class="opciones-formulario">
+                        <span>Protege tus credenciales</span>
+
+                        <a href="#"
+                           onclick="mostrarRecuperacion(event)">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                    </div>
+
+
+                    <button type="submit" class="boton-principal">
+                        Iniciar sesión
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+
+                <div class="separador">
+                    <span></span>
+                    <small>¿ERES NUEVO EN LA PLATAFORMA?</small>
+                    <span></span>
+                </div>
+
+
+                <div class="registro-enlace">
+                    <span>¿Todavía no tienes una cuenta?</span>
+
+                    <a th:href="@{/registro}">
+                        Crear cuenta de estudiante
+                        <span>→</span>
+                    </a>
+                </div>
+
+            </div>
+
+
+            <!-- RECUPERACIÓN DE CONTRASEÑA -->
+            <div id="panelRecuperacion" class="panel-secundario">
+
+                <div class="form-icono">
+                    <span>↻</span>
+                </div>
+
+                <span class="form-sobrelinea">
+                    RECUPERACIÓN DE ACCESO
+                </span>
+
+                <h2>¿Olvidaste tu contraseña?</h2>
+
+                <p class="form-descripcion">
+                    No te preocupes. Ingresa el correo electrónico
+                    asociado a tu cuenta y te enviaremos las
+                    instrucciones para recuperarla.
+                </p>
+
+                <form th:action="@{/recuperar-password}" method="post">
+
+                    <div class="campo">
+                        <label for="correoRecuperacion">
+                            Correo electrónico
+                        </label>
+
+                        <div class="input-contenedor">
+                            <span class="input-icono">✉</span>
+
+                            <input type="email"
+                                   id="correoRecuperacion"
+                                   name="correo"
+                                   placeholder="Ingresa tu correo electrónico"
+                                   autocomplete="email"
+                                   required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="boton-principal">
+                        Enviar instrucciones
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="regresar-formulario">
+                    <button type="button" onclick="volverLogin()">
+                        ← Regresar al inicio de sesión
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- CREAR NUEVA CONTRASEÑA -->
+            <div id="panelNuevaPassword"
+                 class="panel-secundario"
+                 th:classappend="${mostrarNuevaPassword} ? ' activo' : ''"
+                 th:if="${mostrarNuevaPassword}">
+
+                <div class="form-icono">
+                    <span>✓</span>
+                </div>
+
+                <span class="form-sobrelinea">
+                    ACTUALIZACIÓN DE SEGURIDAD
+                </span>
+
+                <h2>Crear nueva contraseña</h2>
+
+                <p class="form-descripcion">
+                    Establece una nueva contraseña segura para
+                    recuperar el acceso a tu cuenta.
+                </p>
+
+                <div class="mensaje mensaje-error"
+                     th:if="${errorRecuperacion}"
+                     th:text="${errorRecuperacion}">
+                </div>
+
+                <form th:action="@{/restablecer-password}" method="post">
+
+                    <input type="hidden"
+                           name="token"
+                           th:value="${tokenRecuperacion}">
+
+                    <div class="campo">
+                        <label for="passwordNueva">Nueva contraseña</label>
+
+                        <div class="input-contenedor">
+                            <span class="input-icono">▣</span>
+
+                            <input type="password"
+                                   id="passwordNueva"
+                                   name="passwordNueva"
+                                   minlength="8"
+                                   autocomplete="new-password"
+                                   placeholder="Mínimo 8 caracteres"
+                                   required>
+
+                            <button type="button"
+                                    class="ver-password"
+                                    onclick="alternarPassword('passwordNueva', this)">
+                                ◉
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="confirmarPassword">
+                            Confirmar contraseña
+                        </label>
+
+                        <div class="input-contenedor">
+                            <span class="input-icono">▣</span>
+
+                            <input type="password"
+                                   id="confirmarPassword"
+                                   name="confirmarPassword"
+                                   minlength="8"
+                                   autocomplete="new-password"
+                                   placeholder="Repite tu nueva contraseña"
+                                   required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="boton-principal">
+                        Guardar nueva contraseña
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <footer class="formulario-footer">
+            <span>© 2026 Estadística para Ingenieros</span>
+            <span>Plataforma académica</span>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    function mostrarRecuperacion(event) {
+
+        event.preventDefault();
+
+        document.getElementById('panelLogin').style.display = 'none';
+
+        document.getElementById('panelRecuperacion')
+            .classList.add('activo');
+    }
+
+
+    function volverLogin() {
+
+        document.getElementById('panelRecuperacion')
+            .classList.remove('activo');
+
+        document.getElementById('panelLogin').style.display = 'block';
+    }
+
+
+    function alternarPassword(id, boton) {
+
+        const campo = document.getElementById(id);
+
+        if (!campo) return;
+
+        if (campo.type === 'password') {
+            campo.type = 'text';
+            boton.classList.add('visible');
+        } else {
+            campo.type = 'password';
+            boton.classList.remove('visible');
+        }
+    }
+
+</script>
+
+</body>
+</html>

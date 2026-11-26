@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media aritmética | Estadística para Ingenieros</title>
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+<link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263b53}
+.top-header{height:82px;background:#fff;border-bottom:1px solid #e0e7f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;width:100%;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:14px;color:#153b70;font-size:21px;font-weight:800}
+.brand-symbol{font-family:Georgia,serif;font-size:36px;font-weight:400;color:#1559ae}
+.header-caption{font-size:13px;color:#71829a}
+.curso-layout{display:grid;grid-template-columns:356px minmax(0,1fr);width:100%;min-height:calc(100vh - 82px);align-items:stretch}
+.barra-lateral{width:100%;min-width:0;background:#fff;border-right:1px solid #dfe7f1;padding:28px 22px;display:flex;flex-direction:column;align-self:stretch}
+.marca{padding:0 12px 22px;border-bottom:1px solid #e7edf5;margin-bottom:24px}
+.marca h2{font-size:17px;line-height:1.35;color:#153b70;margin:0 0 7px}
+.marca p{font-size:12px;color:#8291a5;margin:0}
+.modulo-label{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1764c5;margin:0 12px 10px}
+.nombre-curso{font-size:21px;font-weight:700;line-height:1.35;color:#153b70;margin:0 12px 22px}
+.progreso-contenedor{padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;margin-bottom:26px}
+.progreso-textos{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;color:#526681}
+.porcentaje{color:#1764c5;font-size:15px}
+.progreso-fondo{height:9px;background:#e0e8f2;border-radius:20px;overflow:hidden}
+.progreso-relleno{height:100%;width:0;background:#1764c5;border-radius:20px;transition:width .25s}
+.progreso-detalle{font-size:12px;color:#8291a5;margin-top:10px}
+.titulo-navegacion{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8493a8;margin:0 12px 14px}
+.lista-secciones{display:flex;flex-direction:column;gap:5px}
+.item-seccion{width:100%;border:0;background:transparent;color:#53677f;padding:11px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-size:13px;min-width:0}
+.item-seccion:hover{background:#f3f7fc;color:#1559ae}
+.item-seccion.activa{background:#eaf3ff;color:#1559ae;font-weight:700}
+.item-seccion.completada{color:#16845b}
+.numero-seccion{width:28px;height:28px;min-width:28px;border-radius:8px;background:#edf1f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.item-seccion.activa .numero-seccion{background:#1559ae;color:#fff}
+.item-seccion.completada .numero-seccion{background:#e3f6ed;color:#16845b}
+.estado-check{margin-left:auto;font-weight:800;color:#16845b}
+.material-pdf{margin-top:22px;padding-top:18px;border-top:1px solid #e1e8f1}
+.boton-pdf{display:block;width:100%;padding:14px 12px;border:0;border-radius:9px;background:#168b60;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.boton-pdf:hover{background:#11754f}
+.volver-modulo{display:block;margin:20px 12px 0;padding-top:18px;border-top:1px solid #e1e8f1;color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.contenido-principal{min-width:0;width:100%;max-width:100%;padding:28px 30px 40px;overflow-x:hidden}
+.barra-superior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-width:0}
+.barra-superior a{color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.identificador-curso{font-size:12px;color:#8291a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.encabezado-contenido{width:100%;max-width:100%;background:linear-gradient(120deg,#e5f0ff,#f0f6ff);padding:28px 30px;border:1px solid #dce9fa;border-radius:15px;margin-bottom:22px}
+.etiqueta{color:#1764c5;font-size:11px;font-weight:800;letter-spacing:.8px}
+.encabezado-contenido h1{color:#153b70;font-size:29px;margin:10px 0}
+.encabezado-contenido p{color:#526b8c;font-size:14px;line-height:1.75;max-width:850px;margin:0}
+.seccion-contenido{display:none;min-width:0;width:100%;max-width:100%}
+.seccion-contenido.activa{display:block}
+.tarjeta-contenido{width:100%;max-width:100%;background:#fff;border:1px solid #e2e9f2;border-radius:14px;padding:26px;margin-bottom:18px;box-shadow:0 3px 12px rgba(30,64,110,.03);overflow-wrap:anywhere}
+.titulo-seccion{color:#153b70;font-size:21px;margin:0 0 15px}
+.subtitulo{color:#214c7d;font-size:16px;margin:22px 0 10px}
+.texto{color:#526681;font-size:14px;line-height:1.85}
+.lista-contenido{color:#526681;font-size:14px;line-height:1.9;padding-left:22px}
+.recuadro-info{background:#edf5ff;border-left:4px solid #1764c5;padding:16px 18px;border-radius:8px;margin:18px 0}
+.recuadro-info p{color:#365778;font-size:13px;line-height:1.7;margin:0}
+.recuadro-ejemplo{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:10px;padding:18px;margin:18px 0}
+.recuadro-ejemplo h4{color:#1559ae;margin:0 0 10px;font-size:14px}
+.formula{max-width:100%;background:#f3f7fc;border:1px solid #e0e9f5;border-radius:10px;padding:18px;margin:16px 0;text-align:center;color:#153b70;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.formula small{display:block;color:#687991;font-size:12px;font-weight:400;margin-top:9px}
+.tabla-contenedor{width:100%;max-width:100%;overflow-x:auto;margin:18px 0}
+.tabla-curso{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;text-align:center}
+.tabla-curso th{background:#edf4fc;color:#214c7d;padding:12px;border:1px solid #dfe8f2}
+.tabla-curso td{color:#526681;padding:11px;border:1px solid #e5ebf3}
+.simulador{background:#f8fafd;border:1px solid #dfe8f3;border-radius:12px;padding:20px;margin-top:18px}
+.simulador label{display:block;color:#315174;font-size:13px;font-weight:700;margin-bottom:9px}
+.simulador input{width:100%;max-width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;font-size:14px;margin-bottom:12px}
+.boton-accion,.boton-secundario{border-radius:8px;padding:11px 17px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-accion{border:0;background:#1559ae;color:#fff}
+.boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+.resultado-simulador{display:none;margin-top:18px;background:#eaf5ff;border:1px solid #d4e7fb;border-radius:10px;padding:18px}
+.resultado-simulador.visible{display:block}
+.resultado-simulador h4{color:#1559ae;margin:0 0 12px}
+.resultado-dato{display:inline-block;margin:5px 15px 5px 0;color:#526681;font-size:13px}
+.resultado-dato strong{color:#153b70}
+.pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;break-inside:avoid}
+.pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+.opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+.opcion input{margin-top:2px;accent-color:#1559ae}
+.resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+.resultado-evaluacion.visible{display:block}
+.resultado-evaluacion h3{color:#1559ae;margin-top:0}
+.retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px}
+.navegacion-inferior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+.boton-anterior,.boton-siguiente,.boton-completar{padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-anterior{border:1px solid #d7e1ed;background:#fff;color:#315174}
+.boton-siguiente{border:0;background:#1559ae;color:#fff}
+.boton-completar{border:1px solid #16845b;background:#e7f7ef;color:#16845b}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mensaje-guardado{color:#16845b;font-size:12px;min-height:18px;margin-top:8px}
+@media(max-width:900px){.curso-layout{grid-template-columns:300px minmax(0,1fr)}.contenido-principal{padding:22px 18px}}
+@media(max-width:700px){.top-header{height:auto;min-height:68px;padding:12px 16px}.brand{font-size:16px}.brand-symbol{font-size:28px}.header-caption{display:none}.curso-layout{display:block}.barra-lateral{border-right:0;border-bottom:1px solid #dfe7f1;padding:20px 16px}.lista-secciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contenido-principal{padding:20px 14px}.encabezado-contenido{padding:22px}.encabezado-contenido h1{font-size:24px}.tarjeta-contenido{padding:19px}.navegacion-inferior{flex-wrap:wrap}.navegacion-inferior button{flex:1}.identificador-curso{display:none}}
+@media print{
+@page{size:A4;margin:1.7cm}
+html,body{width:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;color:#222!important;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+.curso-layout{display:block!important;min-height:0!important;width:100%!important}
+.contenido-principal{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+.encabezado-contenido{display:block!important;background:#fff!important;border:0!important;border-bottom:2px solid #1559ae!important;border-radius:0!important;padding:0 0 16px!important;margin-bottom:22px!important}
+.encabezado-contenido h1{font-size:24pt!important;color:#153b70!important}
+.encabezado-contenido p,.texto,.lista-contenido{color:#333!important}
+.seccion-contenido,.seccion-contenido.activa{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;width:100%!important;max-width:none!important;margin-bottom:22px!important}
+.tarjeta-contenido{display:block!important;width:100%!important;max-width:none!important;background:#fff!important;box-shadow:none!important;border:1px solid #ddd!important;padding:17px!important;margin-bottom:16px!important;overflow:visible!important}
+.titulo-seccion,.subtitulo,h1,h2,h3,h4{break-after:avoid}
+.formula,.recuadro-info,.recuadro-ejemplo,.pregunta{break-inside:avoid}
+.formula{background:#f4f7fb!important;color:#153b70!important;border:1px solid #d5dfeb!important}
+.recuadro-info{background:#f0f5fb!important;border-left:4px solid #1559ae!important}
+.tabla-contenedor{overflow:visible!important}
+.tabla-curso{min-width:0!important;width:100%!important}
+.tabla-curso th{background:#eaf1fa!important;color:#153b70!important}
+.tabla-curso td{color:#333!important}
+.simulador input,.simulador button,.simulador #errorMedia,.boton-accion,.boton-secundario{display:none!important}
+.resultado-simulador:not(.visible){display:none!important}
+.pregunta input{display:none!important}
+.opcion{display:block!important;color:#333!important}
+.resultado-evaluacion{display:block!important}
+button,a{display:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<header class="top-header">
+    <div class="brand">
+        <span class="brand-symbol">∑</span>
+        <span>Estadística para Ingenieros</span>
+    </div>
+    <span class="header-caption">Plataforma educativa</span>
+</header>
+
+<div class="curso-layout">
+
+<aside class="barra-lateral">
+    <div class="marca">
+        <h2>Estadística para Ingenieros</h2>
+        <p>Plataforma educativa</p>
+    </div>
+
+    <div class="modulo-label">MÓDULO 2 · Estadística Descriptiva</div>
+    <div class="nombre-curso">Media aritmética</div>
+
+    <div class="progreso-contenedor">
+        <div class="progreso-textos">
+            <span>Progreso del curso</span>
+            <span class="porcentaje" id="porcentaje">0%</span>
+        </div>
+        <div class="progreso-fondo"><div class="progreso-relleno" id="barraProgreso"></div></div>
+        <div class="progreso-detalle" id="detalleProgreso">0 de 10 secciones completadas</div>
+    </div>
+
+    <div class="titulo-navegacion">CONTENIDO DEL CURSO</div>
+    <nav class="lista-secciones" id="listaSecciones">
+        <button class="item-seccion activa" data-ir="0"><span class="numero-seccion">01</span>Introducción<span class="estado-check"></span></button>
+        <button class="item-seccion" data-ir="1"><span class="numero-seccion">02</span>Concepto de media<span class="estado-check"></span></button>
+        <button class="item-seccion" data-ir="2"><span class="numero-seccion">03</span>Fórmulas<span class="estado-check"></span></button>
+        <button class="item-seccion" data-ir="3"><span class="numero-seccion">04</span>Cálculo paso a paso<span class="estado-check"></span></button>
+        <button class="item-seccion" data-ir="4"><span class="numero-seccion">05</span>Media con frecuencias<span class="estado-check"></span></button>
+        <button class="item-seccion" data-ir="5"><span class="numero-seccion">06</span>Media ponderada<span class="estado-check"></span></button>
+        <button class="item-seccion" data-ir="6"><span class="numero-seccion">07</span>Interpretación<span class="estado-check"></span></button>
+        <button class="item-seccion" data-ir="7"><span class="numero-seccion">08</span>Ejemplos resueltos<span class="estado-check"></span></button>
+        <button class="item-seccion" data-ir="8"><span class="numero-seccion">09</span>Laboratorio<span class="estado-check"></span></button>
+        <button class="item-seccion" data-ir="9"><span class="numero-seccion">10</span>Evaluación<span class="estado-check"></span></button>
+    </nav>
+
+    <div class="material-pdf">
+        <button type="button" class="boton-pdf" onclick="window.print()">▤ Descargar material PDF</button>
+    </div>
+
+    <a th:href="@{/modulos/2}" class="volver-modulo">← Volver al Módulo 2</a>
+</aside>
+
+<main class="contenido-principal">
+    <div class="barra-superior">
+        
+        <span class="identificador-curso">Módulo 2 · Estadística Descriptiva</span>
+    </div>
+
+    <section class="encabezado-contenido">
+        <span class="etiqueta">UNIDAD DE APRENDIZAJE · 01</span>
+        <h1>Media aritmética</h1>
+        <p>Aprende a calcular e interpretar la media aritmética como una medida de tendencia central que permite representar un conjunto de datos mediante un valor promedio.</p>
+    </section>
+
+    <!-- 01 INTRODUCCIÓN -->
+    <section class="seccion-contenido activa" data-seccion="introduccion">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">1. Introducción a la media aritmética</h2>
+            <p class="texto">En estadística es frecuente trabajar con conjuntos de datos que contienen numerosos valores. Para comprender su comportamiento, necesitamos herramientas que permitan resumir la información.</p>
+            <p class="texto">Una de las herramientas más utilizadas es la <strong>media aritmética</strong>, conocida también como promedio. Esta medida permite obtener un valor representativo a partir de un conjunto de observaciones.</p>
+            <div class="recuadro-info"><p><strong>Pregunta orientadora:</strong> Si cinco estudiantes obtienen diferentes calificaciones, ¿cómo podemos encontrar un único valor que represente su rendimiento promedio?</p></div>
+            <h3 class="subtitulo">Objetivo de aprendizaje</h3>
+            <p class="texto">Comprender y aplicar la media aritmética mediante procedimientos de cálculo e interpretación de datos, para resumir información en situaciones académicas y cotidianas.</p>
+            <h3 class="subtitulo">Al finalizar este curso podrás:</h3>
+            <ul class="lista-contenido">
+                <li>Explicar qué es la media aritmética.</li><li>Reconocer sus fórmulas para población y muestra.</li>
+                <li>Calcular promedios con datos individuales y frecuencias.</li><li>Resolver ejercicios de media ponderada.</li>
+                <li>Interpretar resultados en contextos reales.</li><li>Utilizar herramientas interactivas para comprobar cálculos.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- 02 CONCEPTO -->
+    <section class="seccion-contenido" data-seccion="concepto">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">2. Concepto de media aritmética</h2>
+            <p class="texto">La media aritmética es una medida de tendencia central que se obtiene al sumar todos los valores de un conjunto de datos y dividir el resultado entre la cantidad total de observaciones.</p>
+            <div class="recuadro-info"><p>En términos sencillos, la media representa el valor que se obtendría si la suma total de los datos se distribuyera equitativamente entre todas las observaciones.</p></div>
+            <h3 class="subtitulo">Ejemplo introductorio</h3>
+            <p class="texto">Tres estudiantes obtuvieron las siguientes calificaciones:</p>
+            <div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Estudiante</th><th>Calificación</th></tr></thead><tbody><tr><td>Estudiante 1</td><td>2</td></tr><tr><td>Estudiante 2</td><td>4</td></tr><tr><td>Estudiante 3</td><td>6</td></tr></tbody></table></div>
+            <div class="formula">(2 + 4 + 6) / 3 = 4<small>Media aritmética del conjunto</small></div>
+            <p class="texto">El promedio de las calificaciones es 4, aunque ninguno de los estudiantes tenga necesariamente ese valor en todos los casos.</p>
+        </div>
+        <div class="tarjeta-contenido">
+            <h3 class="subtitulo">Características principales</h3>
+            <ul class="lista-contenido"><li>Utiliza todos los valores del conjunto de datos.</li><li>Es un valor numérico único.</li><li>Puede contener valores decimales.</li><li>Es sensible a valores extremadamente altos o bajos.</li><li>Se expresa en las mismas unidades de los datos originales.</li></ul>
+        </div>
+    </section>
+
+    <!-- 03 FÓRMULAS -->
+    <section class="seccion-contenido" data-seccion="formulas">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">3. Fórmulas de la media aritmética</h2>
+            <p class="texto">La fórmula utilizada depende de si trabajamos con toda la población o solamente con una muestra.</p>
+            <h3 class="subtitulo">Media aritmética poblacional</h3>
+            <p class="texto">Se utiliza cuando disponemos de todos los elementos que conforman la población de estudio.</p>
+            <div class="formula">μ = Σxᵢ / N<small>Media poblacional</small></div>
+            <ul class="lista-contenido"><li><strong>μ:</strong> media de la población.</li><li><strong>Σxᵢ:</strong> suma de todos los valores.</li><li><strong>N:</strong> número total de elementos de la población.</li></ul>
+            <h3 class="subtitulo">Media aritmética muestral</h3>
+            <p class="texto">Se aplica cuando trabajamos con una muestra, es decir, un subconjunto de la población.</p>
+            <div class="formula">x̄ = Σxᵢ / n<small>Media muestral</small></div>
+            <ul class="lista-contenido"><li><strong>x̄:</strong> media de la muestra.</li><li><strong>Σxᵢ:</strong> suma de los valores observados.</li><li><strong>n:</strong> número de observaciones de la muestra.</li></ul>
+            <div class="recuadro-info"><p><strong>Recuerda:</strong> N representa el tamaño de la población y n el tamaño de la muestra.</p></div>
+        </div>
+    </section>
+
+    <!-- 04 CÁLCULO -->
+    <section class="seccion-contenido" data-seccion="calculo">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">4. Cálculo de la media paso a paso</h2>
+            <p class="texto">Para calcular la media aritmética de un conjunto de datos individuales, debemos seguir tres pasos.</p>
+            <h3 class="subtitulo">Ejemplo práctico</h3>
+            <p class="texto">Un estudiante registró las horas que dedicó a estudiar durante cinco días: 2, 3, 4, 5 y 6 horas.</p>
+            <h3 class="subtitulo">Paso 1. Sumar los valores</h3><div class="formula">2 + 3 + 4 + 5 + 6 = 20</div>
+            <h3 class="subtitulo">Paso 2. Contar las observaciones</h3><div class="formula">n = 5</div>
+            <h3 class="subtitulo">Paso 3. Dividir la suma entre la cantidad de datos</h3><div class="formula">x̄ = 20 / 5 = 4</div>
+            <div class="recuadro-info"><p><strong>Resultado:</strong> el promedio de horas estudiadas es de 4 horas por día.</p></div>
+        </div>
+    </section>
+
+    <!-- 05 FRECUENCIAS -->
+    <section class="seccion-contenido" data-seccion="frecuencias">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">5. Media aritmética con frecuencias</h2>
+            <p class="texto">Cuando los datos se encuentran organizados en una tabla de frecuencias, calculamos la media multiplicando cada valor por su frecuencia y sumando los productos obtenidos.</p>
+            <div class="formula">x̄ = Σ(xᵢ · fᵢ) / Σfᵢ<small>Media aritmética para datos con frecuencias</small></div>
+            <h3 class="subtitulo">Ejemplo resuelto</h3>
+            <p class="texto">Se registró el número de horas de estudio de un grupo de estudiantes:</p>
+            <div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Horas (xᵢ)</th><th>Frecuencia (fᵢ)</th><th>xᵢ · fᵢ</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>2</td></tr><tr><td>2</td><td>3</td><td>6</td></tr><tr><td>3</td><td>4</td><td>12</td></tr><tr><td>4</td><td>1</td><td>4</td></tr><tr><th>Total</th><th>10</th><th>24</th></tr></tbody></table></div>
+            <h3 class="subtitulo">Aplicación de la fórmula</h3><div class="formula">x̄ = 24 / 10 = 2,4</div>
+            <p class="texto">El promedio de horas de estudio es de 2,4 horas.</p>
+            <div class="recuadro-info"><p>La frecuencia indica cuántas veces aparece cada valor. Cada dato debe multiplicarse por su frecuencia antes de realizar la suma.</p></div>
+        </div>
+    </section>
+
+    <!-- 06 PONDERADA -->
+    <section class="seccion-contenido" data-seccion="ponderada">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">6. Media aritmética ponderada</h2>
+            <p class="texto">La media ponderada se utiliza cuando los valores tienen diferente importancia o peso dentro del cálculo de un promedio.</p>
+            <div class="formula">x̄ₚ = Σ(xᵢ · wᵢ) / Σwᵢ<small>Media ponderada</small></div>
+            <p class="texto">Cada valor se multiplica por su peso correspondiente. Posteriormente, se suman los productos y se dividen entre la suma de los pesos.</p>
+            <h3 class="subtitulo">Ejemplo: calificación académica</h3>
+            <div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Actividad</th><th>Calificación</th><th>Peso</th><th>Producto</th></tr></thead><tbody><tr><td>Parcial</td><td>4,0</td><td>50 %</td><td>2,00</td></tr><tr><td>Taller</td><td>3,5</td><td>30 %</td><td>1,05</td></tr><tr><td>Actividad</td><td>5,0</td><td>20 %</td><td>1,00</td></tr><tr><th colspan="3">Resultado final</th><th>4,05</th></tr></tbody></table></div>
+            <div class="formula">2,00 + 1,05 + 1,00 = 4,05</div>
+            <div class="recuadro-info"><p>La calificación final ponderada es 4,05. El parcial tiene mayor influencia porque representa el 50 % de la nota.</p></div>
+        </div>
+    </section>
+
+    <!-- 07 INTERPRETACIÓN -->
+    <section class="seccion-contenido" data-seccion="interpretacion">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">7. Interpretación de la media aritmética</h2>
+            <p class="texto">Obtener la media no es suficiente. También debemos comprender qué significa el resultado dentro del contexto en el que se recopilaron los datos.</p>
+            <h3 class="subtitulo">¿Cómo interpretar un promedio?</h3>
+            <p class="texto">Si el promedio de edad de un grupo de estudiantes es de 22 años, significa que el valor obtenido al sumar todas las edades y dividirlas entre el número de estudiantes es de 22 años.</p>
+            <div class="recuadro-info"><p>La media no significa que todos los estudiantes tengan exactamente 22 años. Es un valor representativo del conjunto.</p></div>
+            <h3 class="subtitulo">Ventajas</h3>
+            <ul class="lista-contenido"><li>Es sencilla de calcular.</li><li>Considera todas las observaciones.</li><li>Permite comparar diferentes conjuntos de datos.</li><li>Es ampliamente utilizada en análisis estadísticos.</li></ul>
+            <h3 class="subtitulo">Limitaciones</h3>
+            <ul class="lista-contenido"><li>Es sensible a valores extremadamente altos o bajos.</li><li>Puede no representar adecuadamente datos muy asimétricos.</li><li>No siempre coincide con un valor observado.</li></ul>
+            <div class="recuadro-ejemplo"><h4>Ejemplo de un valor atípico</h4><p class="texto">Considera los valores 10, 12, 13, 15 y 50. La media es 20. El valor 50 eleva el promedio, aunque la mayoría de los datos se encuentra entre 10 y 15.</p></div>
+        </div>
+    </section>
+
+    <!-- 08 EJEMPLOS -->
+    <section class="seccion-contenido" data-seccion="ejemplos">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">8. Ejemplos resueltos</h2>
+            <h3 class="subtitulo">Ejemplo 1. Rendimiento académico</h3>
+            <p class="texto">Un estudiante obtuvo las siguientes calificaciones: 3,5; 4,0; 4,5; 3,0 y 5,0.</p>
+            <div class="formula">x̄ = (3,5 + 4 + 4,5 + 3 + 5) / 5 = 20 / 5 = 4,0</div>
+            <p class="texto"><strong>Interpretación:</strong> la calificación promedio del estudiante es 4,0.</p>
+            <h3 class="subtitulo">Ejemplo 2. Consumo de combustible</h3>
+            <p class="texto">Un vehículo registró los siguientes consumos durante cuatro recorridos: 8, 10, 9 y 13 litros.</p>
+            <div class="formula">x̄ = (8 + 10 + 9 + 13) / 4 = 40 / 4 = 10</div>
+            <p class="texto"><strong>Interpretación:</strong> el consumo promedio registrado fue de 10 litros por recorrido.</p>
+            <h3 class="subtitulo">Ejemplo 3. Tiempo de entrenamiento</h3>
+            <p class="texto">Un deportista entrenó durante cinco días: 60, 75, 90, 60 y 75 minutos.</p>
+            <div class="formula">x̄ = (60 + 75 + 90 + 60 + 75) / 5 = 360 / 5 = 72</div>
+            <p class="texto"><strong>Interpretación:</strong> el tiempo promedio de entrenamiento fue de 72 minutos por día.</p>
+        </div>
+    </section>
+
+    <!-- 09 LABORATORIO -->
+    <section class="seccion-contenido" data-seccion="laboratorio">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">9. Laboratorio interactivo: calcula la media</h2>
+            <p class="texto">Ingresa tus propios datos y observa cómo se calcula automáticamente la media aritmética.</p>
+            <div class="recuadro-info"><p><strong>Instrucciones:</strong> escribe varios números separados por comas. Puedes utilizar valores enteros o decimales.</p></div>
+            <div class="simulador">
+                <label for="datosMedia">Ingresa los datos:</label>
+                <input type="text" id="datosMedia" value="10, 12, 14, 16, 18" placeholder="Ejemplo: 10, 12, 14, 16, 18">
+                <button type="button" class="boton-accion" id="calcularMedia">Calcular media</button>
+                <button type="button" class="boton-secundario" id="limpiarMedia">Limpiar</button>
+                <div class="resultado-simulador" id="resultadoMedia">
+                    <h4>Resultado del cálculo</h4>
+                    <div class="resultado-dato">Cantidad de datos: <strong id="cantidadDatos">0</strong></div>
+                    <div class="resultado-dato">Suma: <strong id="sumaDatos">0</strong></div>
+                    <div class="resultado-dato">Media: <strong id="mediaCalculada">0</strong></div>
+                    <p class="texto" id="procedimientoMedia"></p>
+                </div>
+                <p id="errorMedia" style="color:#c0392b;font-size:12px;margin-top:12px" role="alert"></p>
+            </div>
+        </div>
+        <div class="tarjeta-contenido">
+            <h3 class="subtitulo">Reflexiona sobre el resultado</h3>
+            <p class="texto">Modifica los valores del simulador y observa cómo cambia la media. Prueba agregar un valor muy alto o muy bajo para analizar su influencia en el promedio.</p>
+            <div class="recuadro-info"><p><strong>Reto:</strong> utiliza los datos 10, 12, 14, 16 y 18. Después agrega el valor 100. ¿Qué sucede con la media?</p></div>
+        </div>
+    </section>
+
+    <!-- 10 EVALUACIÓN -->
+    <section class="seccion-contenido" data-seccion="evaluacion">
+        <div class="tarjeta-contenido">
+            <h2 class="titulo-seccion">10. Evaluación de aprendizaje</h2>
+            <p class="texto">Responde las siguientes preguntas para comprobar los conocimientos adquiridos. Selecciona una respuesta por pregunta y al finalizar consulta tu resultado.</p>
+            <form id="formEvaluacion">
+                <div class="pregunta"><h4>1. ¿Qué es la media aritmética?</h4>
+                    <label class="opcion"><input type="radio" name="p1" value="a">El valor que más se repite.</label>
+                    <label class="opcion"><input type="radio" name="p1" value="b">La suma de los datos dividida entre la cantidad de observaciones.</label>
+                    <label class="opcion"><input type="radio" name="p1" value="c">El valor central de los datos ordenados.</label>
+                </div>
+                <div class="pregunta"><h4>2. ¿Cuál es la media de los valores 4, 6 y 8?</h4>
+                    <label class="opcion"><input type="radio" name="p2" value="a">5</label>
+                    <label class="opcion"><input type="radio" name="p2" value="b">7</label>
+                    <label class="opcion"><input type="radio" name="p2" value="c">6</label>
+                </div>
+                <div class="pregunta"><h4>3. ¿Qué representa la letra n en la fórmula de la media muestral?</h4>
+                    <label class="opcion"><input type="radio" name="p3" value="a">El número de observaciones de la muestra.</label>
+                    <label class="opcion"><input type="radio" name="p3" value="b">La suma de los valores.</label>
+                    <label class="opcion"><input type="radio" name="p3" value="c">El promedio poblacional.</label>
+                </div>
+                <div class="pregunta"><h4>4. ¿Qué sucede cuando se agrega un valor extremadamente alto al conjunto?</h4>
+                    <label class="opcion"><input type="radio" name="p4" value="a">La media siempre disminuye.</label>
+                    <label class="opcion"><input type="radio" name="p4" value="b">La media puede aumentar considerablemente.</label>
+                    <label class="opcion"><input type="radio" name="p4" value="c">La media nunca cambia.</label>
+                </div>
+                <div class="pregunta"><h4>5. ¿En qué situación se utiliza la media ponderada?</h4>
+                    <label class="opcion"><input type="radio" name="p5" value="a">Cuando todos los valores tienen exactamente la misma importancia.</label>
+                    <label class="opcion"><input type="radio" name="p5" value="b">Cuando los datos no tienen valores numéricos.</label>
+                    <label class="opcion"><input type="radio" name="p5" value="c">Cuando los valores tienen diferentes pesos o niveles de importancia.</label>
+                </div>
+                <button type="submit" class="boton-accion">Calificar evaluación</button>
+                <button type="button" class="boton-secundario" id="reiniciarEvaluacion">Reiniciar respuestas</button>
+            </form>
+            <div class="resultado-evaluacion" id="resultadoEvaluacion">
+                <h3 id="calificacionTexto">Resultado</h3>
+                <p class="texto" id="detalleEvaluacion"></p>
+                <div class="retroalimentacion" id="retroalimentacion"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="navegacion-inferior">
+        <button type="button" class="boton-anterior" id="anterior">← Anterior</button>
+        <button type="button" class="boton-completar" id="marcarCompletado">✓ Marcar como completado</button>
+        <button type="button" class="boton-siguiente" id="siguiente">Siguiente →</button>
+    </div>
+    <p class="mensaje-guardado" id="mensajeGuardado" role="status" aria-live="polite"></p>
+</main>
+</div>
+
+<script th:inline="none">
+(function(){
+"use strict";
+const TEMA="media-aritmetica";
+const API="/api/progreso/"+TEMA;
+const IDS=["introduccion","concepto","formulas","calculo","frecuencias","ponderada","interpretacion","ejemplos","laboratorio","evaluacion"];
+let actual=0,completadas=[],guardando=false;
+const csrf=document.querySelector('meta[name="_csrf"]')?.content;
+const csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content;
+const secciones=[...document.querySelectorAll(".seccion-contenido")];
+const botones=[...document.querySelectorAll(".item-seccion")];
+const mensaje=document.getElementById("mensajeGuardado");
+
+function actualizar(){
+ const n=completadas.length,p=Math.round(n/IDS.length*100);
+ document.getElementById("porcentaje").textContent=p+"%";
+ document.getElementById("barraProgreso").style.width=p+"%";
+ document.getElementById("detalleProgreso").textContent=n+" de "+IDS.length+" secciones completadas";
+ botones.forEach((b,i)=>{
+  const ok=completadas.includes(IDS[i]);
+  b.classList.toggle("completada",ok);
+  b.querySelector(".estado-check").textContent=ok?"✓":"";
+ });
+}
+function mostrar(i){
+ if(i<0||i>=IDS.length)return;
+ actual=i;
+ secciones.forEach((s,j)=>s.classList.toggle("activa",j===i));
+ botones.forEach((b,j)=>b.classList.toggle("activa",j===i));
+ document.getElementById("anterior").disabled=i===0;
+ document.getElementById("siguiente").disabled=i===IDS.length-1;
+ const completada=completadas.includes(IDS[i]);
+ const btn=document.getElementById("marcarCompletado");
+ btn.disabled=completada;
+ btn.textContent=completada?"✓ Sección completada":"✓ Marcar como completado";
+ mensaje.textContent="";
+ actualizar();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+async function guardar(){
+ const headers={"Content-Type":"application/json"};
+ if(csrf&&csrfHeader)headers[csrfHeader]=csrf;
+ const r=await fetch(API,{method:"PUT",headers,credentials:"same-origin",body:JSON.stringify({activa:IDS[actual],completadas})});
+ if(!r.ok)throw new Error("Error HTTP "+r.status);
+ return r.json();
+}
+async function completarYAvanzar(){
+ if(guardando)return;
+ const id=IDS[actual];
+ if(completadas.includes(id)){if(actual<IDS.length-1)mostrar(actual+1);return;}
+ guardando=true;
+ const anterior=[...completadas];
+ const b1=document.getElementById("marcarCompletado"),b2=document.getElementById("siguiente");
+ b1.disabled=true;b2.disabled=true;mensaje.textContent="Guardando progreso...";
+ completadas=[...completadas,id];actualizar();
+ try{
+  await guardar();mensaje.textContent="Progreso guardado correctamente.";
+  if(actual<IDS.length-1)mostrar(actual+1);
+ }catch(e){
+  completadas=anterior;actualizar();mensaje.textContent="No fue posible guardar el progreso. Intenta nuevamente.";console.error(e);
+ }finally{
+  guardando=false;
+  b1.disabled=completadas.includes(IDS[actual]);
+  b2.disabled=actual===IDS.length-1;
+ }
+}
+botones.forEach(b=>b.addEventListener("click",()=>mostrar(Number(b.dataset.ir))));
+document.getElementById("anterior").addEventListener("click",()=>mostrar(actual-1));
+document.getElementById("siguiente").addEventListener("click",completarYAvanzar);
+document.getElementById("marcarCompletado").addEventListener("click",completarYAvanzar);
+
+async function cargar(){
+ try{
+  const r=await fetch(API,{credentials:"same-origin"});
+  if(!r.ok)throw new Error("No se pudo consultar el progreso");
+  const d=await r.json();
+  completadas=Array.isArray(d.completadas)?[...new Set(d.completadas.filter(x=>IDS.includes(x)))]:[];
+  const i=IDS.indexOf(d.activa);if(i>=0)actual=i;
+ }catch(e){console.error(e);mensaje.textContent="No se pudo consultar el progreso guardado.";}
+ actualizar();mostrar(actual);
+}
+
+/* Simulador */
+const entrada=document.getElementById("datosMedia"),resultado=document.getElementById("resultadoMedia"),error=document.getElementById("errorMedia");
+document.getElementById("calcularMedia").addEventListener("click",()=>{
+ error.textContent="";
+ const texto=entrada.value.trim();
+ if(!texto){error.textContent="Debes ingresar al menos un dato.";resultado.classList.remove("visible");return;}
+ const valores=texto.split(",").map(x=>Number(x.trim()));
+ if(!valores.length||valores.some(x=>!Number.isFinite(x))){error.textContent="Verifica los datos. Ingresa números separados por comas.";resultado.classList.remove("visible");return;}
+ const suma=valores.reduce((a,b)=>a+b,0),media=suma/valores.length;
+ document.getElementById("cantidadDatos").textContent=valores.length;
+ document.getElementById("sumaDatos").textContent=suma.toLocaleString("es-CO",{maximumFractionDigits:4});
+ document.getElementById("mediaCalculada").textContent=media.toLocaleString("es-CO",{maximumFractionDigits:4});
+ document.getElementById("procedimientoMedia").textContent="Procedimiento: "+valores.join(" + ")+" = "+suma+". Luego se divide entre "+valores.length+" observaciones.";
+ resultado.classList.add("visible");
+});
+document.getElementById("limpiarMedia").addEventListener("click",()=>{
+ entrada.value="";resultado.classList.remove("visible");error.textContent="";
+});
+
+/* Evaluación */
+const correctas={p1:"b",p2:"c",p3:"a",p4:"b",p5:"c"};
+const explicaciones=[
+"La media se calcula sumando los valores y dividiendo entre la cantidad de observaciones.",
+"La suma de 4, 6 y 8 es 18. Al dividir entre 3, obtenemos 6.",
+"La letra n representa la cantidad de observaciones de una muestra.",
+"Los valores extremos pueden modificar considerablemente el promedio.",
+"La media ponderada considera la importancia o peso de cada valor."
+];
+document.getElementById("formEvaluacion").addEventListener("submit",e=>{
+ e.preventDefault();let puntos=0,html="";
+ for(let i=1;i<=5;i++){
+  const sel=document.querySelector('input[name="p'+i+'"]:checked');
+  if(!sel){
+   document.getElementById("resultadoEvaluacion").classList.add("visible");
+   document.getElementById("calificacionTexto").textContent="Evaluación incompleta";
+   document.getElementById("detalleEvaluacion").textContent="Responde las cinco preguntas antes de calificar.";
+   document.getElementById("retroalimentacion").innerHTML="";
+   return;
+  }
+  const ok=sel.value===correctas["p"+i];if(ok)puntos++;
+  html+="<p><strong>Pregunta "+i+":</strong> "+(ok?"Correcta. ":"Incorrecta. ")+explicaciones[i-1]+"</p>";
+ }
+ document.getElementById("calificacionTexto").textContent="Calificación: "+puntos.toFixed(1)+" / 5.0";
+ document.getElementById("detalleEvaluacion").textContent="Respuestas correctas: "+puntos+" de 5.";
+ document.getElementById("retroalimentacion").innerHTML=html;
+ document.getElementById("resultadoEvaluacion").classList.add("visible");
+});
+document.getElementById("reiniciarEvaluacion").addEventListener("click",()=>{
+ document.getElementById("formEvaluacion").reset();
+ document.getElementById("resultadoEvaluacion").classList.remove("visible");
+});
+cargar();
+})();
+</script>
+</body>
+</html>

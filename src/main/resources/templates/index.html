@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Plataforma educativa de Estadística para Ingenieros. Aprende, practica e interpreta datos con recursos guiados y acompañamiento de inteligencia artificial.">
+    <meta name="theme-color" content="#f7faff">
+    <title>Estadística para Ingenieros | Aprende con propósito</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    
+</head>
+<body>
+    <div class="announcement">
+        <span class="announcement-dot"></span>
+        Un espacio para aprender, experimentar y pensar con datos
+        <a href="#curso">Conoce el curso <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <header class="site-header" id="top">
+        <div class="nav-shell">
+            <a class="brand" th:href="@{/}" aria-label="Estadística para Ingenieros, inicio">
+                <span class="brand-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none">
+                        <path d="M5 39V28h7v11H5Zm11 0V19h7v20h-7Zm11 0V11h7v28h-7Zm11 0V5h5v34h-5Z" fill="currentColor"/>
+                        <path d="m4 30 12-8 8 3 9-13 11-6" stroke="#51B8F2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="m39 6 5-1-1 5" stroke="#51B8F2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="brand-copy">Estadística <strong>para Ingenieros</strong></span>
+            </a>
+
+            <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav">
+                <span></span><span></span><span></span>
+            </button>
+
+            <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+                <a class="nav-link active" href="#inicio">Inicio</a>
+                <a class="nav-link" href="#curso">El curso</a>
+                <a class="nav-link" href="#metodologia">Metodología</a>
+                <a class="nav-link" href="#herramientas">Herramientas</a>
+                <a class="nav-link" href="#preguntas">Ayuda</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a class="login-link" th:href="@{/login}">Iniciar sesión</a>
+                <a class="button button-primary button-nav" th:href="@{/registro}">Crear cuenta <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="inicio">
+            <div class="hero-grid"></div>
+            <div class="hero-shell">
+                <div class="hero-content reveal">
+                    <div class="eyebrow"><span class="eyebrow-icon">✳</span> PLATAFORMA EDUCATIVA UNIVERSITARIA</div>
+                    <h1>Los datos cuentan historias.<br><span>Aprende a interpretarlas.</span></h1>
+                    <p class="hero-lead">Fortalece tu pensamiento estadístico y descubre cómo transformar datos en conocimiento útil para la ingeniería.</p>
+                    <div class="hero-actions">
+                        <a class="button button-primary button-large" th:href="@{/registro}">Comenzar a aprender <span aria-hidden="true">→</span></a>
+                        <a class="button button-secondary button-large" href="#curso"><span class="play-icon">▶</span> Explorar el curso</a>
+                    </div>
+                    <div class="hero-meta">
+                        <span class="meta-check">✓</span>
+                        <span>Aprendizaje organizado, práctico y a tu propio ritmo.</span>
+                    </div>
+                </div>
+
+                <div class="hero-art reveal reveal-delay" aria-label="Panel ilustrativo de análisis estadístico">
+                    <div class="art-halo"></div>
+                    <div class="floating-note note-stat">
+                        <span class="note-icon">∑</span>
+                        <span><b>Estadística</b><small>Comprende los datos</small></span>
+                    </div>
+                    <div class="floating-note note-prob">
+                        <span class="note-icon purple">◌</span>
+                        <span><b>Probabilidad</b><small>Explora posibilidades</small></span>
+                    </div>
+                    <div class="analytics-window">
+                        <div class="window-bar">
+                            <div class="window-controls"><i></i><i></i><i></i></div>
+                            <span>Laboratorio de datos</span>
+                            <span class="window-menu">•••</span>
+                        </div>
+                        <div class="window-body">
+                            <aside class="mock-sidebar">
+                                <span class="mock-active"></span><span></span><span></span><span></span><span></span>
+                            </aside>
+                            <div class="mock-main">
+                                <div class="mock-heading"><div><b>Visualización de datos</b><small>Ejemplo de distribución</small></div><span class="mock-pill">Vista previa</span></div>
+                                <div class="mock-chart">
+                                    <div class="chart-guides"><i></i><i></i><i></i><i></i></div>
+                                    <div class="mock-bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+                                    <svg viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true">
+                                        <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e9ce8" stop-opacity=".23"/><stop offset="1" stop-color="#3e9ce8" stop-opacity="0"/></linearGradient></defs>
+                                        <path class="chart-area-fill" d="M0 127 C40 121 50 93 87 94 S140 50 177 61 S229 22 265 42 S321 75 360 88 L360 150 L0 150Z"/>
+                                        <path class="chart-curve" d="M0 127 C40 121 50 93 87 94 S140 50 177 61 S229 22 265 42 S321 75 360 88"/>
+                                        <circle cx="265" cy="42" r="5"/>
+                                    </svg>
+                                </div>
+                                <div class="mock-axis"><span>Grupo 1</span><span>Grupo 2</span><span>Grupo 3</span><span>Grupo 4</span></div>
+                                <div class="mock-bottom"><span><i></i> Datos organizados</span><span>Representación ilustrativa</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="equation equation-a">μ = Σx / n</div>
+                    <div class="equation equation-b">P(A) = n(A) / n(Ω)</div>
+                    <span class="art-star star-a">✦</span><span class="art-star star-b">✧</span>
+                </div>
+            </div>
+            <div class="hero-footer"><span>APRENDE</span><i></i><span>PRACTICA</span><i></i><span>INTERPRETA</span></div>
+        </section>
+
+        <section class="quick-benefits" aria-label="Beneficios de la plataforma">
+            <article class="quick-benefit"><span class="benefit-icon">▱</span><div><b>Contenido por módulos</b><small>Una ruta clara de aprendizaje</small></div></article>
+            <article class="quick-benefit"><span class="benefit-icon icon-lilac">✳</span><div><b>Acompañamiento con IA</b><small>Apoyo para resolver inquietudes</small></div></article>
+            <article class="quick-benefit"><span class="benefit-icon icon-teal">▥</span><div><b>Progreso personal</b><small>Revisa tu avance por sesiones</small></div></article>
+            <article class="quick-benefit"><span class="benefit-icon icon-gold">◇</span><div><b>Certificado digital</b><small>Reconoce tu aprendizaje</small></div></article>
+        </section>
+
+        <section class="section intro-section section-shell">
+            <div class="intro-text reveal">
+                <span class="section-label">APRENDER CON SENTIDO</span>
+                <h2>Más que fórmulas:<br><em>criterio para analizar.</em></h2>
+                <p>La estadística es una herramienta para comprender fenómenos, reconocer patrones y respaldar decisiones. En este espacio podrás construir esos conocimientos de manera progresiva, conectando los conceptos con su aplicación.</p>
+                <a class="inline-link" href="#metodologia">Descubre cómo aprenderás <span>→</span></a>
+            </div>
+            <div class="learning-panel reveal reveal-delay">
+                <div class="panel-orbit orbit-one"></div><div class="panel-orbit orbit-two"></div>
+                <div class="learning-card">
+                    <div class="learning-card-head"><span>Tu ruta de aprendizaje</span><span class="live-label"><i></i> ORGANIZADA</span></div>
+                    <div class="learning-step"><span class="step-number">01</span><div><b>Explora los conceptos</b><small>Lecturas y explicaciones guiadas</small></div><span class="step-arrow">↗</span></div>
+                    <div class="step-line"></div>
+                    <div class="learning-step"><span class="step-number lavender">02</span><div><b>Practica lo aprendido</b><small>Actividades y ejercicios aplicados</small></div><span class="step-arrow">↗</span></div>
+                    <div class="step-line"></div>
+                    <div class="learning-step"><span class="step-number mint">03</span><div><b>Interpreta resultados</b><small>Comprensión y análisis de información</small></div><span class="step-arrow">↗</span></div>
+                    <div class="learning-card-foot"><span>Una experiencia paso a paso</span><span class="foot-symbol">✳</span></div>
+                </div>
+                <span class="floating-mini mini-one">x̄</span><span class="floating-mini mini-two">σ²</span>
+            </div>
+        </section>
+
+        <section class="section course-section" id="curso">
+            <div class="section-shell">
+                <div class="section-heading reveal">
+                    <div><span class="section-label">CONTENIDO ACADÉMICO</span><h2>Explora el recorrido del curso</h2><p>Tres módulos que te llevan desde la organización de datos hasta los fundamentos de probabilidad.</p></div>
+                    <span class="heading-aside"><span></span> 3 módulos de aprendizaje</span>
+                </div>
+
+                <div class="module-grid">
+                    <article class="module-card module-blue reveal">
+                        <div class="module-art">
+                            <span class="module-number">01</span>
+                            <svg viewBox="0 0 170 105" aria-hidden="true"><path d="M17 8v83h143" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 8l-5 8m5-8 5 8M160 91l-8-5m8 5-8 5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="34" y="61" width="17" height="30" rx="4"/><rect x="62" y="45" width="17" height="46" rx="4"/><rect x="90" y="29" width="17" height="62" rx="4"/><rect x="118" y="14" width="17" height="77" rx="4"/></svg>
+                        </div>
+                        <div class="module-content"><span class="module-kicker">MÓDULO 1 · FUNDAMENTOS</span><h3>Introducción a la estadística descriptiva</h3><p>Organiza y representa información para descubrir cómo se comportan los datos.</p>
+                            <div class="topic-list"><span>Distribución de frecuencias</span><span>Gráficos estadísticos</span><span>Histogramas</span></div>
+                            <a class="module-link" th:href="@{/login}">Explorar módulo <span>→</span></a>
+                        </div>
+                    </article>
+
+                    <article class="module-card module-purple reveal reveal-delay-1">
+                        <div class="module-art">
+                            <span class="module-number">02</span>
+                            <svg viewBox="0 0 170 105" aria-hidden="true"><path d="M85 10v84M25 52h120" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="57" y="31" width="56" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M43 52h14m56 0h14M85 20v11m0 42v12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="52" r="5"/><circle cx="145" cy="52" r="5"/><circle cx="85" cy="10" r="5"/><circle cx="85" cy="94" r="5"/></svg>
+                        </div>
+                        <div class="module-content"><span class="module-kicker">MÓDULO 2 · ANÁLISIS</span><h3>Estadística descriptiva</h3><p>Resume conjuntos de datos e interpreta su tendencia central, posición y variabilidad.</p>
+                            <div class="topic-list"><span>Medidas de tendencia central</span><span>Cuartiles y percentiles</span><span>Varianza y desviación estándar</span></div>
+                            <a class="module-link" th:href="@{/login}">Explorar módulo <span>→</span></a>
+                        </div>
+                    </article>
+
+                    <article class="module-card module-teal reveal reveal-delay-2">
+                        <div class="module-art">
+                            <span class="module-number">03</span>
+                            <svg viewBox="0 0 170 105" aria-hidden="true"><g transform="translate(30 17) rotate(-12 35 30)"><rect x="0" y="0" width="65" height="58" rx="13" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="17" cy="15" r="4"/><circle cx="48" cy="15" r="4"/><circle cx="33" cy="29" r="4"/><circle cx="17" cy="44" r="4"/><circle cx="48" cy="44" r="4"/></g><g transform="translate(88 29) rotate(12 30 25)"><rect x="0" y="0" width="58" height="53" rx="12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="14" r="4"/><circle cx="42" cy="14" r="4"/><circle cx="29" cy="27" r="4"/><circle cx="16" cy="40" r="4"/><circle cx="42" cy="40" r="4"/></g></svg>
+                        </div>
+                        <div class="module-content"><span class="module-kicker">MÓDULO 3 · PROBABILIDAD</span><h3>Fundamentos de probabilidad</h3><p>Estudia situaciones aleatorias y comprende las reglas para calcular probabilidades.</p>
+                            <div class="topic-list"><span>Combinatoria</span><span>Reglas de probabilidad</span><span>Teoría de conjuntos</span></div>
+                            <a class="module-link" th:href="@{/login}">Explorar módulo <span>→</span></a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="method-section" id="metodologia">
+            <div class="section-shell method-shell">
+                <div class="method-copy reveal"><span class="section-label light-label">TU APRENDIZAJE, A TU RITMO</span><h2>Entender. Practicar.<br><em>Avanzar.</em></h2><p>Una experiencia que combina recursos académicos, actividades y seguimiento para que cada concepto tenga un propósito.</p><a class="button button-white" th:href="@{/registro}">Quiero comenzar <span>→</span></a></div>
+                <div class="method-steps reveal reveal-delay">
+                    <div class="method-step"><span>01</span><div><b>Aprende con recursos guiados</b><small>Consulta explicaciones, lecturas y materiales de cada tema.</small></div><i>↗</i></div>
+                    <div class="method-step"><span>02</span><div><b>Comprueba tu comprensión</b><small>Desarrolla actividades para reforzar los conceptos.</small></div><i>↗</i></div>
+                    <div class="method-step"><span>03</span><div><b>Haz seguimiento a tu avance</b><small>Visualiza tu progreso por módulo y por sesión.</small></div><i>↗</i></div>
+                </div>
+                <div class="method-decoration">Σ</div>
+            </div>
+        </section>
+
+        <section class="section tools-section section-shell" id="herramientas">
+            <div class="section-heading centered reveal"><div><span class="section-label">UN ENTORNO INTEGRAL</span><h2>Herramientas para acompañar tu proceso</h2><p>Todo lo necesario para estudiar, resolver inquietudes y mantener organizado tu aprendizaje.</p></div></div>
+            <div class="tools-grid">
+                <article class="tool-card reveal"><span class="tool-icon tool-ai">✳</span><div><h3>Asistente con inteligencia artificial</h3><p>Un apoyo para formular preguntas, aclarar conceptos y reforzar los temas del curso.</p><a th:href="@{/login}">Conocer el asistente <span>→</span></a></div><span class="tool-index">01</span></article>
+                <article class="tool-card reveal reveal-delay-1"><span class="tool-icon tool-progress">▥</span><div><h3>Seguimiento del aprendizaje</h3><p>Consulta el avance alcanzado en cada módulo y revisa tus sesiones completadas.</p><a th:href="@{/login}">Ver seguimiento <span>→</span></a></div><span class="tool-index">02</span></article>
+                <article class="tool-card reveal reveal-delay-2"><span class="tool-icon tool-forum">◎</span><div><h3>Foro académico</h3><p>Comparte preguntas, participa en conversaciones y construye conocimiento.</p><a th:href="@{/login}">Ir al foro <span>→</span></a></div><span class="tool-index">03</span></article>
+                <article class="tool-card reveal"><span class="tool-icon tool-certificate">◇</span><div><h3>Certificado digital</h3><p>Obtén un comprobante digital cuando cumplas los requisitos de finalización.</p><a th:href="@{/login}">Ver mi certificado <span>→</span></a></div><span class="tool-index">04</span></article>
+            </div>
+        </section>
+
+        <section class="cta-section section-shell">
+            <div class="cta-card reveal">
+                <div class="cta-decoration">∑</div>
+                <div><span class="section-label light-label">EMPIEZA HOY</span><h2>Da el siguiente paso en tu formación.</h2><p>Accede a los contenidos y comienza a desarrollar tus habilidades estadísticas.</p></div>
+                <a class="button button-white" th:href="@{/registro}">Crear mi cuenta <span>→</span></a>
+            </div>
+        </section>
+
+        <section class="section faq-section section-shell" id="preguntas">
+            <div class="faq-intro reveal"><span class="section-label">¿TIENES DUDAS?</span><h2>Preguntas frecuentes</h2><p>Encuentra información básica para comenzar a utilizar la plataforma.</p></div>
+            <div class="faq-list reveal reveal-delay">
+                <details class="faq-item"><summary>¿A quién está dirigida la plataforma?<span>+</span></summary><p>Está orientada a estudiantes que cursan Estadística para Ingenieros y desean fortalecer sus conocimientos mediante recursos digitales.</p></details>
+                <details class="faq-item"><summary>¿Cómo puedo acceder a los módulos?<span>+</span></summary><p>Debes iniciar sesión con tu cuenta. Si aún no tienes una, puedes realizar el registro como estudiante.</p></details>
+                <details class="faq-item"><summary>¿Puedo revisar mi progreso?<span>+</span></summary><p>Sí. Desde tu espacio de estudiante podrás consultar el avance disponible por módulo y por sesión.</p></details>
+                <details class="faq-item"><summary>¿La plataforma cuenta con apoyo de inteligencia artificial?<span>+</span></summary><p>Sí. La plataforma incorpora un asistente con IA como apoyo para resolver inquietudes y reforzar el aprendizaje.</p></details>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-main section-shell">
+            <a class="brand footer-brand" th:href="@{/}"><span class="brand-symbol"><svg viewBox="0 0 48 48" fill="none"><path d="M5 39V28h7v11H5Zm11 0V19h7v20h-7Zm11 0V11h7v28h-7Zm11 0V5h5v34h-5Z" fill="currentColor"/><path d="m4 30 12-8 8 3 9-13 11-6" stroke="#51B8F2" stroke-width="2.7" stroke-linecap="round"/></svg></span><span class="brand-copy">Estadística <strong>para Ingenieros</strong></span></a>
+            <p>Aprender a interpretar datos también es aprender a transformar realidades.</p>
+            <div class="footer-links"><a href="#inicio">Inicio</a><a href="#curso">Curso</a><a href="#herramientas">Herramientas</a><a th:href="@{/login}">Iniciar sesión</a></div>
+        </div>
+        <div class="footer-bottom section-shell"><span>© <span id="current-year">2026</span> Estadística para Ingenieros</span><span>Plataforma educativa</span></div>
+    </footer>
+
+    <button class="back-to-top" type="button" aria-label="Volver arriba">↑</button>
+    <script th:src="@{/js/inicio.js}"></script>
+</body>
+</html>

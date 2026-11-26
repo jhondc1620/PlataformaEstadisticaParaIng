@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moda | Estadística para Ingenieros</title>
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+<link rel="stylesheet" th:href="@{/css/estilos.css}">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#263b53}
+.top-header{height:82px;background:#fff;border-bottom:1px solid #e0e7f0;display:flex;align-items:center;justify-content:space-between;padding:0 32px;width:100%;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:14px;color:#153b70;font-size:21px;font-weight:800}
+.brand-symbol{font-family:Georgia,serif;font-size:36px;font-weight:400;color:#1559ae}
+.header-caption{font-size:13px;color:#71829a}
+.curso-layout{display:grid;grid-template-columns:356px minmax(0,1fr);width:100%;min-height:calc(100vh - 82px);align-items:stretch}
+.barra-lateral{width:100%;min-width:0;background:#fff;border-right:1px solid #dfe7f1;padding:28px 22px;display:flex;flex-direction:column;align-self:stretch}
+.marca{padding:0 12px 22px;border-bottom:1px solid #e7edf5;margin-bottom:24px}
+.marca h2{font-size:17px;line-height:1.35;color:#153b70;margin:0 0 7px}
+.marca p{font-size:12px;color:#8291a5;margin:0}
+.modulo-label{font-size:12px;font-weight:800;letter-spacing:.8px;color:#1764c5;margin:0 12px 10px}
+.nombre-curso{font-size:21px;font-weight:700;line-height:1.35;color:#153b70;margin:0 12px 22px}
+.progreso-contenedor{padding:16px;background:#f7f9fc;border:1px solid #e3eaf3;border-radius:12px;margin-bottom:26px}
+.progreso-textos{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;color:#526681}
+.porcentaje{color:#1764c5;font-size:15px}
+.progreso-fondo{height:9px;background:#e0e8f2;border-radius:20px;overflow:hidden}
+.progreso-relleno{height:100%;width:0;background:#1764c5;border-radius:20px;transition:width .25s}
+.progreso-detalle{font-size:12px;color:#8291a5;margin-top:10px}
+.titulo-navegacion{font-size:12px;font-weight:800;letter-spacing:.7px;color:#8493a8;margin:0 12px 14px}
+.lista-secciones{display:flex;flex-direction:column;gap:5px}
+.item-seccion{width:100%;border:0;background:transparent;color:#53677f;padding:11px 10px;border-radius:9px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;font-size:13px;min-width:0}
+.item-seccion:hover{background:#f3f7fc;color:#1559ae}
+.item-seccion.activa{background:#eaf3ff;color:#1559ae;font-weight:700}
+.item-seccion.completada{color:#16845b}
+.numero-seccion{width:28px;height:28px;min-width:28px;border-radius:8px;background:#edf1f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.item-seccion.activa .numero-seccion{background:#1559ae;color:#fff}
+.item-seccion.completada .numero-seccion{background:#e3f6ed;color:#16845b}
+.estado-check{margin-left:auto;font-weight:800;color:#16845b}
+.material-pdf{margin-top:22px;padding-top:18px;border-top:1px solid #e1e8f1}
+.boton-pdf{display:block;width:100%;padding:14px 12px;border:0;border-radius:9px;background:#168b60;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.boton-pdf:hover{background:#11754f}
+.volver-modulo{display:block;margin:20px 12px 0;padding-top:18px;border-top:1px solid #e1e8f1;color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.contenido-principal{min-width:0;width:100%;max-width:100%;padding:28px 30px 40px;overflow-x:hidden}
+.barra-superior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-width:0}
+.barra-superior a{color:#1559ae;text-decoration:none;font-size:13px;font-weight:700}
+.identificador-curso{font-size:12px;color:#8291a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.encabezado-contenido{width:100%;max-width:100%;background:linear-gradient(120deg,#e5f0ff,#f0f6ff);padding:28px 30px;border:1px solid #dce9fa;border-radius:15px;margin-bottom:22px}
+.etiqueta{color:#1764c5;font-size:11px;font-weight:800;letter-spacing:.8px}
+.encabezado-contenido h1{color:#153b70;font-size:29px;margin:10px 0}
+.encabezado-contenido p{color:#526b8c;font-size:14px;line-height:1.75;max-width:850px;margin:0}
+.seccion-contenido{display:none;min-width:0;width:100%;max-width:100%}
+.seccion-contenido.activa{display:block}
+.tarjeta-contenido{width:100%;max-width:100%;background:#fff;border:1px solid #e2e9f2;border-radius:14px;padding:26px;margin-bottom:18px;box-shadow:0 3px 12px rgba(30,64,110,.03);overflow-wrap:anywhere}
+.titulo-seccion{color:#153b70;font-size:21px;margin:0 0 15px}
+.subtitulo{color:#214c7d;font-size:16px;margin:22px 0 10px}
+.texto{color:#526681;font-size:14px;line-height:1.85}
+.lista-contenido{color:#526681;font-size:14px;line-height:1.9;padding-left:22px}
+.recuadro-info{background:#edf5ff;border-left:4px solid #1764c5;padding:16px 18px;border-radius:8px;margin:18px 0}
+.recuadro-info p{color:#365778;font-size:13px;line-height:1.7;margin:0}
+.recuadro-ejemplo{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:10px;padding:18px;margin:18px 0}
+.recuadro-ejemplo h4{color:#1559ae;margin:0 0 10px;font-size:14px}
+.formula{max-width:100%;background:#f3f7fc;border:1px solid #e0e9f5;border-radius:10px;padding:18px;margin:16px 0;text-align:center;color:#153b70;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.formula small{display:block;color:#687991;font-size:12px;font-weight:400;margin-top:9px}
+.tabla-contenedor{width:100%;max-width:100%;overflow-x:auto;margin:18px 0}
+.tabla-curso{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;text-align:center}
+.tabla-curso th{background:#edf4fc;color:#214c7d;padding:12px;border:1px solid #dfe8f2}
+.tabla-curso td{color:#526681;padding:11px;border:1px solid #e5ebf3}
+.simulador{background:#f8fafd;border:1px solid #dfe8f3;border-radius:12px;padding:20px;margin-top:18px}
+.simulador label{display:block;color:#315174;font-size:13px;font-weight:700;margin-bottom:9px}
+.simulador input{width:100%;max-width:100%;padding:12px;border:1px solid #d7e1ed;border-radius:8px;font-size:14px;margin-bottom:12px}
+.boton-accion,.boton-secundario{border-radius:8px;padding:11px 17px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-accion{border:0;background:#1559ae;color:#fff}
+.boton-secundario{border:1px solid #d6e2f0;background:#fff;color:#315174}
+.resultado-simulador{display:none;margin-top:18px;background:#eaf5ff;border:1px solid #d4e7fb;border-radius:10px;padding:18px}
+.resultado-simulador.visible{display:block}
+.resultado-simulador h4{color:#1559ae;margin:0 0 12px}
+.resultado-dato{display:inline-block;margin:5px 15px 5px 0;color:#526681;font-size:13px}
+.resultado-dato strong{color:#153b70}
+.pregunta{border:1px solid #e2e9f2;border-radius:10px;padding:18px;margin-bottom:15px;break-inside:avoid}
+.pregunta h4{color:#214c7d;font-size:14px;line-height:1.6;margin:0 0 12px}
+.opcion{display:flex;align-items:flex-start;gap:9px;color:#526681;font-size:13px;padding:7px 0;cursor:pointer}
+.opcion input{margin-top:2px;accent-color:#1559ae}
+.resultado-evaluacion{display:none;padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #d5e6f9;margin-top:18px}
+.resultado-evaluacion.visible{display:block}
+.resultado-evaluacion h3{color:#1559ae;margin-top:0}
+.retroalimentacion{font-size:13px;line-height:1.7;margin-top:12px}
+.navegacion-inferior{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+.boton-anterior,.boton-siguiente,.boton-completar{padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.boton-anterior{border:1px solid #d7e1ed;background:#fff;color:#315174}
+.boton-siguiente{border:0;background:#1559ae;color:#fff}
+.boton-completar{border:1px solid #16845b;background:#e7f7ef;color:#16845b}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mensaje-guardado{color:#16845b;font-size:12px;min-height:18px;margin-top:8px}
+@media(max-width:900px){.curso-layout{grid-template-columns:300px minmax(0,1fr)}.contenido-principal{padding:22px 18px}}
+@media(max-width:700px){.top-header{height:auto;min-height:68px;padding:12px 16px}.brand{font-size:16px}.brand-symbol{font-size:28px}.header-caption{display:none}.curso-layout{display:block}.barra-lateral{border-right:0;border-bottom:1px solid #dfe7f1;padding:20px 16px}.lista-secciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.contenido-principal{padding:20px 14px}.encabezado-contenido{padding:22px}.encabezado-contenido h1{font-size:24px}.tarjeta-contenido{padding:19px}.navegacion-inferior{flex-wrap:wrap}.navegacion-inferior button{flex:1}.identificador-curso{display:none}}
+@media print{
+@page{size:A4;margin:1.7cm}
+html,body{width:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;color:#222!important;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top-header,.barra-lateral,.barra-superior,.navegacion-inferior,.mensaje-guardado{display:none!important}
+.curso-layout{display:block!important;min-height:0!important;width:100%!important}
+.contenido-principal{display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important}
+.encabezado-contenido{display:block!important;background:#fff!important;border:0!important;border-bottom:2px solid #1559ae!important;border-radius:0!important;padding:0 0 16px!important;margin-bottom:22px!important}
+.encabezado-contenido h1{font-size:24pt!important;color:#153b70!important}
+.encabezado-contenido p,.texto,.lista-contenido{color:#333!important}
+.seccion-contenido,.seccion-contenido.activa{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;width:100%!important;max-width:none!important;margin-bottom:22px!important}
+.tarjeta-contenido{display:block!important;width:100%!important;max-width:none!important;background:#fff!important;box-shadow:none!important;border:1px solid #ddd!important;padding:17px!important;margin-bottom:16px!important;overflow:visible!important}
+.titulo-seccion,.subtitulo,h1,h2,h3,h4{break-after:avoid}
+.formula,.recuadro-info,.recuadro-ejemplo,.pregunta{break-inside:avoid}
+.formula{background:#f4f7fb!important;color:#153b70!important;border:1px solid #d5dfeb!important}
+.recuadro-info{background:#f0f5fb!important;border-left:4px solid #1559ae!important}
+.tabla-contenedor{overflow:visible!important}
+.tabla-curso{min-width:0!important;width:100%!important}
+.tabla-curso th{background:#eaf1fa!important;color:#153b70!important}
+.tabla-curso td{color:#333!important}
+.simulador input,.simulador button,.simulador #errorMedia,.boton-accion,.boton-secundario{display:none!important}
+.resultado-simulador:not(.visible){display:none!important}
+.pregunta input{display:none!important}
+.opcion{display:block!important;color:#333!important}
+.resultado-evaluacion{display:block!important}
+button,a{display:none!important}
+}
+</style>
+</head><body>
+<header class="top-header"><div class="brand"><span class="brand-symbol">∑</span><span>Estadística para Ingenieros</span></div><span class="header-caption">Plataforma educativa</span></header>
+<div class="curso-layout"><aside class="barra-lateral"><div class="marca"><h2>Estadística para Ingenieros</h2><p>Plataforma educativa</p></div><div class="modulo-label">MÓDULO 2 · Estadística Descriptiva</div><div class="nombre-curso">Moda</div>
+<div class="progreso-contenedor"><div class="progreso-textos"><span>Progreso del curso</span><span class="porcentaje" id="porcentaje">0%</span></div><div class="progreso-fondo"><div class="progreso-relleno" id="barraProgreso"></div></div><div class="progreso-detalle" id="detalleProgreso">0 de 10 secciones completadas</div></div>
+<div class="titulo-navegacion">CONTENIDO DEL CURSO</div><nav class="lista-secciones" id="listaSecciones"><button class="item-seccion activa" data-ir="0"><span class="numero-seccion">01</span>Introducción<span class="estado-check"></span></button>
+<button class="item-seccion" data-ir="1"><span class="numero-seccion">02</span>Concepto de moda<span class="estado-check"></span></button>
+<button class="item-seccion" data-ir="2"><span class="numero-seccion">03</span>Tipos de moda<span class="estado-check"></span></button>
+<button class="item-seccion" data-ir="3"><span class="numero-seccion">04</span>Moda en datos no agrupados<span class="estado-check"></span></button>
+<button class="item-seccion" data-ir="4"><span class="numero-seccion">05</span>Moda con tablas de frecuencia<span class="estado-check"></span></button>
+<button class="item-seccion" data-ir="5"><span class="numero-seccion">06</span>Moda en datos agrupados<span class="estado-check"></span></button>
+<button class="item-seccion" data-ir="6"><span class="numero-seccion">07</span>Interpretación y características<span class="estado-check"></span></button>
+<button class="item-seccion" data-ir="7"><span class="numero-seccion">08</span>Ejemplos resueltos<span class="estado-check"></span></button>
+<button class="item-seccion" data-ir="8"><span class="numero-seccion">09</span>Laboratorio interactivo<span class="estado-check"></span></button>
+<button class="item-seccion" data-ir="9"><span class="numero-seccion">10</span>Evaluación<span class="estado-check"></span></button></nav>
+<div class="material-pdf"><button type="button" class="boton-pdf" onclick="window.print()">▤ Descargar material PDF</button></div><a th:href="@{/modulos/2}" class="volver-modulo">← Volver al Módulo 2</a></aside>
+<main class="contenido-principal"><div class="barra-superior"><a th:href="@{/modulos/2}">← Volver al Módulo 2</a><span class="identificador-curso">Módulo 2 · Estadística Descriptiva</span></div>
+<section class="encabezado-contenido"><span class="etiqueta">UNIDAD DE APRENDIZAJE · 02</span><h1>Moda</h1><p>Aprende a identificar e interpretar el valor o categoría que aparece con mayor frecuencia en un conjunto de datos, utilizando ejemplos, tablas de frecuencia y simulaciones interactivas.</p></section>
+
+<section class="seccion-contenido activa" data-seccion="introduccion"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">1. Introducción a la moda</h2>
+<p class="texto">En estadística, además de conocer el promedio o el valor central, es importante identificar qué dato aparece con mayor frecuencia. Para ello se utiliza la <strong>moda</strong>, una medida de tendencia central que permite reconocer el valor más común de un conjunto.</p>
+<div class="recuadro-info"><p><strong>Pregunta orientadora:</strong> Si en un grupo de estudiantes la talla de calzado que más se repite es 39, ¿qué información nos proporciona ese resultado?</p></div>
+<h3 class="subtitulo">Objetivo de aprendizaje</h3><p class="texto">Identificar, calcular e interpretar la moda en conjuntos de datos cualitativos y cuantitativos, mediante observaciones individuales y tablas de frecuencia, para reconocer los valores de mayor recurrencia.</p>
+<h3 class="subtitulo">Al finalizar este curso podrás:</h3><ul class="lista-contenido"><li>Explicar el concepto de moda y su utilidad.</li><li>Distinguir conjuntos unimodales, bimodales, multimodales y amodales.</li><li>Encontrar la moda en datos no agrupados y tablas de frecuencia.</li><li>Estimar la moda en distribuciones agrupadas en intervalos.</li><li>Interpretar resultados en situaciones cotidianas y profesionales.</li></ul>
+</div></section>
+<section class="seccion-contenido" data-seccion="concepto"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">2. Concepto de moda</h2><p class="texto">La <strong>moda (Mo)</strong> es el valor o la categoría que presenta la mayor frecuencia dentro de un conjunto de datos. En otras palabras, es el dato que más veces se repite.</p>
+<div class="recuadro-ejemplo"><h4>Ejemplo sencillo</h4><p class="texto">En el conjunto 2, 3, 3, 4, 5, 3, 6, el número 3 aparece tres veces, más que cualquier otro valor. Por tanto, la moda es 3.</p><div class="formula">Mo = 3</div></div>
+<h3 class="subtitulo">¿Para qué sirve?</h3><ul class="lista-contenido"><li>Identificar el valor más frecuente de una variable.</li><li>Reconocer preferencias o comportamientos predominantes.</li><li>Analizar categorías más comunes en datos cualitativos.</li><li>Complementar el análisis de la media y la mediana.</li></ul>
+<div class="recuadro-info"><p>A diferencia de la media, la moda no requiere sumar ni dividir los datos. Basta con identificar cuál valor o categoría tiene la frecuencia más alta.</p></div></div></section>
+<section class="seccion-contenido" data-seccion="tipos"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">3. Tipos de distribución según la moda</h2><p class="texto">Un conjunto puede presentar una o varias modas, o incluso no tener una moda claramente definida.</p>
+<h3 class="subtitulo">Distribución unimodal</h3><p class="texto">Tiene una sola moda. Ejemplo: 2, 3, 3, 4, 5. La moda es 3.</p>
+<h3 class="subtitulo">Distribución bimodal</h3><p class="texto">Tiene dos valores con la misma frecuencia máxima. Ejemplo: 1, 1, 2, 3, 3, 4. Las modas son 1 y 3.</p>
+<h3 class="subtitulo">Distribución multimodal</h3><p class="texto">Presenta tres o más valores que comparten la frecuencia máxima. Ejemplo: 2, 2, 4, 4, 6, 6, 8. Las modas son 2, 4 y 6.</p>
+<h3 class="subtitulo">Distribución amodal</h3><p class="texto">No presenta un valor que se repita más que los demás. Ejemplo: 1, 2, 3, 4, 5. Todos aparecen una sola vez.</p>
+<div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Tipo</th><th>Características</th><th>Ejemplo</th></tr></thead><tbody><tr><td>Unimodal</td><td>Una moda</td><td>2, 3, 3, 4</td></tr><tr><td>Bimodal</td><td>Dos modas</td><td>1, 1, 2, 3, 3</td></tr><tr><td>Multimodal</td><td>Tres o más modas</td><td>2, 2, 4, 4, 6, 6</td></tr><tr><td>Amodal</td><td>Sin repetición predominante</td><td>1, 2, 3, 4</td></tr></tbody></table></div>
+</div></section>
+<section class="seccion-contenido" data-seccion="datos-no-agrupados"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">4. Moda en datos no agrupados</h2><p class="texto">Cuando los datos se presentan individualmente, la moda se obtiene contando cuántas veces aparece cada valor y seleccionando el que tenga mayor frecuencia.</p>
+<h3 class="subtitulo">Procedimiento</h3><ol class="lista-contenido"><li>Identificar todos los valores del conjunto.</li><li>Contar cuántas veces aparece cada valor.</li><li>Comparar las frecuencias.</li><li>Seleccionar el valor o los valores con frecuencia máxima.</li></ol>
+<h3 class="subtitulo">Ejemplo resuelto</h3><p class="texto">Número de libros leídos por siete estudiantes: 2, 3, 2, 4, 3, 2, 5.</p>
+<div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Valor</th><th>Frecuencia</th></tr></thead><tbody><tr><td>2</td><td>3</td></tr><tr><td>3</td><td>2</td></tr><tr><td>4</td><td>1</td></tr><tr><td>5</td><td>1</td></tr></tbody></table></div>
+<div class="formula">Mo = 2<small>El valor 2 aparece tres veces, la frecuencia más alta.</small></div>
+</div></section>
+<section class="seccion-contenido" data-seccion="frecuencias"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">5. Moda en tablas de frecuencia</h2><p class="texto">Cuando los datos están organizados en una tabla de frecuencias, la moda corresponde al valor (o categoría) cuya frecuencia absoluta es la mayor.</p>
+<h3 class="subtitulo">Ejemplo</h3><p class="texto">Se preguntó a un grupo de personas cuál es su medio de transporte habitual.</p>
+<div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Medio de transporte</th><th>Frecuencia (f)</th></tr></thead><tbody><tr><td>Bus</td><td>12</td></tr><tr><td>Motocicleta</td><td>8</td></tr><tr><td>Bicicleta</td><td>5</td></tr><tr><td>Automóvil</td><td>10</td></tr><tr><th>Total</th><th>35</th></tr></tbody></table></div>
+<div class="recuadro-info"><p><strong>Resultado:</strong> la moda es Bus, porque es la categoría con mayor frecuencia (12 personas). La moda también puede calcularse para variables cualitativas, aunque no sean numéricas.</p></div>
+</div></section>
+<section class="seccion-contenido" data-seccion="agrupados"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">6. Moda en datos agrupados en intervalos</h2><p class="texto">Cuando los datos cuantitativos se agrupan en intervalos, no siempre es posible identificar el valor exacto más repetido. En ese caso se estima la moda utilizando la clase modal, que es el intervalo con mayor frecuencia.</p>
+<div class="formula">Mo = Lᵢ + [d₁ / (d₁ + d₂)] · h<small>Fórmula aproximada de la moda para datos agrupados</small></div>
+<ul class="lista-contenido"><li><strong>Lᵢ:</strong> límite inferior real de la clase modal.</li><li><strong>d₁:</strong> frecuencia de la clase modal menos la frecuencia de la clase anterior.</li><li><strong>d₂:</strong> frecuencia de la clase modal menos la frecuencia de la clase siguiente.</li><li><strong>h:</strong> amplitud del intervalo.</li></ul>
+<h3 class="subtitulo">Ejemplo ilustrativo</h3><div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Intervalo</th><th>Frecuencia</th></tr></thead><tbody><tr><td>10 – 20</td><td>4</td></tr><tr><td>20 – 30</td><td>7</td></tr><tr><td>30 – 40</td><td>12</td></tr><tr><td>40 – 50</td><td>8</td></tr><tr><td>50 – 60</td><td>3</td></tr></tbody></table></div>
+<p class="texto">La clase modal es 30–40, porque tiene la frecuencia más alta (12). Usando límite inferior 30, d₁ = 12 − 7 = 5, d₂ = 12 − 8 = 4 y h = 10:</p><div class="formula">Mo = 30 + [5 / (5 + 4)] · 10 ≈ 35,56</div>
+<p class="texto">La moda estimada es aproximadamente 35,56. El resultado es una estimación dentro de la clase modal.</p>
+</div></section>
+<section class="seccion-contenido" data-seccion="interpretacion"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">7. Interpretación y características de la moda</h2><p class="texto">La moda debe interpretarse de acuerdo con la variable y el contexto del estudio. Indica cuál es el dato o categoría más frecuente, pero no necesariamente describe todos los valores del conjunto.</p>
+<h3 class="subtitulo">Ventajas</h3><ul class="lista-contenido"><li>Es fácil de identificar y comprender.</li><li>Puede utilizarse con datos cualitativos y cuantitativos.</li><li>No se ve afectada directamente por valores extremos.</li><li>Puede representar una categoría predominante.</li></ul>
+<h3 class="subtitulo">Limitaciones</h3><ul class="lista-contenido"><li>Puede no existir una moda única.</li><li>En algunos conjuntos puede haber varias modas.</li><li>No utiliza todos los valores para su cálculo.</li><li>Puede cambiar si cambia la frecuencia de los datos.</li></ul>
+<div class="recuadro-ejemplo"><h4>Interpretación contextual</h4><p class="texto">Si la talla de camiseta más solicitada en una tienda es M, la moda es M. Esto ayuda a identificar la talla con mayor demanda, pero no significa que todos los clientes utilicen esa talla.</p></div>
+</div></section>
+<section class="seccion-contenido" data-seccion="ejemplos"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">8. Ejemplos resueltos</h2>
+<h3 class="subtitulo">Ejemplo 1. Preferencia de color</h3><p class="texto">En una encuesta se registraron las respuestas: azul, rojo, azul, verde, azul, rojo. La categoría azul aparece tres veces, por lo tanto es la moda.</p><div class="formula">Mo = Azul</div>
+<h3 class="subtitulo">Ejemplo 2. Tiempo de espera</h3><p class="texto">Los tiempos en minutos fueron: 5, 7, 5, 8, 6, 5, 7, 9. El valor 5 aparece tres veces, más que los demás.</p><div class="formula">Mo = 5 minutos</div>
+<h3 class="subtitulo">Ejemplo 3. Distribución bimodal</h3><p class="texto">Para los datos 10, 10, 12, 13, 13, 15, los valores 10 y 13 aparecen dos veces cada uno. Ambos son modas.</p><div class="formula">Mo = 10 y 13</div>
+<h3 class="subtitulo">Ejemplo 4. Sin moda</h3><p class="texto">En el conjunto 2, 4, 6, 8, 10, todos los valores aparecen una sola vez. No existe un valor con frecuencia mayor.</p><div class="formula">Distribución amodal</div>
+</div></section>
+<section class="seccion-contenido" data-seccion="laboratorio"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">9. Laboratorio interactivo: encuentra la moda</h2><p class="texto">Puedes escribir tus propios números o generar un conjunto aleatorio. El simulador contará las frecuencias, identificará la frecuencia máxima y mostrará una o varias modas, o indicará que el conjunto es amodal.</p>
+<div class="simulador"><label for="datosModa">Ingresa datos separados por comas:</label><input type="text" id="datosModa" value="2, 3, 2, 4, 3, 2, 5" placeholder="Ejemplo: 2, 3, 2, 4, 3, 2, 5">
+<div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" class="boton-accion" id="calcularModa">Calcular moda</button><button type="button" class="boton-secundario" id="generarModa">Generar datos aleatorios</button><button type="button" class="boton-secundario" id="limpiarModa">Limpiar</button></div>
+<p id="errorModa" style="color:#c0392b;font-size:12px;margin-top:12px" role="alert"></p>
+<div class="resultado-simulador" id="resultadoModa"><h4>Resultado del análisis</h4><div class="resultado-dato">Cantidad de datos: <strong id="cantidadModa">0</strong></div><div class="resultado-dato">Frecuencia máxima: <strong id="frecuenciaModa">0</strong></div><div class="resultado-dato">Moda: <strong id="valorModa">—</strong></div><div class="tabla-contenedor"><table class="tabla-curso"><thead><tr><th>Valor</th><th>Frecuencia</th></tr></thead><tbody id="tablaFrecuencias"></tbody></table></div><p class="texto" id="interpretacionModa"></p></div>
+</div><div class="recuadro-info"><p><strong>Experimenta:</strong> genera varios conjuntos aleatorios. Luego cambia un número para observar cómo se modifica la frecuencia máxima y la moda. También prueba un conjunto sin valores repetidos.</p></div>
+</div></section>
+<section class="seccion-contenido" data-seccion="evaluacion"><div class="tarjeta-contenido">
+<h2 class="titulo-seccion">10. Evaluación de aprendizaje</h2><p class="texto">Selecciona una respuesta por pregunta y al finalizar consulta tu resultado.</p><form id="formEvaluacion">
+<div class="pregunta"><h4>1. ¿Qué representa la moda?</h4><label class="opcion"><input type="radio" name="p1" value="a">El valor que aparece con mayor frecuencia.</label><label class="opcion"><input type="radio" name="p1" value="b">La suma de todos los datos.</label><label class="opcion"><input type="radio" name="p1" value="c">El valor central de los datos ordenados.</label></div>
+<div class="pregunta"><h4>2. ¿Cuál es la moda del conjunto 2, 4, 2, 5, 3, 2?</h4><label class="opcion"><input type="radio" name="p2" value="a">4</label><label class="opcion"><input type="radio" name="p2" value="b">2</label><label class="opcion"><input type="radio" name="p2" value="c">5</label></div>
+<div class="pregunta"><h4>3. ¿Qué significa que una distribución sea bimodal?</h4><label class="opcion"><input type="radio" name="p3" value="a">No tiene moda.</label><label class="opcion"><input type="radio" name="p3" value="b">Tiene una sola moda.</label><label class="opcion"><input type="radio" name="p3" value="c">Tiene dos valores con frecuencia máxima.</label></div>
+<div class="pregunta"><h4>4. En una tabla de frecuencias, ¿cómo se identifica la moda?</h4><label class="opcion"><input type="radio" name="p4" value="a">Seleccionando el valor con mayor frecuencia.</label><label class="opcion"><input type="radio" name="p4" value="b">Sumando todas las frecuencias y dividiendo entre dos.</label><label class="opcion"><input type="radio" name="p4" value="c">Seleccionando el valor menor.</label></div>
+<div class="pregunta"><h4>5. En datos agrupados por intervalos, ¿cómo se llama el intervalo de mayor frecuencia?</h4><label class="opcion"><input type="radio" name="p5" value="a">Intervalo medio.</label><label class="opcion"><input type="radio" name="p5" value="b">Clase modal.</label><label class="opcion"><input type="radio" name="p5" value="c">Intervalo acumulado.</label></div>
+<button type="submit" class="boton-accion">Calificar evaluación</button> <button type="button" class="boton-secundario" id="reiniciarEvaluacion">Reiniciar respuestas</button></form>
+<div class="resultado-evaluacion" id="resultadoEvaluacion"><h3 id="calificacionTexto">Resultado</h3><p class="texto" id="detalleEvaluacion"></p><div class="retroalimentacion" id="retroalimentacion"></div></div>
+</div></section>
+
+<div class="navegacion-inferior"><button type="button" class="boton-anterior" id="anterior">← Anterior</button><button type="button" class="boton-completar" id="marcarCompletado">✓ Marcar como completado</button><button type="button" class="boton-siguiente" id="siguiente">Siguiente →</button></div><p class="mensaje-guardado" id="mensajeGuardado" role="status" aria-live="polite"></p></main></div>
+
+<script th:inline="none">
+(function(){"use strict";
+const TEMA="moda";const API="/api/progreso/"+TEMA;const IDS=["introduccion","concepto","tipos","datos-no-agrupados","frecuencias","agrupados","interpretacion","ejemplos","laboratorio","evaluacion"];
+let actual=0,completadas=[],guardando=false;const csrf=document.querySelector('meta[name="_csrf"]')?.content;const csrfHeader=document.querySelector('meta[name="_csrf_header"]')?.content;const secciones=[...document.querySelectorAll('.seccion-contenido')];const botones=[...document.querySelectorAll('.item-seccion')];const mensaje=document.getElementById('mensajeGuardado');
+function actualizar(){let n=completadas.length;document.getElementById('porcentaje').textContent=Math.round(n/10*100)+'%';document.getElementById('barraProgreso').style.width=(n/10*100)+'%';document.getElementById('detalleProgreso').textContent=n+' de 10 secciones completadas';botones.forEach((b,i)=>{let ok=completadas.includes(IDS[i]);b.classList.toggle('completada',ok);b.querySelector('.estado-check').textContent=ok?'✓':'';});}
+function mostrar(i){if(i<0||i>=10)return;actual=i;secciones.forEach((s,j)=>s.classList.toggle('activa',j===i));botones.forEach((b,j)=>b.classList.toggle('activa',j===i));document.getElementById('anterior').disabled=i===0;document.getElementById('siguiente').disabled=i===9;let done=completadas.includes(IDS[i]);let b=document.getElementById('marcarCompletado');b.disabled=done;b.textContent=done?'✓ Sección completada':'✓ Marcar como completado';mensaje.textContent='';actualizar();window.scrollTo({top:0,behavior:'smooth'});}
+async function guardar(){let h={'Content-Type':'application/json'};if(csrf&&csrfHeader)h[csrfHeader]=csrf;let r=await fetch(API,{method:'PUT',headers:h,credentials:'same-origin',body:JSON.stringify({activa:IDS[actual],completadas})});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
+async function completar(){if(guardando)return;if(completadas.includes(IDS[actual])){if(actual<9)mostrar(actual+1);return;}guardando=true;let prev=[...completadas],indiceAnterior=actual,b=document.getElementById('marcarCompletado'),n=document.getElementById('siguiente');b.disabled=n.disabled=true;mensaje.textContent='Guardando progreso...';completadas=[...completadas,IDS[actual]];actual=Math.min(actual+1,9);actualizar();try{await guardar();mensaje.textContent='Progreso guardado correctamente.';mostrar(actual);}catch(e){completadas=prev;actual=indiceAnterior;actualizar();mostrar(actual);mensaje.textContent='No fue posible guardar el progreso. Intenta nuevamente.';console.error(e);}finally{guardando=false;b.disabled=completadas.includes(IDS[actual]);n.disabled=actual===9;}}
+botones.forEach(b=>b.addEventListener('click',()=>mostrar(Number(b.dataset.ir))));document.getElementById('anterior').addEventListener('click',()=>mostrar(actual-1));document.getElementById('siguiente').addEventListener('click',completar);document.getElementById('marcarCompletado').addEventListener('click',completar);
+async function cargar(){try{let r=await fetch(API,{credentials:'same-origin'});if(!r.ok)throw Error('GET '+r.status);let d=await r.json();completadas=Array.isArray(d.completadas)?[...new Set(d.completadas.filter(x=>IDS.includes(x)))]:[];let i=IDS.indexOf(d.activa);if(i>=0)actual=i;}catch(e){console.error(e);mensaje.textContent='No se pudo consultar el progreso guardado.';}actualizar();mostrar(actual);}
+function analizar(){let error=document.getElementById('errorModa'),box=document.getElementById('resultadoModa');error.textContent='';let raw=document.getElementById('datosModa').value.trim();if(!raw){error.textContent='Ingresa al menos un dato.';box.classList.remove('visible');return;}let vals=raw.split(',').map(x=>x.trim()).map(x=>Number(x.replace(',','.')));if(vals.some(x=>!Number.isFinite(x))){error.textContent='Revisa los datos: utiliza números separados por comas.';box.classList.remove('visible');return;}let map=new Map();vals.forEach(v=>map.set(v,(map.get(v)||0)+1));let max=Math.max(...map.values());let modes=[...map.entries()].filter(([v,f])=>f===max).map(([v])=>v);let sorted=[...map.entries()].sort((a,b)=>a[0]-b[0]);document.getElementById('cantidadModa').textContent=vals.length;document.getElementById('frecuenciaModa').textContent=max;document.getElementById('valorModa').textContent=max===1?'No hay moda (amodal)':modes.join(', ');document.getElementById('tablaFrecuencias').innerHTML=sorted.map(([v,f])=>'<tr><td>'+v+'</td><td>'+f+'</td></tr>').join('');let txt=max===1?'Todos los valores aparecen una sola vez. El conjunto es amodal.':modes.length===1?'La moda es '+modes[0]+', porque aparece '+max+' veces.': 'El conjunto es multimodal: los valores '+modes.join(', ')+' comparten la frecuencia máxima de '+max+'.';document.getElementById('interpretacionModa').textContent=txt;box.classList.add('visible');}
+document.getElementById('calcularModa').addEventListener('click',analizar);document.getElementById('generarModa').addEventListener('click',()=>{let count=8+Math.floor(Math.random()*8);let arr=Array.from({length:count},()=>Math.floor(Math.random()*10)+1);document.getElementById('datosModa').value=arr.join(', ');analizar();});document.getElementById('limpiarModa').addEventListener('click',()=>{document.getElementById('datosModa').value='';document.getElementById('resultadoModa').classList.remove('visible');document.getElementById('errorModa').textContent='';});
+const keys={p1:'a',p2:'b',p3:'c',p4:'a',p5:'b'};const explain=['La moda es el valor o categoría que presenta la mayor frecuencia.','El 2 aparece tres veces, más que cualquier otro valor.','Bimodal significa que dos valores comparten la frecuencia máxima.','En una tabla se selecciona el valor o categoría con mayor frecuencia.','La clase modal es el intervalo con la frecuencia más alta.'];document.getElementById('formEvaluacion').addEventListener('submit',e=>{e.preventDefault();let score=0,html='';for(let i=1;i<=5;i++){let s=document.querySelector('input[name="p'+i+'"]:checked');if(!s){document.getElementById('resultadoEvaluacion').classList.add('visible');document.getElementById('calificacionTexto').textContent='Evaluación incompleta';document.getElementById('detalleEvaluacion').textContent='Responde las cinco preguntas antes de calificar.';document.getElementById('retroalimentacion').innerHTML='';return;}let ok=s.value===keys['p'+i];if(ok)score++;html+='<p><strong>Pregunta '+i+':</strong> '+(ok?'Correcta. ':'Incorrecta. ')+explain[i-1]+'</p>';}document.getElementById('calificacionTexto').textContent='Calificación: '+(score).toFixed(1)+' / 5.0';document.getElementById('detalleEvaluacion').textContent='Respuestas correctas: '+score+' de 5.';document.getElementById('retroalimentacion').innerHTML=html;document.getElementById('resultadoEvaluacion').classList.add('visible');});document.getElementById('reiniciarEvaluacion').addEventListener('click',()=>{document.getElementById('formEvaluacion').reset();document.getElementById('resultadoEvaluacion').classList.remove('visible');});cargar();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de documentos | Estadística para Ingenieros</title>
+
+    <link rel="stylesheet" th:href="@{/css/gestion-documentos.css}">
+
+</head>
+
+<body class="gd-body">
+
+
+
+<div class="gd-shell">
+
+    <header class="gd-topbar">
+
+        <a th:if="${esDocente}" th:href="@{/docente/dashboard}" class="gd-back">
+
+            <span aria-hidden="true">←</span> Volver al panel
+
+        </a>
+
+        <a th:unless="${esDocente}" th:href="@{/dashboard}" class="gd-back">
+
+            <span aria-hidden="true">←</span> Volver al panel
+
+        </a>
+
+        <div class="gd-brand">
+
+            <span class="gd-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+
+            <span>Estadística <small>para Ingenieros</small></span>
+
+        </div>
+
+    </header>
+
+
+
+    <main class="gd-main">
+
+        <section class="gd-hero">
+
+            <div>
+
+                <span class="gd-eyebrow">RECURSOS DE APRENDIZAJE</span>
+
+                <h1>Gestión de documentos</h1>
+
+                <p>Consulta y organiza los materiales PDF compartidos por los docentes.</p>
+
+            </div>
+
+            <div class="gd-hero-icon" aria-hidden="true">
+
+                <span class="gd-file-shape">PDF</span>
+
+            </div>
+
+        </section>
+
+
+
+        <div class="gd-alert gd-alert-success" th:if="${mensaje}" role="status">
+
+            <span class="gd-alert-icon">✓</span><p th:text="${mensaje}"></p>
+
+        </div>
+
+        <div class="gd-alert gd-alert-error" th:if="${error}" role="alert">
+
+            <span class="gd-alert-icon">!</span><p th:text="${error}"></p>
+
+        </div>
+
+
+
+        <section class="gd-upload-panel" th:if="${esDocente}">
+
+            <div class="gd-section-heading">
+
+                <div>
+
+                    <span class="gd-eyebrow">BIBLIOTECA DE RECURSOS</span>
+
+                    <h2>Publicar un documento</h2>
+
+                    <p>Comparte material de apoyo en formato PDF con tus estudiantes.</p>
+
+                </div>
+
+                <span class="gd-upload-symbol" aria-hidden="true">＋</span>
+
+            </div>
+
+
+
+            <form class="gd-upload-form" th:action="@{/docente/documentos/subir}"
+
+                  method="POST" enctype="multipart/form-data">
+
+                <div class="gd-field gd-field-wide">
+
+                    <label for="gd-titulo">Título del documento <span>*</span></label>
+
+                    <input id="gd-titulo" type="text" name="titulo"
+
+                           placeholder="Ej. Guía de estadística descriptiva"
+
+                           maxlength="150" required>
+
+                </div>
+
+                <div class="gd-field gd-field-wide">
+
+                    <label for="gd-descripcion">Descripción</label>
+
+                    <textarea id="gd-descripcion" name="descripcion"
+
+                              placeholder="Escribe una breve descripción del contenido..."
+
+                              maxlength="1000" rows="3"></textarea>
+
+                </div>
+
+                <div class="gd-field gd-field-wide">
+
+                    <label for="gd-archivo">Seleccionar archivo PDF <span>*</span></label>
+
+                    <label class="gd-file-drop" for="gd-archivo">
+
+                        <span class="gd-file-upload-icon" aria-hidden="true">↑</span>
+
+                        <span class="gd-file-drop-copy">
+
+                            <strong>Haz clic para seleccionar tu PDF</strong>
+
+                            <small>Formato permitido: PDF</small>
+
+                            <em id="gd-file-name">Ningún archivo seleccionado</em>
+
+                        </span>
+
+                        <span class="gd-file-badge">.PDF</span>
+
+                    </label>
+
+                    <input class="gd-file-input" id="gd-archivo" type="file" name="archivo"
+
+                           accept=".pdf,application/pdf" required>
+
+                </div>
+
+                <div class="gd-upload-footer">
+
+                    <span>Los campos marcados con * son obligatorios.</span>
+
+                    <button type="submit" class="gd-button gd-button-primary">
+
+                        <span aria-hidden="true">↑</span> Publicar documento
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+
+        <section class="gd-library">
+
+            <div class="gd-library-heading">
+
+                <div>
+
+                    <span class="gd-eyebrow">BIBLIOTECA DIGITAL</span>
+
+                    <h2>Documentos disponibles</h2>
+
+                    <p>Encuentra rápidamente el material que necesitas.</p>
+
+                </div>
+
+                <div class="gd-total-pill">
+
+                    <span class="gd-total-dot"></span>
+
+                    <span><strong id="gd-total-count" th:text="${#lists.size(documentos)}">0</strong> documentos</span>
+
+                </div>
+
+            </div>
+
+
+
+            <form id="gd-filter-form" class="gd-filter-panel gd-filter-panel-refined" method="GET"
+
+                  th:action="${esDocente} ? @{/docente/documentos} : @{/dashboard/documentos}">
+
+                <div class="gd-filter-main">
+
+                    <label class="gd-filter-input gd-search-field">
+
+                        <span>Buscar documento</span>
+
+                        <div class="gd-input-with-icon">
+
+                            <span aria-hidden="true">⌕</span>
+
+                            <input id="gd-search-title" type="text" name="titulo" placeholder="Escribe el título del documento..."
+
+                                   th:value="${filtroTitulo}">
+
+                        </div>
+
+                    </label>
+
+                    <label class="gd-filter-input gd-teacher-field">
+
+                        <span>Publicado por</span>
+
+                        <input id="gd-search-teacher" type="text" name="docente" placeholder="Nombre del docente"
+
+                               th:value="${filtroDocente}">
+
+                    </label>
+
+                    <div class="gd-filter-actions gd-filter-actions-inline">
+
+                        <button type="submit" class="gd-button gd-button-primary">Buscar</button>
+
+                        <a th:if="${esDocente}" th:href="@{/docente/documentos}" class="gd-button gd-button-light">Limpiar</a>
+
+                        <a th:unless="${esDocente}" th:href="@{/dashboard/documentos}" class="gd-button gd-button-light">Limpiar</a>
+
+                    </div>
+
+                </div>
+
+                <details class="gd-advanced-filters">
+
+                    <summary><span aria-hidden="true">＋</span> Filtros por fecha <small>Opcional</small></summary>
+
+                    <div class="gd-date-fields">
+
+                        <label class="gd-filter-input">
+
+                            <span>Fecha desde</span>
+
+                            <input id="gd-date-from" type="date" name="desde" title="Fecha desde" th:value="${fechaDesde}">
+
+                        </label>
+
+                        <label class="gd-filter-input">
+
+                            <span>Fecha hasta</span>
+
+                            <input id="gd-date-to" type="date" name="hasta" title="Fecha hasta" th:value="${fechaHasta}">
+
+                        </label>
+
+                    </div>
+
+                </details>
+
+            </form>
+
+
+
+            <div class="gd-results-bar">
+
+                <div>
+
+                    <h3>Material de estudio</h3>
+
+                    <p id="gd-results-description">Mostrando los documentos más recientes</p>
+
+                </div>
+
+                <label class="gd-sort-control">
+
+                    <span>Mostrar</span>
+
+                    <select id="gd-page-size" aria-label="Documentos por página">
+
+                        <option value="8" selected>8 por página</option>
+
+                        <option value="12">12 por página</option>
+
+                        <option value="16">16 por página</option>
+
+                    </select>
+
+                </label>
+
+            </div>
+
+
+
+            <div class="gd-document-grid" id="gd-document-grid">
+
+                <article class="gd-document-card" th:each="doc : ${documentos}" th:attr="data-docente=${doc.docente},data-fecha=${doc.fechaSubida != null ? #dates.format(doc.fechaSubida, 'yyyy-MM-dd') : ''}">
+
+                    <div class="gd-card-top">
+
+                        <div class="gd-pdf-icon" aria-label="Archivo PDF">
+
+                            <span class="gd-pdf-fold"></span><strong>PDF</strong>
+
+                        </div>
+
+                        <span class="gd-file-type">Documento PDF</span>
+
+                    </div>
+
+                    <div class="gd-card-content">
+
+                        <h3 class="gd-document-title" th:text="${doc.titulo}">Título del documento</h3>
+
+                        <p class="gd-document-description"
+
+                           th:text="${doc.descripcion != null and !#strings.isEmpty(doc.descripcion) ? doc.descripcion : 'Material de apoyo compartido por el docente.'}">
+
+                            Descripción del documento
+
+                        </p>
+
+                        <div class="gd-document-meta">
+
+                            <span class="gd-meta-line"><span aria-hidden="true">▤</span>
+
+                                <span class="gd-file-name" th:text="${doc.nombre}">documento.pdf</span>
+
+                            </span>
+
+                            <span class="gd-meta-line"><span aria-hidden="true">♙</span>
+
+                                <span th:text="${doc.docente}">Docente</span>
+
+                            </span>
+
+                            <span class="gd-meta-line" th:if="${doc.fechaSubida != null}">
+
+                                <span aria-hidden="true">◷</span>
+
+                                <span th:text="${#dates.format(doc.fechaSubida, 'dd/MM/yyyy HH:mm')}">Fecha de carga</span>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="gd-card-actions">
+
+                        <a th:if="${esDocente}"
+
+                           th:href="@{/docente/documentos/visualizar/{id}(id=${doc.gridFsId})}"
+
+                           target="_blank" rel="noopener noreferrer" class="gd-button gd-button-view">
+
+                            <span aria-hidden="true">↗</span> Visualizar PDF
+
+                        </a>
+
+                        <a th:unless="${esDocente}"
+
+                           th:href="@{/dashboard/documentos/visualizar/{id}(id=${doc.gridFsId})}"
+
+                           target="_blank" rel="noopener noreferrer" class="gd-button gd-button-view">
+
+                            <span aria-hidden="true">↗</span> Visualizar PDF
+
+                        </a>
+
+
+
+                        <th:block th:if="${esDocente and doc.docenteId != null and doc.docenteId == usuarioId}">
+
+                            <a th:href="@{/docente/documentos/editar/{id}(id=${doc.id})}"
+
+                               class="gd-icon-button gd-edit-button" title="Editar documento"
+
+                               aria-label="Editar documento">✎</a>
+
+                            <form th:action="@{/docente/documentos/eliminar/{id}(id=${doc.id})}"
+
+                                  method="POST"
+
+                                  onsubmit="return confirm('¿Está seguro de eliminar este documento?');">
+
+                                <button type="submit" class="gd-icon-button gd-delete-button"
+
+                                        title="Eliminar documento" aria-label="Eliminar documento">⌫</button>
+
+                            </form>
+
+                        </th:block>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+
+            <div class="gd-empty-state" id="gd-empty-state" th:if="${#lists.isEmpty(documentos)}">
+
+                <div class="gd-empty-icon" aria-hidden="true">▤</div>
+
+                <h3>Aún no hay documentos</h3>
+
+                <p>Cuando los docentes publiquen archivos PDF, aparecerán aquí para su consulta.</p>
+
+            </div>
+
+
+
+            <div class="gd-pagination" id="gd-pagination" aria-label="Paginación de documentos">
+
+                <span class="gd-page-summary" id="gd-page-summary">Mostrando 0 de 0 documentos</span>
+
+                <div class="gd-page-controls">
+
+                    <button type="button" id="gd-prev-page" class="gd-page-button" aria-label="Página anterior">←</button>
+
+                    <div id="gd-page-numbers" class="gd-page-numbers"></div>
+
+                    <button type="button" id="gd-next-page" class="gd-page-button" aria-label="Página siguiente">→</button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <footer class="gd-footer">
+
+            <span class="gd-footer-mark" aria-hidden="true">▥</span>
+
+            <span>Plataforma Estadística para Ingenieros</span>
+
+            <span class="gd-footer-separator">·</span>
+
+            <span>Recursos académicos</span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+ const grid=document.getElementById('gd-document-grid'); if(!grid)return;
+ const allCards=Array.from(grid.querySelectorAll('.gd-document-card'));
+ const pageSizeSelect=document.getElementById('gd-page-size'), prevButton=document.getElementById('gd-prev-page'), nextButton=document.getElementById('gd-next-page');
+ const pageNumbers=document.getElementById('gd-page-numbers'), pageSummary=document.getElementById('gd-page-summary'), resultsDescription=document.getElementById('gd-results-description');
+ const pagination=document.getElementById('gd-pagination'), totalCount=document.getElementById('gd-total-count'), emptyState=document.getElementById('gd-empty-state'), noFilterResults=document.getElementById('gd-no-filter-results');
+ const filterForm=document.getElementById('gd-filter-form'), titleInput=document.getElementById('gd-search-title'), teacherInput=document.getElementById('gd-search-teacher'), dateFromInput=document.getElementById('gd-date-from'), dateToInput=document.getElementById('gd-date-to');
+ let currentPage=1, pageSize=Number(pageSizeSelect?.value)||8, filteredCards=allCards.slice();
+ const normalize=value=>(value||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+ function applyFilters(){
+  const titleTerm=normalize(titleInput?.value), teacherTerm=normalize(teacherInput?.value), dateFrom=dateFromInput?.value||'', dateTo=dateToInput?.value||'';
+  filteredCards=allCards.filter(card=>{
+   const title=normalize(card.querySelector('.gd-document-title')?.textContent), description=normalize(card.querySelector('.gd-document-description')?.textContent), teacher=normalize(card.dataset.docente), date=card.dataset.fecha||'';
+   return (!titleTerm||title.includes(titleTerm)||description.includes(titleTerm))&&(!teacherTerm||teacher.includes(teacherTerm))&&(!dateFrom||(date&&date>=dateFrom))&&(!dateTo||(date&&date<=dateTo));
+  }); currentPage=1; renderPagination();
+ }
+ function renderPagination(){
+  const total=filteredCards.length,totalPages=Math.max(1,Math.ceil(total/pageSize)); currentPage=Math.min(Math.max(1,currentPage),totalPages);
+  allCards.forEach(card=>card.hidden=true); const firstIndex=(currentPage-1)*pageSize; filteredCards.slice(firstIndex,firstIndex+pageSize).forEach(card=>card.hidden=false);
+  const start=total?firstIndex+1:0,end=Math.min(currentPage*pageSize,total);
+  if(pageSummary)pageSummary.textContent=total?'Mostrando '+start+'–'+end+' de '+total+' documentos':'No hay documentos para mostrar';
+  if(resultsDescription)resultsDescription.textContent=total?'Página '+currentPage+' de '+totalPages+' · '+total+' documentos encontrados':'No hay resultados que coincidan con tu búsqueda';
+  if(totalCount)totalCount.textContent=total; if(emptyState)emptyState.hidden=allCards.length!==0; if(noFilterResults)noFilterResults.hidden=!(allCards.length>0&&total===0);
+  if(pagination)pagination.hidden=total<=pageSize; if(prevButton)prevButton.disabled=currentPage===1||total===0; if(nextButton)nextButton.disabled=currentPage===totalPages||total===0;
+  if(pageNumbers){pageNumbers.innerHTML='';let first=Math.max(1,currentPage-2),last=Math.min(totalPages,first+4);first=Math.max(1,last-4);for(let page=first;page<=last;page++){const button=document.createElement('button');button.type='button';button.className='gd-page-number'+(page===currentPage?' is-active':'');button.textContent=page;button.setAttribute('aria-label','Ir a la página '+page);if(page===currentPage)button.setAttribute('aria-current','page');button.addEventListener('click',()=>{currentPage=page;renderPagination();grid.scrollIntoView({behavior:'smooth',block:'start'});});pageNumbers.appendChild(button);}}
+ }
+ if(filterForm)filterForm.addEventListener('submit',event=>{event.preventDefault();applyFilters();});
+ [titleInput,teacherInput].forEach(input=>input&&input.addEventListener('input',applyFilters));
+ [dateFromInput,dateToInput].forEach(input=>input&&input.addEventListener('change',applyFilters));
+ if(prevButton)prevButton.addEventListener('click',()=>{if(currentPage>1){currentPage--;renderPagination();grid.scrollIntoView({behavior:'smooth',block:'start'});}});
+ if(nextButton)nextButton.addEventListener('click',()=>{if(currentPage<Math.ceil(filteredCards.length/pageSize)){currentPage++;renderPagination();grid.scrollIntoView({behavior:'smooth',block:'start'});}});
+ if(pageSizeSelect)pageSizeSelect.addEventListener('change',function(){pageSize=Number(this.value)||8;currentPage=1;renderPagination();});
+ const fileInput=document.getElementById('gd-archivo'),fileName=document.getElementById('gd-file-name');
+ if(fileInput&&fileName)fileInput.addEventListener('change',function(){const file=this.files&&this.files.length?this.files[0]:null;fileName.textContent=file?file.name:'Ningún archivo seleccionado';if(file&&!file.name.toLowerCase().endsWith('.pdf')){fileName.textContent='Selecciona un archivo PDF válido';this.value='';}});
+ renderPagination();
+});
+</script>
+
+</body>
+
+</html>
