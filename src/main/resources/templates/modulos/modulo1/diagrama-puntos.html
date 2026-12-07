@@ -1,639 +1,1093 @@
-
 <!DOCTYPE html>
+
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Diagrama de puntos | Estadística para Ingenieros</title>
+
 <meta name="_csrf" th:content="${_csrf.token}">
+
 <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
     <link rel="stylesheet" th:href="@{/css/estilos.css}">
 
     <style>
+
         :root {
+
             --azul: #153f70;
+
             --azul2: #2563c7;
+
             --fondo: #f3f6fb;
+
             --borde: #e1e8f0;
+
             --texto: #26364b;
+
             --suave: #718096;
+
             --verde: #16865a;
+
             --morado: #7956c9;
+
         }
 
         * {
+
             box-sizing: border-box;
+
         }
 
         body {
+
             margin: 0;
+
             background: var(--fondo);
+
             color: var(--texto);
+
             font-family: Arial, Helvetica, sans-serif;
+
         }
 
         button, input, textarea, select {
+
             font: inherit;
+
         }
 
         button {
+
             cursor: pointer;
+
         }
 
         .barra-superior {
+
             height: 66px;
+
             background: white;
+
             border-bottom: 1px solid var(--borde);
+
             display: flex;
+
             justify-content: space-between;
+
             align-items: center;
+
             padding: 0 25px;
+
             position: sticky;
+
             top: 0;
+
             z-index: 20;
+
         }
 
         .marca {
+
             color: var(--azul);
+
             font-weight: 800;
+
             text-decoration: none;
+
             font-size: 16px;
+
         }
 
         .marca span {
+
             font-size: 23px;
+
             margin-right: 8px;
+
         }
 
         .usuario-superior {
+
             color: var(--suave);
+
             font-size: 12px;
+
         }
 
         .layout-curso {
+
             max-width: 1600px;
+
             margin: auto;
+
             display: grid;
+
             grid-template-columns: 265px minmax(0, 1fr);
+
             gap: 22px;
+
             padding: 22px;
+
             align-items: start;
+
         }
 
         .sidebar-curso {
+
             background: white;
+
             border: 1px solid var(--borde);
+
             border-radius: 15px;
+
             padding: 18px 13px;
+
             position: sticky;
+
             top: 85px;
+
             max-height: calc(100vh - 105px);
+
             overflow-y: auto;
+
         }
 
         .sidebar-titulo {
+
             padding: 5px 10px 16px;
+
             border-bottom: 1px solid var(--borde);
+
         }
 
         .sidebar-titulo span {
+
             color: var(--suave);
+
             font-size: 10px;
+
             font-weight: 800;
+
             letter-spacing: 1px;
+
         }
 
         .sidebar-titulo h2 {
+
             color: var(--azul);
+
             font-size: 17px;
+
             margin: 8px 0 0;
+
         }
 
         .avance-sidebar {
+
             padding: 17px 10px;
+
             border-bottom: 1px solid var(--borde);
+
         }
 
         .avance-texto {
+
             display: flex;
+
             justify-content: space-between;
+
             font-size: 12px;
+
             margin-bottom: 10px;
+
         }
 
         .avance-texto strong {
+
             color: var(--azul);
+
         }
 
         .avance-fondo {
+
             height: 7px;
+
             background: #e9eff6;
+
             border-radius: 20px;
+
             overflow: hidden;
+
         }
 
         #barraAvance {
+
             height: 100%;
+
             width: 0%;
+
             background: var(--verde);
+
             border-radius: 20px;
+
             transition: width .3s;
+
         }
 
         #textoAvance {
+
             display: block;
+
             color: var(--suave);
+
             font-size: 11px;
+
             margin-top: 9px;
+
         }
 
         .menu-etiqueta {
+
             padding: 13px 10px 5px;
+
             color: #91a0b2;
+
             font-size: 10px;
+
             font-weight: 800;
+
             letter-spacing: 1px;
+
         }
 
         .item-menu {
+
             width: 100%;
+
             display: flex;
+
             align-items: center;
+
             gap: 10px;
+
             background: transparent;
+
             border: 0;
+
             color: #45566c;
+
             text-align: left;
+
             padding: 11px 9px;
+
             border-radius: 9px;
+
             margin: 3px 0;
+
             font-size: 12px;
+
             font-weight: 600;
+
             transition: .2s;
+
         }
 
         .item-menu:hover {
+
             background: #f0f5fc;
+
         }
 
         .item-menu.activo {
+
             background: #eaf2ff;
+
             color: var(--azul);
+
         }
 
         .item-numero {
+
             color: #8ba0b9;
+
             font-size: 10px;
+
             font-weight: 800;
+
         }
 
         .item-check {
+
             margin-left: auto;
+
             color: var(--verde);
+
             font-weight: 900;
+
         }
 
         .salir-curso {
+
             display: block;
+
             padding: 16px 10px 3px;
+
             margin-top: 10px;
+
             border-top: 1px solid var(--borde);
+
             color: var(--azul);
+
             font-size: 12px;
+
             font-weight: bold;
+
             text-decoration: none;
+
         }
 
         .contenido-curso {
+
             min-width: 0;
+
         }
 
         .encabezado-contenido {
+
             display: flex;
+
             justify-content: space-between;
+
             gap: 12px;
+
             flex-wrap: wrap;
+
             background: white;
+
             padding: 15px 20px;
+
             border: 1px solid var(--borde);
+
             border-radius: 12px;
+
             margin-bottom: 18px;
+
             color: var(--suave);
+
             font-size: 11px;
+
             font-weight: bold;
+
         }
 
         .encabezado-contenido span:last-child {
+
             color: var(--azul);
+
         }
 
         .bloque {
+
             display: none;
+
             background: white;
+
             border: 1px solid var(--borde);
+
             border-radius: 15px;
+
             padding: 30px;
+
             min-height: 500px;
+
         }
 
         .bloque.activa {
+
             display: block;
+
             animation: aparecer .2s ease;
+
         }
 
         @keyframes aparecer {
+
             from { opacity: .5; transform: translateY(5px); }
+
             to { opacity: 1; transform: translateY(0); }
+
         }
 
         .sobrelinea {
+
             color: var(--azul2);
+
             font-size: 11px;
+
             font-weight: 800;
+
             letter-spacing: 1px;
+
         }
 
         h1 {
+
             color: var(--azul);
+
             font-size: 30px;
+
             margin: 12px 0;
+
         }
 
         h2 {
+
             color: var(--azul);
+
             font-size: 22px;
+
             margin-top: 30px;
+
         }
 
         h3 {
+
             color: var(--azul);
+
             font-size: 17px;
+
         }
 
         p {
+
             line-height: 1.75;
+
         }
 
         .introduccion {
+
             background: linear-gradient(120deg, #eaf2ff, #f4f7ff);
+
             padding: 25px;
+
             border-radius: 13px;
+
             margin: 20px 0;
+
         }
 
         .introduccion p {
+
             margin-bottom: 0;
+
         }
 
         .tarjetas {
+
             display: grid;
+
             grid-template-columns: repeat(2, minmax(0, 1fr));
+
             gap: 15px;
+
             margin: 20px 0;
+
         }
 
         .tarjeta {
+
             border: 1px solid var(--borde);
+
             border-radius: 12px;
+
             padding: 18px;
+
             background: #fff;
+
         }
 
         .tarjeta h3 {
+
             margin-top: 0;
+
         }
 
         .tarjeta p {
+
             font-size: 13px;
+
             color: var(--suave);
+
         }
 
         .nota {
+
             border-left: 4px solid var(--azul2);
+
             background: #edf4ff;
+
             padding: 15px 18px;
+
             border-radius: 7px;
+
             margin: 20px 0;
+
             line-height: 1.7;
+
         }
 
         .nota.verde {
+
             border-color: var(--verde);
+
             background: #edf9f2;
+
         }
 
         .nota.naranja {
+
             border-color: #e59a38;
+
             background: #fff7e9;
+
         }
 
         .tabla-contenedor {
+
             overflow-x: auto;
+
             margin: 18px 0;
+
         }
 
         table {
+
             width: 100%;
+
             border-collapse: collapse;
+
             font-size: 13px;
+
         }
 
         th, td {
+
             padding: 12px;
+
             text-align: left;
+
             border-bottom: 1px solid var(--borde);
+
         }
 
         th {
+
             color: var(--azul);
+
             background: #f0f5fc;
+
         }
 
         .grafico-contenedor {
+
             border: 1px solid var(--borde);
+
             border-radius: 12px;
+
             padding: 18px;
+
             margin: 20px 0;
+
             background: white;
+
         }
 
         canvas {
+
             display: block;
+
             width: 100%;
+
             max-width: 760px;
+
             height: 300px;
+
             margin: 10px auto;
+
         }
 
         .grafico-titulo {
+
             color: var(--azul);
+
             font-size: 14px;
+
             font-weight: bold;
+
         }
 
         .distribuciones {
+
             display: grid;
+
             grid-template-columns: repeat(2, minmax(0, 1fr));
+
             gap: 15px;
+
         }
 
         .distribucion {
+
             border: 1px solid var(--borde);
+
             border-radius: 12px;
+
             padding: 15px;
+
         }
 
         .distribucion canvas {
+
             height: 190px;
+
         }
 
         .laboratorio {
+
             background: #f7f9fc;
+
             border: 1px solid var(--borde);
+
             border-radius: 12px;
+
             padding: 20px;
+
             margin-top: 20px;
+
         }
 
         .campo-lab {
+
             display: block;
+
             margin: 13px 0;
+
             color: var(--texto);
+
             font-size: 13px;
+
             font-weight: bold;
+
         }
 
         .campo-lab input,
+
         .campo-lab textarea,
+
         .campo-lab select {
+
             display: block;
+
             width: 100%;
+
             margin-top: 7px;
+
             padding: 12px;
+
             border: 1px solid #ccd7e4;
+
             border-radius: 8px;
+
             background: white;
+
         }
 
         .boton {
+
             border: 0;
+
             border-radius: 8px;
+
             background: var(--azul2);
+
             color: white;
+
             padding: 12px 17px;
+
             font-weight: bold;
+
             font-size: 13px;
+
         }
 
         .boton:hover {
+
             filter: brightness(.94);
+
         }
 
         .boton-secundario {
+
             background: #eaf2ff;
+
             color: var(--azul);
+
         }
 
         .boton-completar {
+
             background: #eaf8f1;
+
             color: #14734d;
+
             border: 1px solid #ccebdc;
+
         }
 
         .boton-completar.completado {
+
             background: #14734d;
+
             color: white;
+
         }
 
         .resultado {
+
             margin-top: 16px;
+
             padding: 15px;
+
             border-radius: 9px;
+
             background: #edf4ff;
+
             font-size: 13px;
+
             line-height: 1.7;
+
         }
 
         .pregunta {
+
             padding: 17px;
+
             border: 1px solid var(--borde);
+
             border-radius: 10px;
+
             margin: 15px 0;
+
         }
 
         .pregunta p {
+
             font-weight: bold;
+
         }
 
         .opcion {
+
             display: block;
+
             padding: 9px;
+
             margin: 5px 0;
+
             border-radius: 7px;
+
             font-size: 13px;
+
             cursor: pointer;
+
         }
 
         .opcion:hover {
+
             background: #f0f5fc;
+
         }
 
         .retroalimentacion {
+
             margin-top: 10px;
+
             font-size: 12px;
+
             font-weight: bold;
+
         }
 
         .navegacion-pie {
+
             display: flex;
+
             justify-content: space-between;
+
             align-items: center;
+
             gap: 10px;
+
             margin-top: 30px;
+
             padding-top: 20px;
+
             border-top: 1px solid var(--borde);
+
         }
 
         .pie-pagina {
+
             text-align: center;
+
             color: var(--suave);
+
             padding: 25px;
+
             font-size: 12px;
+
         }
 
         @media(max-width: 900px) {
+
             .layout-curso {
+
                 grid-template-columns: 1fr;
+
             }
 
             .sidebar-curso {
+
                 position: relative;
+
                 top: 0;
+
                 max-height: none;
+
             }
 
             .menu-curso {
+
                 display: grid;
+
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+
             }
 
             .menu-etiqueta {
+
                 grid-column: 1 / -1;
+
             }
+
         }
 
         @media(max-width: 600px) {
+
             .layout-curso {
+
                 padding: 10px;
+
             }
 
             .bloque {
+
                 padding: 18px;
+
             }
 
             .tarjetas,
+
             .distribuciones {
+
                 grid-template-columns: 1fr;
+
             }
 
             h1 {
+
                 font-size: 24px;
+
             }
 
             .barra-superior {
+
                 padding: 0 12px;
+
             }
 
             .navegacion-pie {
-                flex-wrap: wrap;
-            }
-        }
-			        /* BOTÓN PARA DESCARGAR MATERIAL */
-			.boton-descargar-pdf {
-			    width: 100%;
-			    margin-top: 15px;
-			    background: #16865a;
-			}
-			
-			/* CONFIGURACIÓN DEL DOCUMENTO PDF */
-			@media print {
-			
-			    @page {
-			        size: A4;
-			        margin: 16mm;
-			    }
-			
-			    body {
-			        background: white !important;
-			        color: #222 !important;
-			        font-size: 11pt;
-			    }
-			
-			   
-			    /* Organizar el contenido */
-			    .layout-curso {
-			        display: block !important;
-			        max-width: none;
-			        margin: 0;
-			        padding: 0;
-			    }
-			
-			    .contenido-curso {
-			        width: 100%;
-			    }
-			
-			    /* Mostrar todos los apartados teóricos */
-			    .bloque {
-			        display: block !important;
-			        min-height: 0;
-			        padding: 0;
-			        border: none;
-			        border-radius: 0;
-			        animation: none !important;
-			        page-break-after: always;
-			        break-after: page;
-			    }
-			
-			    /* No incluir simulador ni evaluaciones */
-			    #simulador,
-			    #actividades,
-			    #evaluacion {
-			        display: none !important;
-			    }
-			
-			    /* El último apartado teórico no necesita salto */
-			    #ejemplos {
-			        page-break-after: auto;
-			        break-after: auto;
-			    }
-			
-			    /* Evitar dividir elementos importantes */
-			    .tarjeta,
-			    .distribucion,
-			    .grafico-contenedor,
-			    table {
-			        page-break-inside: avoid;
-			        break-inside: avoid;
-			    }
-			
-			    /* Título del documento */
-			    #contenidoCurso::before {
-			        content: "ESTADÍSTICA PARA INGENIEROS\A MÓDULO 1 - DIAGRAMA DE PUNTOS";
-			        white-space: pre;
-			        display: block;
-			        text-align: center;
-			        font-size: 18pt;
-			        font-weight: bold;
-			        color: #153f70;
-			        margin-bottom: 25px;
-			    }
-			}
-    </style>
-    <link rel="stylesheet"
-    
 
-	<meta name="_csrf" th:content="${_csrf.token}">
-	<meta name="_csrf_header" th:content="${_csrf.headerName}">
+                flex-wrap: wrap;
+
+            }
+
+        }
+
+			        /* BOTÓN PARA DESCARGAR MATERIAL */
+
+			.boton-descargar-pdf {
+
+			    width: 100%;
+
+			    margin-top: 15px;
+
+			    background: #16865a;
+
+			}
+
+			/* CONFIGURACIÓN DEL DOCUMENTO PDF */
+
+			@media print {
+
+			    @page {
+
+			        size: A4;
+
+			        margin: 16mm;
+
+			    }
+
+			    body {
+
+			        background: white !important;
+
+			        color: #222 !important;
+
+			        font-size: 11pt;
+
+			    }
+
+			    /* Organizar el contenido */
+
+			    .layout-curso {
+
+			        display: block !important;
+
+			        max-width: none;
+
+			        margin: 0;
+
+			        padding: 0;
+
+			    }
+
+			    .contenido-curso {
+
+			        width: 100%;
+
+			    }
+
+			    /* Mostrar todos los apartados teóricos */
+
+			    .bloque {
+
+			        display: block !important;
+
+			        min-height: 0;
+
+			        padding: 0;
+
+			        border: none;
+
+			        border-radius: 0;
+
+			        animation: none !important;
+
+			        page-break-after: always;
+
+			        break-after: page;
+
+			    }
+
+			    /* No incluir simulador ni evaluaciones */
+
+			    #simulador,
+
+			    #actividades,
+
+			    #evaluacion {
+
+			        display: none !important;
+
+			    }
+
+			    /* El último apartado teórico no necesita salto */
+
+			    #ejemplos {
+
+			        page-break-after: auto;
+
+			        break-after: auto;
+
+			    }
+
+			    /* Evitar dividir elementos importantes */
+
+			    .tarjeta,
+
+			    .distribucion,
+
+			    .grafico-contenedor,
+
+			    table {
+
+			        page-break-inside: avoid;
+
+			        break-inside: avoid;
+
+			    }
+
+			    /* Título del documento */
+
+			    #contenidoCurso::before {
+
+			        content: "ESTADÍSTICA PARA INGENIEROS\A MÓDULO 1 - DIAGRAMA DE PUNTOS";
+
+			        white-space: pre;
+
+			        display: block;
+
+			        text-align: center;
+
+			        font-size: 18pt;
+
+			        font-weight: bold;
+
+			        color: #153f70;
+
+			        margin-bottom: 25px;
+
+			    }
+
+			}
+
+        .pregunta.correcta { border-color: #16865a; background: #f2fbf6; }
+        .pregunta.incorrecta { border-color: #c2413b; background: #fff7f6; }
+        .retroalimentacion-evaluacion { margin-top: 10px; padding: 10px 12px; border-radius: 7px; font-size: 13px; line-height: 1.55; font-weight: normal; }
+        .retroalimentacion-evaluacion.correcta { color: #126b48; background: #e8f7ef; }
+        .retroalimentacion-evaluacion.incorrecta { color: #a12d27; background: #fff0ee; }
+        #refuerzoEvaluacion { margin-top: 22px; }
+        #refuerzoEvaluacion .pregunta { background: #fff; }
+        .acciones-refuerzo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 15px; }
+        .acciones-refuerzo .nota { flex: 1 1 320px; margin: 0; }
+        .acciones-refuerzo .boton { flex: 0 0 auto; width: auto; min-height: 0; padding: 12px 17px; line-height: 1.3; white-space: normal; }
+        @media (max-width: 600px) {
+            .acciones-refuerzo { align-items: stretch; }
+            .acciones-refuerzo .boton { width: 100%; }
+        }
+        @media print { #refuerzoEvaluacion, .retroalimentacion-evaluacion { display: none !important; } }
+
+    </style>
+
+    <link rel="stylesheet"
+
 </head>
 
 <body>
@@ -641,40 +1095,57 @@
 <header class="barra-superior">
 
     <a class="marca" th:href="@{/dashboard}">
+
         <span>∑</span> Estadística para Ingenieros
+
     </a>
 
     <div class="usuario-superior">
+
     Plataforma educativa
+
 	</div>
+
 </header>
 
 		<div class="layout-curso"
+
      id="layoutCurso"
+
      data-usuario="estudiante">
-     
+
     <!-- MENÚ LATERAL -->
 
     <aside class="sidebar-curso">
 
         <div class="sidebar-titulo">
+
             <span>MÓDULO 1 · Introducción a la Estadística Descriptiva</span>
+
             <h2>Diagrama de puntos</h2>
+
         </div>
 
         <div class="avance-sidebar">
 
             <div class="avance-texto">
+
                 <span>Tu avance</span>
+
                 <strong id="porcentajeAvance">0%</strong>
+
             </div>
 
             <div class="avance-fondo">
+
                 <div id="barraAvance"></div>
+
             </div>
 
             <small id="textoAvance">
+
                 0 de 10 apartados completados
+
             </small>
 
         </div>
@@ -684,76 +1155,123 @@
             <p class="menu-etiqueta">APRENDIZAJE</p>
 
             <button class="item-menu activo" data-seccion="introduccion">
+
                 <span class="item-numero">01</span>
+
                 <span>Introducción</span>
+
                 <span class="item-check"></span>
+
             </button>
 
             <button class="item-menu" data-seccion="fundamentos">
+
                 <span class="item-numero">02</span>
+
                 <span>Fundamentos</span>
+
                 <span class="item-check"></span>
+
             </button>
 
             <button class="item-menu" data-seccion="elementos">
+
                 <span class="item-numero">03</span>
+
                 <span>Elementos</span>
+
                 <span class="item-check"></span>
+
             </button>
 
             <button class="item-menu" data-seccion="construccion">
+
                 <span class="item-numero">04</span>
+
                 <span>Construcción</span>
+
                 <span class="item-check"></span>
+
             </button>
 
             <button class="item-menu" data-seccion="distribuciones">
+
                 <span class="item-numero">05</span>
+
                 <span>Distribuciones</span>
+
                 <span class="item-check"></span>
+
             </button>
 
             <button class="item-menu" data-seccion="interpretacion">
+
                 <span class="item-numero">06</span>
+
                 <span>Interpretación</span>
+
                 <span class="item-check"></span>
+
             </button>
 
             <button class="item-menu" data-seccion="ejemplos">
+
                 <span class="item-numero">07</span>
+
                 <span>Ejemplos aplicados</span>
+
                 <span class="item-check"></span>
+
             </button>
 
             <p class="menu-etiqueta">PRÁCTICA Y EVALUACIÓN</p>
 
             <button class="item-menu" data-seccion="simulador">
+
                 <span class="item-numero">08</span>
+
                 <span>Simulador</span>
+
                 <span class="item-check"></span>
+
             </button>
 
             <button class="item-menu" data-seccion="actividades">
+
                 <span class="item-numero">09</span>
+
                 <span>Actividades</span>
+
                 <span class="item-check"></span>
+
             </button>
 
             <button class="item-menu" data-seccion="evaluacion">
+
                 <span class="item-numero">10</span>
+
                 <span>Evaluación</span>
+
                 <span class="item-check"></span>
+
             </button>
 
         </nav>
+
         <button type="button"
+
 		        class="boton boton-descargar-pdf"
+
 		        onclick="window.print()">
+
 		    📄 Descargar material PDF
+
 		</button>
 
         <a class="salir-curso" th:href="@{/modulos/1}">
+
             ← Volver al Módulo 1
+
         </a>
 
     </aside>
@@ -763,8 +1281,11 @@
     <main class="contenido-curso" id="contenidoCurso">
 
         <div class="encabezado-contenido">
+
             <span>MÓDULO 1 / DIAGRAMA DE PUNTOS</span>
+
             <span id="nombreApartado">Introducción</span>
+
         </div>
 
         <!-- 01. INTRODUCCIÓN -->
@@ -776,11 +1297,17 @@
             <h1>Introducción al diagrama de puntos</h1>
 
             <p>
+
                 En estadística, los datos son una fuente fundamental de
+
                 información. Sin embargo, una lista de números por sí sola
+
                 puede ser difícil de interpretar. Por esta razón se utilizan
+
                 representaciones gráficas que permiten organizar, visualizar
+
                 y comprender el comportamiento de un conjunto de observaciones.
+
             </p>
 
             <div class="introduccion">
@@ -788,10 +1315,15 @@
                 <h2>¿Qué aprenderás en esta unidad?</h2>
 
                 <p>
+
                     Aprenderás qué es un diagrama de puntos, cuáles son sus
+
                     características, cómo construirlo, cómo identificar
+
                     patrones en los datos y cómo utilizarlo para analizar
+
                     situaciones relacionadas con la ingeniería.
+
                 </p>
 
             </div>
@@ -799,31 +1331,47 @@
             <h2>¿Qué es un diagrama de puntos?</h2>
 
             <p>
+
                 El diagrama de puntos es una representación gráfica de un
+
                 conjunto de datos numéricos. Consiste en ubicar puntos sobre
+
                 una escala horizontal, donde cada punto representa una
+
                 observación del conjunto de datos.
+
             </p>
 
             <p>
+
                 Cuando un mismo valor aparece varias veces, los puntos se
+
                 colocan uno encima de otro. De esta manera, la altura de
+
                 cada columna permite identificar la frecuencia con la que
+
                 aparece determinado valor.
+
             </p>
 
             <div class="grafico-contenedor">
 
                 <div class="grafico-titulo">
+
                     Ejemplo visual: cantidad de productos fabricados
+
                 </div>
 
                 <canvas id="graficoIntroduccion"></canvas>
 
                 <p class="nota">
+
                     Observa que el valor 4 aparece tres veces. Por eso
+
                     encontramos tres puntos ubicados verticalmente sobre
+
                     el número 4.
+
                 </p>
 
             </div>
@@ -833,35 +1381,59 @@
             <div class="tarjetas">
 
                 <article class="tarjeta">
+
                     <h3>Organizar información</h3>
+
                     <p>
+
                         Permite representar datos numéricos de forma
+
                         ordenada y sencilla.
+
                     </p>
+
                 </article>
 
                 <article class="tarjeta">
+
                     <h3>Identificar frecuencias</h3>
+
                     <p>
+
                         Ayuda a reconocer cuáles valores se repiten
+
                         con mayor frecuencia.
+
                     </p>
+
                 </article>
 
                 <article class="tarjeta">
+
                     <h3>Detectar patrones</h3>
+
                     <p>
+
                         Permite observar concentraciones, agrupaciones
+
                         y separación entre los datos.
+
                     </p>
+
                 </article>
 
                 <article class="tarjeta">
+
                     <h3>Analizar resultados</h3>
+
                     <p>
+
                         Facilita la interpretación de información
+
                         en investigaciones y procesos de ingeniería.
+
                     </p>
+
                 </article>
 
             </div>
@@ -877,57 +1449,89 @@
             <h1>Fundamentos del diagrama de puntos</h1>
 
             <p>
+
                 Para construir e interpretar correctamente un diagrama
+
                 de puntos es importante comprender algunos conceptos
+
                 estadísticos relacionados con la organización de los datos.
+
             </p>
 
             <h2>1. Observación</h2>
 
             <p>
+
                 Una observación es cada dato individual que se obtiene
+
                 durante un proceso de medición, registro o investigación.
+
                 Por ejemplo, si se registra el tiempo que tardan cinco
+
                 máquinas en completar una tarea, cada tiempo registrado
+
                 constituye una observación.
+
             </p>
 
             <h2>2. Frecuencia</h2>
 
             <p>
+
                 La frecuencia indica cuántas veces aparece un determinado
+
                 valor dentro del conjunto de datos.
+
             </p>
 
             <div class="nota">
+
                 <strong>Ejemplo:</strong> en los datos 2, 3, 3, 4, 4, 4, 5,
+
                 el valor 4 tiene una frecuencia de 3 porque aparece tres veces.
+
             </div>
 
             <h2>3. Variable cuantitativa</h2>
 
             <p>
+
                 Es una característica que puede expresarse mediante
+
                 números. Los diagramas de puntos se utilizan principalmente
+
                 para representar variables cuantitativas.
+
             </p>
 
             <div class="tarjetas">
 
                 <article class="tarjeta">
+
                     <h3>Variable discreta</h3>
+
                     <p>
+
                         Toma valores contables, generalmente números enteros.
+
                         Ejemplo: cantidad de productos defectuosos.
+
                     </p>
+
                 </article>
 
                 <article class="tarjeta">
+
                     <h3>Variable continua</h3>
+
                     <p>
+
                         Puede tomar cualquier valor dentro de un intervalo.
+
                         Ejemplo: temperatura, tiempo o longitud.
+
                     </p>
+
                 </article>
 
             </div>
@@ -935,24 +1539,37 @@
             <h2>4. Distribución de datos</h2>
 
             <p>
+
                 Es la forma en que se encuentran organizadas las
+
                 observaciones. Al observar un diagrama de puntos podemos
+
                 reconocer si los datos se concentran en ciertos valores,
+
                 se dispersan o presentan comportamientos particulares.
+
             </p>
 
             <h2>5. Tamaño de la muestra</h2>
 
             <p>
+
                 Es la cantidad total de observaciones utilizadas.
+
                 Por ejemplo, si se estudia el rendimiento de 20 estudiantes,
+
                 el tamaño de la muestra es 20.
+
             </p>
 
             <div class="nota verde">
+
                 <strong>Idea clave:</strong> cada punto representa una
+
                 observación. No se deben confundir los puntos individuales
+
                 con la cantidad de valores diferentes.
+
             </div>
 
         </section>
@@ -966,14 +1583,19 @@
             <h1>Elementos del diagrama de puntos</h1>
 
             <p>
+
                 Un diagrama de puntos está formado por varios elementos
+
                 que permiten representar correctamente la información.
+
             </p>
 
             <div class="grafico-contenedor">
 
                 <div class="grafico-titulo">
+
                     Ejemplo de los elementos principales
+
                 </div>
 
                 <canvas id="graficoElementos"></canvas>
@@ -985,50 +1607,85 @@
             <div class="tabla-contenedor">
 
                 <table>
+
                     <thead>
+
                         <tr>
+
                             <th>Elemento</th>
+
                             <th>Descripción</th>
+
                         </tr>
+
                     </thead>
 
                     <tbody>
+
                         <tr>
+
                             <td>Escala horizontal</td>
+
                             <td>
+
                                 Representa los valores numéricos de
+
                                 la variable estudiada.
+
                             </td>
+
                         </tr>
 
                         <tr>
+
                             <td>Puntos</td>
+
                             <td>
+
                                 Cada punto representa una observación.
+
                             </td>
+
                         </tr>
 
                         <tr>
+
                             <td>Columnas de puntos</td>
+
                             <td>
+
                                 Muestran la frecuencia de cada valor.
+
                             </td>
+
                         </tr>
 
                         <tr>
+
                             <td>Título</td>
+
                             <td>
+
                                 Indica qué información se está representando.
+
                             </td>
+
                         </tr>
 
                         <tr>
+
                             <td>Etiquetas</td>
+
                             <td>
+
                                 Identifican la variable y sus unidades.
+
                             </td>
+
                         </tr>
+
                     </tbody>
+
                 </table>
 
             </div>
@@ -1036,15 +1693,23 @@
             <h2>¿Cómo se interpreta cada elemento?</h2>
 
             <p>
+
                 La posición horizontal permite conocer el valor de la
+
                 observación, mientras que la cantidad de puntos apilados
+
                 permite conocer su frecuencia.
+
             </p>
 
             <div class="nota naranja">
+
                 <strong>Importante:</strong> la escala debe ser uniforme.
+
                 Cada separación entre números debe representar la misma
+
                 distancia numérica.
+
             </div>
 
         </section>
@@ -1058,35 +1723,51 @@
             <h1>¿Cómo construir un diagrama de puntos?</h1>
 
             <p>
+
                 Para construir un diagrama de puntos es necesario seguir
+
                 un procedimiento ordenado que permita representar todos
+
                 los datos sin omitir observaciones.
+
             </p>
 
             <h2>Paso 1. Recolectar los datos</h2>
 
             <p>
+
                 Se obtiene un conjunto de observaciones mediante mediciones,
+
                 encuestas, experimentos o registros.
+
             </p>
 
             <div class="nota">
+
                 Ejemplo: tiempos de procesamiento de una máquina:
+
                 2, 3, 3, 4, 4, 4, 5, 6.
+
             </div>
 
             <h2>Paso 2. Identificar los valores mínimo y máximo</h2>
 
             <p>
+
                 El valor mínimo es el menor dato y el máximo es el mayor.
+
                 Estos valores ayudan a determinar el rango de la escala.
+
             </p>
 
             <h2>Paso 3. Organizar los datos</h2>
 
             <p>
+
                 Se pueden ordenar de menor a mayor para facilitar
+
                 la identificación de los valores repetidos.
+
             </p>
 
             <h2>Paso 4. Contar las frecuencias</h2>
@@ -1094,20 +1775,33 @@
             <div class="tabla-contenedor">
 
                 <table>
+
                     <thead>
+
                         <tr>
+
                             <th>Valor</th>
+
                             <th>Frecuencia</th>
+
                         </tr>
+
                     </thead>
 
                     <tbody>
+
                         <tr><td>2</td><td>1</td></tr>
+
                         <tr><td>3</td><td>2</td></tr>
+
                         <tr><td>4</td><td>3</td></tr>
+
                         <tr><td>5</td><td>1</td></tr>
+
                         <tr><td>6</td><td>1</td></tr>
+
                     </tbody>
+
                 </table>
 
             </div>
@@ -1115,30 +1809,43 @@
             <h2>Paso 5. Dibujar la escala horizontal</h2>
 
             <p>
+
                 Se representan los valores numéricos en orden ascendente,
+
                 utilizando intervalos uniformes.
+
             </p>
 
             <h2>Paso 6. Ubicar los puntos</h2>
 
             <p>
+
                 Por cada observación se coloca un punto sobre el valor
+
                 correspondiente. Si un valor se repite, los puntos
+
                 se apilan verticalmente.
+
             </p>
 
             <h2>Paso 7. Revisar e interpretar</h2>
 
             <p>
+
                 Se verifica que el número total de puntos coincida con
+
                 la cantidad de datos originales y se identifican los
+
                 patrones principales.
+
             </p>
 
             <div class="grafico-contenedor">
 
                 <div class="grafico-titulo">
+
                     Resultado de la construcción
+
                 </div>
 
                 <canvas id="graficoConstruccion"></canvas>
@@ -1146,8 +1853,11 @@
             </div>
 
             <div class="nota verde">
+
                 <strong>Comprobación:</strong> la suma de las frecuencias
+
                 debe ser igual al tamaño total de la muestra.
+
             </div>
 
         </section>
@@ -1161,10 +1871,15 @@
             <h1>Formas de distribución de los datos</h1>
 
             <p>
+
                 Los diagramas de puntos permiten reconocer diferentes
+
                 comportamientos en un conjunto de observaciones.
+
                 La forma de la distribución ofrece información sobre
+
                 la concentración, dispersión y simetría de los datos.
+
             </p>
 
             <div class="distribuciones">
@@ -1174,8 +1889,11 @@
                     <h3>1. Distribución simétrica</h3>
 
                     <p>
+
                         Los datos se distribuyen de manera relativamente
+
                         equilibrada alrededor de un centro.
+
                     </p>
 
                     <canvas id="distSimetrica"></canvas>
@@ -1187,8 +1905,11 @@
                     <h3>2. Distribución asimétrica a la derecha</h3>
 
                     <p>
+
                         La mayoría de los datos se concentra en valores
+
                         bajos y presenta una cola hacia valores altos.
+
                     </p>
 
                     <canvas id="distDerecha"></canvas>
@@ -1200,8 +1921,11 @@
                     <h3>3. Distribución asimétrica a la izquierda</h3>
 
                     <p>
+
                         La mayoría de los datos se concentra en valores
+
                         altos y presenta una cola hacia valores bajos.
+
                     </p>
 
                     <canvas id="distIzquierda"></canvas>
@@ -1213,8 +1937,11 @@
                     <h3>4. Distribución uniforme</h3>
 
                     <p>
+
                         Los valores presentan frecuencias relativamente
+
                         similares dentro del rango observado.
+
                     </p>
 
                     <canvas id="distUniforme"></canvas>
@@ -1226,8 +1953,11 @@
                     <h3>5. Distribución bimodal</h3>
 
                     <p>
+
                         Se identifican dos agrupaciones principales
+
                         de observaciones.
+
                     </p>
 
                     <canvas id="distBimodal"></canvas>
@@ -1239,8 +1969,11 @@
                     <h3>6. Distribución con valores atípicos</h3>
 
                     <p>
+
                         Presenta uno o varios valores alejados del
+
                         comportamiento general del conjunto.
+
                     </p>
 
                     <canvas id="distAtipica"></canvas>
@@ -1250,10 +1983,15 @@
             </div>
 
             <div class="nota naranja">
+
                 Las formas anteriores son patrones visuales. Un diagrama
+
                 de puntos permite sugerir estos comportamientos, pero
+
                 la interpretación debe realizarse considerando el
+
                 contexto y el tamaño de la muestra.
+
             </div>
 
         </section>
@@ -1267,72 +2005,111 @@
             <h1>Interpretación de un diagrama de puntos</h1>
 
             <p>
+
                 Construir un gráfico es solamente una parte del análisis
+
                 estadístico. También es necesario interpretar lo que
+
                 muestran los datos y explicar qué significa para
+
                 la situación estudiada.
+
             </p>
 
             <h2>1. Concentración</h2>
 
             <p>
+
                 Permite identificar los valores donde se encuentra
+
                 agrupada la mayor cantidad de observaciones.
+
             </p>
 
             <h2>2. Dispersión</h2>
 
             <p>
+
                 Indica qué tan separados se encuentran los datos.
+
                 Cuando las observaciones están muy alejadas entre sí,
+
                 existe mayor dispersión.
+
             </p>
 
             <h2>3. Rango</h2>
 
             <p>
+
                 Es la diferencia entre el valor máximo y el mínimo.
+
             </p>
 
             <div class="nota">
+
                 <strong>Fórmula:</strong>
+
                 <br>
+
                 Rango = Valor máximo − Valor mínimo
+
                 <br>
+
                 Ejemplo: 10 − 2 = 8.
+
             </div>
 
             <h2>4. Moda</h2>
 
             <p>
+
                 Es el valor que aparece con mayor frecuencia.
+
                 En un diagrama de puntos puede identificarse observando
+
                 la columna que contiene más puntos.
+
             </p>
 
             <h2>5. Valores atípicos</h2>
 
             <p>
+
                 Son observaciones que se encuentran considerablemente
+
                 alejadas de la mayoría de los datos. Pueden deberse
+
                 a situaciones especiales, errores de medición o
+
                 comportamientos poco frecuentes.
+
             </p>
 
             <h2>Preguntas para interpretar un gráfico</h2>
 
             <ul>
+
                 <li>¿Cuál es el valor que más se repite?</li>
+
                 <li>¿Dónde se concentra la mayor cantidad de datos?</li>
+
                 <li>¿Existe una dispersión considerable?</li>
+
                 <li>¿Se observan valores alejados?</li>
+
                 <li>¿Qué conclusión puede obtenerse del comportamiento?</li>
+
             </ul>
 
             <div class="nota verde">
+
                 La interpretación debe ir más allá de describir el gráfico.
+
                 Es importante explicar qué representan los resultados
+
                 dentro de la situación real estudiada.
+
             </div>
 
         </section>
@@ -1346,93 +2123,151 @@
             <h1>Ejemplos aplicados a la ingeniería</h1>
 
             <p>
+
                 Los diagramas de puntos pueden utilizarse en diferentes
+
                 áreas de la ingeniería para analizar mediciones,
+
                 procesos productivos, tiempos de operación y calidad.
+
             </p>
 
             <h2>Ejemplo 1. Producción industrial</h2>
 
             <p>
+
                 Una empresa registra la cantidad de productos defectuosos
+
                 encontrados durante varias jornadas de producción.
+
             </p>
 
             <div class="tabla-contenedor">
+
                 <table>
+
                     <thead>
+
                         <tr>
+
                             <th>Jornada</th>
+
                             <th>Productos defectuosos</th>
+
                         </tr>
+
                     </thead>
+
                     <tbody>
+
                         <tr><td>1</td><td>2</td></tr>
+
                         <tr><td>2</td><td>3</td></tr>
+
                         <tr><td>3</td><td>2</td></tr>
+
                         <tr><td>4</td><td>4</td></tr>
+
                         <tr><td>5</td><td>3</td></tr>
+
                         <tr><td>6</td><td>3</td></tr>
+
                         <tr><td>7</td><td>5</td></tr>
+
                     </tbody>
+
                 </table>
+
             </div>
 
             <div class="grafico-contenedor">
+
                 <div class="grafico-titulo">
+
                     Productos defectuosos por jornada
+
                 </div>
+
                 <canvas id="graficoProduccion"></canvas>
+
             </div>
 
             <p>
+
                 Se observa que el valor 3 aparece con mayor frecuencia.
+
                 Esta información puede ayudar a estudiar la regularidad
+
                 de los defectos y revisar los controles de calidad.
+
             </p>
 
             <h2>Ejemplo 2. Tiempo de procesamiento</h2>
 
             <p>
+
                 Un equipo de desarrollo registra el tiempo, en segundos,
+
                 que tarda un programa en ejecutar una operación:
+
             </p>
 
             <p><strong>Datos:</strong> 2, 3, 3, 4, 4, 5, 5, 5, 6, 7.</p>
 
             <div class="grafico-contenedor">
+
                 <div class="grafico-titulo">
+
                     Tiempo de procesamiento
+
                 </div>
+
                 <canvas id="graficoTiempo"></canvas>
+
             </div>
 
             <p>
+
                 El tiempo de 5 segundos es el más frecuente.
+
                 Esto permite identificar el comportamiento más habitual
+
                 del programa en las mediciones realizadas.
+
             </p>
 
             <h2>Ejemplo 3. Temperatura de un proceso</h2>
 
             <p>
+
                 En un proceso industrial se registran temperaturas
+
                 para verificar su estabilidad:
+
             </p>
 
             <p><strong>Datos:</strong> 20, 21, 21, 22, 22, 22, 23, 24.</p>
 
             <div class="grafico-contenedor">
+
                 <div class="grafico-titulo">
+
                     Temperatura registrada
+
                 </div>
+
                 <canvas id="graficoTemperatura"></canvas>
+
             </div>
 
             <div class="nota">
+
                 Estos ejemplos son conjuntos de datos didácticos.
+
                 En un proyecto real, las conclusiones deben basarse
+
                 en mediciones verificables y en el contexto del proceso.
+
             </div>
 
         </section>
@@ -1446,10 +2281,15 @@
             <h1>Simulador de diagrama de puntos</h1>
 
             <p>
+
                 En este laboratorio podrás ingresar tus propios datos
+
                 y observar cómo se construye automáticamente un diagrama
+
                 de puntos. También podrás consultar las frecuencias,
+
                 el rango y la moda.
+
             </p>
 
             <div class="laboratorio">
@@ -1457,21 +2297,31 @@
                 <h2>Ingresa tus observaciones</h2>
 
                 <p>
+
                     Escribe números separados por comas.
+
                     Por ejemplo: 2, 3, 3, 4, 4, 4, 5, 6.
+
                 </p>
 
                 <label class="campo-lab">
+
                     Datos numéricos
+
                     <textarea id="datosEntrada" rows="3">2, 3, 3, 4, 4, 4, 5, 6</textarea>
+
                 </label>
 
                 <button class="boton" id="btnGenerar">
+
                     Generar diagrama
+
                 </button>
 
                 <button class="boton boton-secundario" id="btnAleatorio">
+
                     Generar datos aleatorios
+
                 </button>
 
                 <div id="mensajeSimulador" class="resultado" hidden></div>
@@ -1479,10 +2329,15 @@
                 <div id="resultados" hidden>
 
                     <div class="grafico-contenedor">
+
                         <div class="grafico-titulo">
+
                             Tu diagrama de puntos
+
                         </div>
+
                         <canvas id="graficoUsuario"></canvas>
+
                     </div>
 
                     <h3>Resultados estadísticos</h3>
@@ -1490,33 +2345,51 @@
                     <div class="tarjetas">
 
                         <article class="tarjeta">
+
                             <h3>Total de datos</h3>
+
                             <p id="totalDatos">0</p>
+
                         </article>
 
                         <article class="tarjeta">
+
                             <h3>Valor mínimo</h3>
+
                             <p id="valorMinimo">0</p>
+
                         </article>
 
                         <article class="tarjeta">
+
                             <h3>Valor máximo</h3>
+
                             <p id="valorMaximo">0</p>
+
                         </article>
 
                         <article class="tarjeta">
+
                             <h3>Rango</h3>
+
                             <p id="rangoDatos">0</p>
+
                         </article>
 
                         <article class="tarjeta">
+
                             <h3>Media</h3>
+
                             <p id="mediaDatos">0</p>
+
                         </article>
 
                         <article class="tarjeta">
+
                             <h3>Moda</h3>
+
                             <p id="modaDatos">0</p>
+
                         </article>
 
                     </div>
@@ -1524,15 +2397,25 @@
                     <h3>Tabla de frecuencias</h3>
 
                     <div class="tabla-contenedor">
+
                         <table>
+
                             <thead>
+
                                 <tr>
+
                                     <th>Valor</th>
+
                                     <th>Frecuencia</th>
+
                                 </tr>
+
                             </thead>
+
                             <tbody id="tablaFrecuencias"></tbody>
+
                         </table>
+
                     </div>
 
                     <div class="nota verde" id="interpretacionUsuario"></div>
@@ -1552,9 +2435,13 @@
             <h1>Actividades de aprendizaje</h1>
 
             <p>
+
                 Resuelve los siguientes ejercicios para comprobar
+
                 que comprendes cómo organizar, representar e interpretar
+
                 los datos mediante un diagrama de puntos.
+
             </p>
 
             <div class="pregunta">
@@ -1562,24 +2449,39 @@
                 <h3>Actividad 1. Identificación de frecuencias</h3>
 
                 <p>
+
                     Considera los siguientes datos:
+
                     2, 3, 3, 4, 4, 4, 5.
+
                 </p>
 
                 <label class="campo-lab">
+
                     ¿Cuál es la frecuencia del número 4?
+
                     <select id="actividad1">
+
                         <option value="">Selecciona una respuesta</option>
+
                         <option value="1">1 vez</option>
+
                         <option value="2">2 veces</option>
+
                         <option value="3">3 veces</option>
+
                         <option value="4">4 veces</option>
+
                     </select>
+
                 </label>
 
                 <button class="boton boton-secundario"
+
                         onclick="revisarActividad(1)">
+
                     Comprobar respuesta
+
                 </button>
 
                 <div id="respuestaActividad1" class="retroalimentacion"></div>
@@ -1591,24 +2493,39 @@
                 <h3>Actividad 2. Cálculo del rango</h3>
 
                 <p>
+
                     Un conjunto de datos contiene las observaciones:
+
                     5, 8, 9, 12, 15.
+
                 </p>
 
                 <label class="campo-lab">
+
                     ¿Cuál es el rango?
+
                     <select id="actividad2">
+
                         <option value="">Selecciona una respuesta</option>
+
                         <option value="5">5</option>
+
                         <option value="10">10</option>
+
                         <option value="15">15</option>
+
                         <option value="20">20</option>
+
                     </select>
+
                 </label>
 
                 <button class="boton boton-secundario"
+
                         onclick="revisarActividad(2)">
+
                     Comprobar respuesta
+
                 </button>
 
                 <div id="respuestaActividad2" class="retroalimentacion"></div>
@@ -1620,23 +2537,37 @@
                 <h3>Actividad 3. Interpretación</h3>
 
                 <p>
+
                     Si un valor tiene la columna de puntos más alta
+
                     en un diagrama, ¿qué significa?
+
                 </p>
 
                 <label class="campo-lab">
+
                     Selecciona tu respuesta
+
                     <select id="actividad3">
+
                         <option value="">Selecciona una respuesta</option>
+
                         <option value="a">Es el valor mínimo</option>
+
                         <option value="b">Es el valor que más se repite</option>
+
                         <option value="c">Es el valor máximo</option>
+
                     </select>
+
                 </label>
 
                 <button class="boton boton-secundario"
+
                         onclick="revisarActividad(3)">
+
                     Comprobar respuesta
+
                 </button>
 
                 <div id="respuestaActividad3" class="retroalimentacion"></div>
@@ -1654,210 +2585,327 @@
             <h1>Evaluación de conocimientos</h1>
 
             <p>
+
                 Responde las siguientes preguntas para comprobar
+
                 los conocimientos adquiridos durante esta unidad.
+
                 Cada pregunta tiene una única respuesta correcta.
+
             </p>
 
             <form id="formEvaluacion">
 
                 <div class="pregunta">
+
                     <p>1. ¿Qué representa cada punto en un diagrama de puntos?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p1" value="a">
+
                         Una observación individual
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p1" value="b">
+
                         El promedio de los datos
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p1" value="c">
+
                         El valor máximo
+
                     </label>
+
                 </div>
 
                 <div class="pregunta">
+
                     <p>2. ¿Qué representa la frecuencia?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p2" value="a">
+
                         La diferencia entre dos valores
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p2" value="b">
+
                         La cantidad de veces que aparece un valor
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p2" value="c">
+
                         El valor más pequeño
+
                     </label>
+
                 </div>
 
                 <div class="pregunta">
+
                     <p>3. ¿Cuál es el rango de 3, 5, 7, 9?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p3" value="a">
+
                         3
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p3" value="b">
+
                         6
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p3" value="c">
+
                         9
+
                     </label>
+
                 </div>
 
                 <div class="pregunta">
+
                     <p>4. ¿Qué indica una columna de cinco puntos?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p4" value="a">
+
                         Que el valor aparece cinco veces
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p4" value="b">
+
                         Que existen cinco valores diferentes
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p4" value="c">
+
                         Que el rango es cinco
+
                     </label>
+
                 </div>
 
                 <div class="pregunta">
+
                     <p>5. ¿Qué es la moda?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p5" value="a">
+
                         El valor más grande
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p5" value="b">
+
                         El valor que más se repite
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p5" value="c">
+
                         La suma de todos los datos
+
                     </label>
+
                 </div>
 
                 <div class="pregunta">
+
                     <p>6. ¿Qué representa una distribución bimodal?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p6" value="a">
+
                         Dos agrupaciones principales
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p6" value="b">
+
                         Una sola observación
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p6" value="c">
+
                         Todos los valores iguales
+
                     </label>
+
                 </div>
 
                 <div class="pregunta">
+
                     <p>7. ¿Qué caracteriza a un valor atípico?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p7" value="a">
+
                         Siempre es el promedio
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p7" value="b">
+
                         Está alejado del comportamiento general
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p7" value="c">
+
                         Es el valor que más se repite
+
                     </label>
+
                 </div>
 
                 <div class="pregunta">
+
                     <p>8. ¿Qué debe comprobarse al construir el gráfico?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p8" value="a">
+
                         Que todos los puntos sean iguales
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p8" value="b">
+
                         Que la suma de las frecuencias coincida con el total de datos
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p8" value="c">
+
                         Que no existan valores repetidos
+
                     </label>
+
                 </div>
 
                 <div class="pregunta">
+
                     <p>9. ¿Qué permite observar la dispersión?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p9" value="a">
+
                         Qué tan separados están los datos
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p9" value="b">
+
                         El nombre de la variable
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p9" value="c">
+
                         La cantidad de columnas del gráfico
+
                     </label>
+
                 </div>
 
                 <div class="pregunta">
+
                     <p>10. ¿Para qué puede utilizarse un diagrama de puntos en ingeniería?</p>
 
                     <label class="opcion">
+
                         <input type="radio" name="p10" value="a">
+
                         Solamente para decorar informes
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p10" value="b">
+
                         Para representar y analizar mediciones
+
                     </label>
 
                     <label class="opcion">
+
                         <input type="radio" name="p10" value="c">
+
                         Para reemplazar todas las operaciones estadísticas
+
                     </label>
+
                 </div>
 
                 <button type="submit" class="boton">
+
                     Calificar evaluación
+
                 </button>
 
             </form>
 
             <div id="resultadoEvaluacion" class="resultado" hidden></div>
+            <div id="refuerzoEvaluacion" hidden></div>
 
         </section>
 
@@ -1866,51 +2914,83 @@
 </div>
 
 <footer class="pie-pagina">
+
     Plataforma educativa · Estadística para Ingenieros
+
 </footer>
+
 <script>
 
 /* =========================================
+
    1. NAVEGACIÓN Y PROGRESO
+
 ========================================= */
 
 const secciones = [
+
     "introduccion",
+
     "fundamentos",
+
     "elementos",
+
     "construccion",
+
     "distribuciones",
+
     "interpretacion",
+
     "ejemplos",
+
     "simulador",
+
     "actividades",
+
     "evaluacion"
+
 ];
 
 const nombres = {
+
     introduccion: "Introducción",
+
     fundamentos: "Fundamentos",
+
     elementos: "Elementos",
+
     construccion: "Construcción",
+
     distribuciones: "Distribuciones",
+
     interpretacion: "Interpretación",
+
     ejemplos: "Ejemplos aplicados",
+
     simulador: "Simulador",
+
     actividades: "Actividades",
+
     evaluacion: "Evaluación"
+
 };
 
 const botonesMenu = document.querySelectorAll(".item-menu");
+
 const bloques = document.querySelectorAll(".bloque");
 
 const temaProgreso = "diagrama-puntos";
 
 const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+
 const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
 
 let progreso = {
+
     activa: "introduccion",
+
     completadas: []
+
 };
 
 let colaGuardado = Promise.resolve();
@@ -1918,437 +2998,667 @@ let colaGuardado = Promise.resolve();
 /* CONSULTAR PROGRESO */
 
 async function cargarProgreso() {
+
     try {
+
         const respuesta = await fetch(`/api/progreso/${temaProgreso}`, {
+
             method: "GET",
+
             credentials: "same-origin",
+
             headers: { "Accept": "application/json" }
+
         });
 
         if (!respuesta.ok) {
+
             throw new Error(`HTTP ${respuesta.status}: ${await respuesta.text()}`);
+
         }
 
         const datos = await respuesta.json();
 
         progreso.completadas = Array.isArray(datos.completadas)
+
             ? [...new Set(datos.completadas.filter(id => secciones.includes(id)))]
+
             : [];
 
         progreso.activa = secciones.includes(datos.activa)
+
             ? datos.activa
+
             : "introduccion";
 
         console.log("Progreso recuperado:", progreso);
 
     } catch (error) {
+
         console.error("Error recuperando progreso:", error);
+
         progreso = { activa: "introduccion", completadas: [] };
+
     }
+
 }
 
 /* GUARDAR PROGRESO */
 
 function guardarProgreso() {
+
     const copia = {
+
         activa: progreso.activa,
+
         completadas: [...progreso.completadas]
+
     };
 
     const tarea = colaGuardado.catch(() => {}).then(async () => {
+
         const headers = {
+
             "Content-Type": "application/json",
+
             "Accept": "application/json"
+
         };
 
         if (csrfToken && csrfHeader) {
+
             headers[csrfHeader] = csrfToken;
+
         }
 
         const respuesta = await fetch(`/api/progreso/${temaProgreso}`, {
+
             method: "PUT",
+
             credentials: "same-origin",
+
             headers,
+
             body: JSON.stringify(copia)
+
         });
 
         const resultado = await respuesta.text();
 
         if (!respuesta.ok) {
+
             throw new Error(`HTTP ${respuesta.status}: ${resultado}`);
+
         }
 
         console.log("Progreso guardado:", copia);
+
         return true;
+
     });
 
     colaGuardado = tarea;
 
     return tarea.catch(error => {
+
         console.error("Error guardando progreso:", error);
+
         return false;
+
     });
+
 }
 
 /* ACTUALIZAR BARRA Y CHULITOS */
 
 function actualizarBarra() {
+
     const total = secciones.length;
+
     const completadas = progreso.completadas.length;
+
     const porcentaje = Math.round(completadas / total * 100);
 
     document.getElementById("porcentajeAvance").textContent = porcentaje + "%";
+
     document.getElementById("barraAvance").style.width = porcentaje + "%";
+
     document.getElementById("textoAvance").textContent =
+
         completadas + " de " + total + " apartados completados";
 
     botonesMenu.forEach(boton => {
+
         const id = boton.dataset.seccion;
+
         const marca = boton.querySelector(".item-check");
 
         if (marca) {
+
             marca.textContent = progreso.completadas.includes(id) ? "✓" : "";
+
         }
 
         boton.classList.toggle("activo", progreso.activa === id);
+
     });
 
     document.querySelectorAll("[data-completar]").forEach(boton => {
+
         const id = boton.dataset.completar;
+
         const completado = progreso.completadas.includes(id);
 
         boton.textContent = completado
+
             ? "✓ Apartado completado"
+
             : "Marcar como completado ✓";
 
         boton.classList.toggle("completado", completado);
+
     });
+
 }
 
 /* MOSTRAR SECCIÓN */
 
 async function mostrarSeccion(id) {
+
     if (!secciones.includes(id)) return;
 
     progreso.activa = id;
 
     bloques.forEach(bloque => {
+
         bloque.classList.toggle("activa", bloque.id === id);
+
     });
 
     botonesMenu.forEach(boton => {
+
         boton.classList.toggle("activo", boton.dataset.seccion === id);
+
     });
 
     document.getElementById("nombreApartado").textContent = nombres[id];
 
     actualizarBarra();
+
     dibujarGraficos();
 
     if (window.innerWidth <= 900) {
+
         document.getElementById("contenidoCurso").scrollIntoView({
+
             behavior: "smooth",
+
             block: "start"
+
         });
+
     }
 
     await guardarProgreso();
+
 }
 
 /* MENÚ LATERAL */
 
 botonesMenu.forEach(boton => {
+
     boton.addEventListener("click", async () => {
+
         await mostrarSeccion(boton.dataset.seccion);
+
     });
+
 });
 
 /* MARCAR COMPLETADO */
 
 async function marcarCompletado(id) {
+
     if (!secciones.includes(id)) return;
 
     if (!progreso.completadas.includes(id)) {
+
         progreso.completadas.push(id);
+
     }
 
     actualizarBarra();
 
     await guardarProgreso();
+
 }
 
 /* CREAR NAVEGACIÓN */
 
 function agregarNavegacion() {
+
     bloques.forEach((bloque, indice) => {
+
         const id = bloque.id;
 
         const controles = document.createElement("div");
+
         controles.className = "navegacion-pie";
 
         const anterior = document.createElement("button");
+
         anterior.type = "button";
+
         anterior.className = "boton boton-secundario";
+
         anterior.textContent = indice === 0 ? "Volver al módulo" : "← Anterior";
 
         anterior.addEventListener("click", async () => {
+
             if (indice === 0) {
+
                 await colaGuardado.catch(() => {});
+
                 window.location.href = "/modulos/1";
+
             } else {
+
                 await mostrarSeccion(secciones[indice - 1]);
+
             }
+
         });
 
         const completar = document.createElement("button");
+
         completar.type = "button";
+
         completar.className = "boton boton-completar";
+
         completar.dataset.completar = id;
 
         completar.addEventListener("click", async () => {
+
             await marcarCompletado(id);
+
         });
 
         const siguiente = document.createElement("button");
+
         siguiente.type = "button";
+
         siguiente.className = "boton";
+
         siguiente.textContent = indice === bloques.length - 1
+
             ? "Finalizar tema ✓"
+
             : "Siguiente →";
 
         siguiente.addEventListener("click", async () => {
+
             await marcarCompletado(id);
 
             if (indice < bloques.length - 1) {
+
                 await mostrarSeccion(secciones[indice + 1]);
+
             } else {
+
                 await colaGuardado.catch(() => {});
+
                 alert("¡Has llegado al final del tema Diagrama de puntos!");
+
                 window.location.href = "/modulos/1";
+
             }
+
         });
 
         controles.append(anterior, completar, siguiente);
+
         bloque.appendChild(controles);
+
     });
 
     actualizarBarra();
+
 }
 
 /* =========================================
+
    2. GENERACIÓN DE DIAGRAMAS
+
 ========================================= */
 
 const ejemplos = {
+
     graficoIntroduccion: [2, 3, 3, 4, 4, 4, 5, 6],
+
     graficoElementos: [1, 2, 2, 3, 3, 3, 4, 5],
+
     graficoConstruccion: [2, 3, 3, 4, 4, 4, 5, 6],
+
     graficoProduccion: [2, 3, 2, 4, 3, 3, 5],
+
     graficoTiempo: [2, 3, 3, 4, 4, 5, 5, 5, 6, 7],
+
     graficoTemperatura: [20, 21, 21, 22, 22, 22, 23, 24]
+
 };
 
 function obtenerFrecuencias(datos) {
+
     const frecuencias = {};
+
     datos.forEach(valor => {
+
         frecuencias[valor] = (frecuencias[valor] || 0) + 1;
+
     });
+
     return frecuencias;
+
 }
 
 function dibujarDiagrama(canvas, datos) {
+
     if (!canvas || !datos.length) return;
 
     const ctx = canvas.getContext("2d");
+
     const anchoReal = Math.max(320, canvas.clientWidth);
+
     const altoReal = 300;
+
     const dpr = window.devicePixelRatio || 1;
 
     canvas.width = anchoReal * dpr;
+
     canvas.height = altoReal * dpr;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const ancho = anchoReal;
+
     const alto = altoReal;
 
     ctx.clearRect(0, 0, ancho, alto);
 
     const frecuencias = obtenerFrecuencias(datos);
+
     const valores = Object.keys(frecuencias).map(Number).sort((a, b) => a - b);
 
     const minimo = Math.min(...valores);
+
     const maximo = Math.max(...valores);
 
     const margenIzquierdo = 45;
+
     const margenDerecho = 25;
+
     const margenSuperior = 25;
+
     const margenInferior = 55;
 
     const espacio = ancho - margenIzquierdo - margenDerecho;
+
     const rango = maximo - minimo || 1;
+
     const maxFrecuencia = Math.max(...Object.values(frecuencias));
 
     const espacioVertical =
+
         (alto - margenSuperior - margenInferior) / (maxFrecuencia + 1);
 
     ctx.font = "12px Arial";
+
     ctx.textAlign = "center";
+
     ctx.strokeStyle = "#dce5ef";
+
     ctx.fillStyle = "#65758b";
+
     ctx.lineWidth = 1;
 
     ctx.beginPath();
+
     ctx.moveTo(margenIzquierdo, alto - margenInferior);
+
     ctx.lineTo(ancho - margenDerecho, alto - margenInferior);
+
     ctx.stroke();
 
     for (let i = 0; i <= 4; i++) {
+
         const y = margenSuperior + i *
+
             (alto - margenSuperior - margenInferior) / 4;
 
         ctx.beginPath();
+
         ctx.moveTo(margenIzquierdo, y);
+
         ctx.lineTo(ancho - margenDerecho, y);
+
         ctx.strokeStyle = "#edf1f6";
+
         ctx.stroke();
+
     }
 
     valores.forEach(valor => {
+
         const x = margenIzquierdo + ((valor - minimo) / rango) * espacio;
+
         const frecuencia = frecuencias[valor];
 
         for (let i = 0; i < frecuencia; i++) {
+
             const y = alto - margenInferior - (i + 1) * espacioVertical;
 
             ctx.beginPath();
+
             ctx.arc(x, y, 6, 0, Math.PI * 2);
+
             ctx.fillStyle = "#2563c7";
+
             ctx.fill();
+
             ctx.strokeStyle = "#ffffff";
+
             ctx.lineWidth = 1.5;
+
             ctx.stroke();
+
         }
 
         ctx.fillStyle = "#45566c";
+
         ctx.font = "12px Arial";
+
         ctx.fillText(valor, x, alto - margenInferior + 22);
+
     });
 
     ctx.fillStyle = "#153f70";
+
     ctx.font = "bold 12px Arial";
+
     ctx.fillText("Valores", ancho / 2, alto - 8);
+
 }
 
 function dibujarDistribucion(id, frecuencias) {
+
     const datos = [];
 
     Object.keys(frecuencias).forEach(valor => {
+
         for (let i = 0; i < frecuencias[valor]; i++) {
+
             datos.push(Number(valor));
+
         }
+
     });
 
     dibujarDiagrama(document.getElementById(id), datos);
+
 }
 
 function dibujarGraficos() {
+
     Object.keys(ejemplos).forEach(id => {
+
         dibujarDiagrama(document.getElementById(id), ejemplos[id]);
+
     });
 
     dibujarDistribucion("distSimetrica", {
+
         1: 1, 2: 2, 3: 4, 4: 5, 5: 4, 6: 2, 7: 1
+
     });
 
     dibujarDistribucion("distDerecha", {
+
         1: 7, 2: 6, 3: 4, 4: 2, 5: 1, 6: 1, 7: 1
+
     });
 
     dibujarDistribucion("distIzquierda", {
+
         1: 1, 2: 1, 3: 1, 4: 2, 5: 4, 6: 6, 7: 7
+
     });
 
     dibujarDistribucion("distUniforme", {
+
         1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3
+
     });
 
     dibujarDistribucion("distBimodal", {
+
         1: 5, 2: 6, 3: 2, 4: 1, 5: 2, 6: 6, 7: 5
+
     });
 
     dibujarDistribucion("distAtipica", {
+
         1: 1, 2: 3, 3: 5, 4: 4, 5: 3, 6: 1, 10: 1
+
     });
+
 }
 
 /* =========================================
+
    3. SIMULADOR INTERACTIVO
+
 ========================================= */
 
 let datosSimulador = [];
 
 function analizarDatos(datos) {
+
     const frecuencias = obtenerFrecuencias(datos);
 
     const valores = Object.keys(frecuencias)
+
         .map(Number)
+
         .sort((a, b) => a - b);
 
     const minimo = Math.min(...datos);
+
     const maximo = Math.max(...datos);
+
     const suma = datos.reduce((total, valor) => total + valor, 0);
+
     const media = suma / datos.length;
 
     const frecuenciaMaxima = Math.max(...Object.values(frecuencias));
 
     const moda = valores.filter(
+
         valor => frecuencias[valor] === frecuenciaMaxima
+
     );
 
     return {
+
         frecuencias,
+
         minimo,
+
         maximo,
+
         rango: maximo - minimo,
+
         media,
+
         moda
+
     };
+
 }
 
 function generarGraficoUsuario(datos) {
+
     dibujarDiagrama(document.getElementById("graficoUsuario"), datos);
+
 }
 
 document.getElementById("btnGenerar").addEventListener("click", () => {
+
     const entrada = document.getElementById("datosEntrada").value.trim();
+
     const mensaje = document.getElementById("mensajeSimulador");
 
     if (!entrada) {
+
         mensaje.hidden = false;
+
         mensaje.textContent = "Ingresa al menos un dato.";
+
         return;
+
     }
 
     const partes = entrada.split(",");
 
     if (partes.length > 200) {
+
         mensaje.hidden = false;
+
         mensaje.textContent =
+
             "Para este simulador ingresa máximo 200 observaciones.";
+
         return;
+
     }
 
     const datos = partes.map(valor => Number(valor.trim()));
 
     if (
+
         datos.some(valor => !Number.isFinite(valor)) ||
+
         datos.some(valor => valor < -1000000000 || valor > 1000000000)
+
     ) {
+
         mensaje.hidden = false;
+
         mensaje.textContent =
+
             "Verifica los datos. Ingresa únicamente números separados por comas.";
+
         return;
+
     }
 
     datosSimulador = datos;
@@ -2356,175 +3666,384 @@ document.getElementById("btnGenerar").addEventListener("click", () => {
     const resultado = analizarDatos(datos);
 
     document.getElementById("resultados").hidden = false;
+
     mensaje.hidden = true;
 
     document.getElementById("totalDatos").textContent = datos.length;
+
     document.getElementById("valorMinimo").textContent = resultado.minimo;
+
     document.getElementById("valorMaximo").textContent = resultado.maximo;
+
     document.getElementById("rangoDatos").textContent = resultado.rango;
+
     document.getElementById("mediaDatos").textContent =
+
         resultado.media.toFixed(2);
 
     document.getElementById("modaDatos").textContent =
+
         resultado.moda.length === datos.length
+
             ? "Sin moda única"
+
             : resultado.moda.join(", ");
 
     const tabla = document.getElementById("tablaFrecuencias");
+
     tabla.innerHTML = "";
 
     Object.keys(resultado.frecuencias)
+
         .map(Number)
+
         .sort((a, b) => a - b)
+
         .forEach(valor => {
+
             const fila = document.createElement("tr");
 
             const celdaValor = document.createElement("td");
+
             celdaValor.textContent = valor;
 
             const celdaFrecuencia = document.createElement("td");
+
             celdaFrecuencia.textContent = resultado.frecuencias[valor];
 
             fila.append(celdaValor, celdaFrecuencia);
+
             tabla.appendChild(fila);
+
         });
 
     const modaTexto = resultado.moda.length === datos.length
+
         ? "No existe una moda única."
+
         : "La moda es: " + resultado.moda.join(", ") + ".";
 
     document.getElementById("interpretacionUsuario").textContent =
+
         "El conjunto contiene " + datos.length +
+
         " observaciones. El valor mínimo es " + resultado.minimo +
+
         ", el máximo es " + resultado.maximo +
+
         " y el rango es " + resultado.rango +
+
         ". La media es " + resultado.media.toFixed(2) +
+
         ". " + modaTexto;
 
     generarGraficoUsuario(datos);
+
 });
 
 document.getElementById("btnAleatorio").addEventListener("click", () => {
+
     const datos = [];
 
     for (let i = 0; i < 15; i++) {
+
         datos.push(Math.floor(Math.random() * 10) + 1);
+
     }
 
     document.getElementById("datosEntrada").value = datos.join(", ");
+
     document.getElementById("btnGenerar").click();
+
 });
 
 /* =========================================
+
    4. ACTIVIDADES
+
 ========================================= */
 
 function revisarActividad(numero) {
+
     const respuestas = {
+
         1: {
+
             correcta: "3",
+
             mensajeCorrecto: "¡Correcto! El número 4 aparece tres veces.",
+
             mensajeIncorrecto: "Revisa cuántas veces aparece el número 4."
+
         },
+
         2: {
+
             correcta: "10",
+
             mensajeCorrecto: "¡Muy bien! El rango es 15 - 5 = 10.",
+
             mensajeIncorrecto: "Recuerda restar el mínimo al máximo."
+
         },
+
         3: {
+
             correcta: "b",
+
             mensajeCorrecto: "¡Correcto! Es el valor con mayor frecuencia.",
+
             mensajeIncorrecto: "Observa qué representa la columna más alta."
+
         }
+
     };
 
     const seleccion = document.getElementById("actividad" + numero).value;
+
     const resultado = document.getElementById("respuestaActividad" + numero);
 
     if (!seleccion) {
+
         resultado.textContent = "Selecciona una respuesta.";
+
         resultado.style.color = "#b45309";
+
         return;
+
     }
 
     if (seleccion === respuestas[numero].correcta) {
+
         resultado.textContent = respuestas[numero].mensajeCorrecto;
+
         resultado.style.color = "#16865a";
+
     } else {
+
         resultado.textContent = respuestas[numero].mensajeIncorrecto;
+
         resultado.style.color = "#b42318";
+
     }
+
 }
 
 /* =========================================
+
    5. EVALUACIÓN
+
 ========================================= */
+
+const respuestasCorrectas = {
+    p1: "a", p2: "b", p3: "b", p4: "a", p5: "b",
+    p6: "a", p7: "b", p8: "b", p9: "a", p10: "b"
+};
+
+const explicacionesEvaluacion = {
+    p1: "Cada punto representa una observación individual del conjunto de datos.",
+    p2: "La frecuencia indica cuántas veces aparece un valor en el conjunto de datos.",
+    p3: "El rango se obtiene restando el mínimo al máximo: 9 - 3 = 6.",
+    p4: "Cinco puntos apilados indican que ese valor aparece cinco veces.",
+    p5: "La moda es el valor que presenta la mayor frecuencia.",
+    p6: "Una distribución bimodal presenta dos agrupaciones o picos principales.",
+    p7: "Un valor atípico se encuentra alejado del comportamiento general de los datos.",
+    p8: "La suma de las frecuencias debe coincidir con el número total de observaciones.",
+    p9: "La dispersión permite observar qué tan separados se encuentran los datos.",
+    p10: "En ingeniería, el diagrama de puntos permite representar y analizar mediciones."
+};
+
+function obtenerTextoRespuesta(pregunta, valor) {
+    const opcion = pregunta.querySelector('input[value="' + valor + '"]');
+    if (!opcion) return valor;
+    const etiqueta = opcion.closest("label");
+    return etiqueta ? etiqueta.textContent.trim() : valor;
+}
+
+function mostrarRetroalimentacion(pregunta, esCorrecta, texto) {
+    pregunta.classList.remove("correcta", "incorrecta");
+    pregunta.classList.add(esCorrecta ? "correcta" : "incorrecta");
+    let panel = pregunta.querySelector(".retroalimentacion-evaluacion");
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.className = "retroalimentacion-evaluacion";
+        panel.setAttribute("aria-live", "polite");
+        pregunta.appendChild(panel);
+    }
+    panel.className = "retroalimentacion-evaluacion " + (esCorrecta ? "correcta" : "incorrecta");
+    panel.textContent = texto;
+}
+
+function crearPreguntasRefuerzo(idsPendientes) {
+    const contenedor = document.getElementById("refuerzoEvaluacion");
+    contenedor.innerHTML = "";
+    if (!idsPendientes.length) {
+        contenedor.hidden = false;
+        contenedor.innerHTML = '<div class="nota verde"><strong>¡Excelente!</strong> Has respondido correctamente todas las preguntas del refuerzo.</div>';
+        return;
+    }
+
+    contenedor.hidden = false;
+    const titulo = document.createElement("h2");
+    titulo.textContent = "Refuerzo de aprendizaje";
+    const descripcion = document.createElement("p");
+    descripcion.textContent = "Vuelve a responder únicamente las preguntas que quedaron incorrectas. Esta práctica no modifica la calificación del primer intento.";
+    const formulario = document.createElement("div");
+    formulario.id = "formRefuerzo";
+
+    idsPendientes.forEach(id => {
+        const original = document.querySelector('#formEvaluacion input[name="' + id + '"]').closest(".pregunta");
+        const copia = original.cloneNode(true);
+        copia.classList.remove("correcta", "incorrecta");
+        const retro = copia.querySelector(".retroalimentacion-evaluacion");
+        if (retro) retro.remove();
+        copia.querySelectorAll('input[type="radio"]').forEach(input => {
+            input.name = "refuerzo_" + id;
+            input.checked = false;
+        });
+        formulario.appendChild(copia);
+    });
+
+    const acciones = document.createElement("div");
+    acciones.className = "acciones-refuerzo";
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "boton";
+    boton.textContent = "Comprobar refuerzo";
+    boton.addEventListener("click", () => corregirRefuerzo(idsPendientes));
+    acciones.appendChild(boton);
+
+    contenedor.append(titulo, descripcion, formulario, acciones);
+    contenedor.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function corregirRefuerzo(idsPendientes) {
+    const pendientes = [];
+    let respondidas = 0;
+
+    idsPendientes.forEach(id => {
+        const seleccion = document.querySelector('input[name="refuerzo_' + id + '"]:checked');
+        const bloque = document.querySelector('#formRefuerzo input[name="refuerzo_' + id + '"]').closest(".pregunta");
+        if (!seleccion) {
+            mostrarRetroalimentacion(bloque, false, "Selecciona una respuesta para poder comprobar esta pregunta.");
+            pendientes.push(id);
+            return;
+        }
+
+        respondidas++;
+        const correcta = seleccion.value === respuestasCorrectas[id];
+        const respuestaCorrecta = obtenerTextoRespuesta(
+            document.querySelector('#formEvaluacion input[name="' + id + '"]').closest(".pregunta"),
+            respuestasCorrectas[id]
+        );
+        const mensaje = correcta
+            ? "¡Correcto! " + explicacionesEvaluacion[id]
+            : "Aún no es correcto. La respuesta correcta es: " + respuestaCorrecta + ". " + explicacionesEvaluacion[id];
+        mostrarRetroalimentacion(bloque, correcta, mensaje);
+        if (!correcta) pendientes.push(id);
+    });
+
+    if (respondidas < idsPendientes.length) {
+        const aviso = document.createElement("p");
+        aviso.className = "nota naranja";
+        aviso.textContent = "Responde las preguntas pendientes antes de finalizar este intento de refuerzo.";
+        const formulario = document.getElementById("formRefuerzo");
+        const anterior = formulario.querySelector(".aviso-pendientes");
+        if (anterior) anterior.remove();
+        aviso.classList.add("aviso-pendientes");
+        formulario.prepend(aviso);
+        return;
+    }
+
+    const acciones = document.querySelector("#refuerzoEvaluacion .acciones-refuerzo");
+    acciones.innerHTML = "";
+    if (pendientes.length) {
+        const aviso = document.createElement("p");
+        aviso.className = "nota naranja";
+        aviso.textContent = "Todavía tienes " + pendientes.length + " pregunta(s) por reforzar. Puedes intentarlo nuevamente.";
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "boton";
+        boton.textContent = "Reintentar preguntas incorrectas";
+        boton.addEventListener("click", () => crearPreguntasRefuerzo(pendientes));
+        acciones.append(aviso, boton);
+    } else {
+        const aviso = document.createElement("div");
+        aviso.className = "nota verde";
+        aviso.textContent = "¡Muy bien! Has respondido correctamente todas las preguntas del refuerzo.";
+        acciones.appendChild(aviso);
+    }
+}
 
 document.getElementById("formEvaluacion").addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const respuestasCorrectas = {
-        p1: "a",
-        p2: "b",
-        p3: "b",
-        p4: "a",
-        p5: "b",
-        p6: "a",
-        p7: "b",
-        p8: "b",
-        p9: "a",
-        p10: "b"
-    };
-
+    const resultado = document.getElementById("resultadoEvaluacion");
+    const panelRefuerzo = document.getElementById("refuerzoEvaluacion");
+    const preguntas = Array.from(document.querySelectorAll("#formEvaluacion .pregunta"));
     let correctas = 0;
     let respondidas = 0;
+    const incorrectas = [];
 
-    Object.keys(respuestasCorrectas).forEach(pregunta => {
-        const seleccionada = document.querySelector(
-            'input[name="' + pregunta + '"]:checked'
-        );
+    preguntas.forEach((pregunta, indice) => {
+        const id = "p" + (indice + 1);
+        const seleccion = pregunta.querySelector('input[name="' + id + '"]:checked');
+        if (!seleccion) {
+            mostrarRetroalimentacion(pregunta, false, "No respondiste esta pregunta. Selecciona una opción para completar la evaluación.");
+            incorrectas.push(id);
+            return;
+        }
 
-        if (seleccionada) {
-            respondidas++;
-
-            if (seleccionada.value === respuestasCorrectas[pregunta]) {
-                correctas++;
-            }
+        respondidas++;
+        const esCorrecta = seleccion.value === respuestasCorrectas[id];
+        const respuestaCorrecta = obtenerTextoRespuesta(pregunta, respuestasCorrectas[id]);
+        if (esCorrecta) {
+            correctas++;
+            mostrarRetroalimentacion(pregunta, true, "¡Respuesta correcta! " + explicacionesEvaluacion[id]);
+        } else {
+            incorrectas.push(id);
+            mostrarRetroalimentacion(pregunta, false, "Respuesta incorrecta. La respuesta correcta es: " + respuestaCorrecta + ". " + explicacionesEvaluacion[id]);
         }
     });
 
-    const resultado = document.getElementById("resultadoEvaluacion");
     resultado.hidden = false;
+    panelRefuerzo.hidden = true;
+    panelRefuerzo.innerHTML = "";
 
     if (respondidas < 10) {
-        resultado.textContent =
-            "Has respondido " + respondidas +
-            " de 10 preguntas. Responde todas las preguntas para obtener tu calificación.";
+        resultado.textContent = "Has respondido " + respondidas + " de 10 preguntas. Completa todas las preguntas para obtener tu calificación.";
         return;
     }
 
     const nota = correctas * 10;
-
     resultado.innerHTML =
         "<h3>Resultado de tu evaluación</h3>" +
         "<p>Respuestas correctas: " + correctas + " de 10.</p>" +
         "<p>Calificación: <strong>" + nota + " / 100</strong></p>" +
-        "<p>" +
-        (correctas >= 6
+        "<p>" + (correctas >= 6
             ? "¡Buen trabajo! Has alcanzado el resultado esperado."
-            : "Te recomendamos repasar los conceptos y volver a intentarlo.") +
-        "</p>";
+            : "Te recomendamos revisar la retroalimentación y realizar el refuerzo.") + "</p>";
 
     if (correctas >= 6) {
         await marcarCompletado("evaluacion");
     }
+
+    if (incorrectas.length) {
+        crearPreguntasRefuerzo(incorrectas);
+    } else {
+        panelRefuerzo.hidden = false;
+        panelRefuerzo.innerHTML = '<div class="nota verde"><strong>¡Excelente!</strong> Todas tus respuestas son correctas.</div>';
+    }
 });
 
 /* =========================================
+
    6. INICIALIZACIÓN
+
 ========================================= */
 
 async function iniciarTema() {
+
     await cargarProgreso();
 
     agregarNavegacion();
@@ -2532,23 +4051,31 @@ async function iniciarTema() {
     actualizarBarra();
 
     await mostrarSeccion(progreso.activa);
+
 }
 
 iniciarTema();
 
 window.addEventListener("resize", () => {
+
     dibujarGraficos();
 
     if (
+
         !document.getElementById("resultados").hidden &&
+
         datosSimulador.length
+
     ) {
+
         generarGraficoUsuario(datosSimulador);
+
     }
+
 });
 
 </script>
 
-
 </body>
+
 </html>
